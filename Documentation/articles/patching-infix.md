@@ -191,7 +191,7 @@ When multiple Harmony assemblies update the same method, apply those updates one
 
 ## Generated bodies and captured variables
 
-Iterator and async bodies usually run in a generated `MoveNext` method. Opt in with `OuterBody = InfixOuterBody.Auto` on `[HarmonyInfix]`, or `infixOuterBody = InfixOuterBody.Auto` on `HarmonyMethod`. The default patches the declared method. `Auto` leaves ordinary methods unchanged.
+Iterator and async bodies usually run in a generated `MoveNext` method. Opt in with `OuterBody = InfixOuterBody.Auto` on `[HarmonyInfix]`, or `infixOuterBody = InfixOuterBody.Auto` on `HarmonyMethod`. The default patches the declared method. `Auto` searches the declared body of a .NET 11 runtime-async method, including operations after an await.
 
 This selects one body, not its helper methods or whole call graph. A finalizer on a call returning a task handles that call's synchronous exception, not a later task failure.
 

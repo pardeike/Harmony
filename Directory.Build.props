@@ -1,7 +1,7 @@
 <Project>
 	<PropertyGroup Label="Harmony Defines">
 		<HarmonyVersion>3.0.0.0</HarmonyVersion>
-		<HarmonyPrerelease>-rc.8</HarmonyPrerelease>
+		<HarmonyPrerelease>-rc.9</HarmonyPrerelease>
 
 		<!-- set empty to build from local LocalMonoMod submodule -->
 		<MonoModCoreVersion>1.4.0-prerelease.3</MonoModCoreVersion>
@@ -65,6 +65,10 @@
 		<DebugType>portable</DebugType>
 		<DebugSymbols>true</DebugSymbols>
 		<DefineConstants>DEBUG</DefineConstants>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(MonoModCoreVersion)' == ''">
+		<DefineConstants>$(DefineConstants);HARMONY_LOCAL_MONOMOD</DefineConstants>
 	</PropertyGroup>
 
 	<ItemGroup>

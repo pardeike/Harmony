@@ -476,7 +476,9 @@ namespace HarmonyLib
 			{
 				if (index < 0 || index >= creator.config.originalVariables.Length)
 					throw BindingError(patch, injection, context, "The requested original local index does not exist");
-				return context.originalLocals?[index] ?? new InjectionStorage(creator.config.originalVariables[index]);
+				var variable = creator.config.originalVariables[index];
+				RuntimeAsync.ValidateSlot(variable.LocalType, creator.config, patch, injection.realName, variable.IsPinned);
+				return context.originalLocals?[index] ?? new InjectionStorage(variable);
 			}
 			else
 			{
@@ -485,7 +487,9 @@ namespace HarmonyLib
 				var key = (patch.DeclaringType, injection.realName);
 				if (!context.variables.TryGetValue(key, out local))
 				{
-					local = new InjectionStorage(creator.config.DeclareLocal(ElementType(injection.parameterInfo.ParameterType)));
+					var type = ElementType(injection.parameterInfo.ParameterType);
+					RuntimeAsync.ValidateSlot(type, creator.config, patch, injection.realName);
+					local = new InjectionStorage(creator.config.DeclareLocal(type));
 					context.variables[key] = local;
 					creator.config.patch.Definition.Body.InitLocals = true;
 				}

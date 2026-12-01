@@ -7,13 +7,6 @@ namespace HarmonyLib
 {
 	internal static class PatchFunctions
 	{
-		static void ThrowIfRuntimeAsync(MethodBase method)
-		{
-			// MethodImplAttributes.Async was added in .NET 11. Keep this check available to older Harmony builds too.
-			if (Environment.Version.Major >= 11 && method is not null && (method.GetMethodImplementationFlags() & (MethodImplAttributes)0x2000) != 0)
-				throw new NotSupportedException($"Runtime-async methods are not supported: {method.FullDescription()}");
-		}
-
 		internal static List<MethodInfo> GetSortedPatchMethods(MethodBase original, Patch[] patches, bool debug)
 			=> [.. new PatchSorter(patches, debug).Sort().Select(p =>
 			{
@@ -134,22 +127,32 @@ namespace HarmonyLib
 			lock (MethodBodyPatching.ProtocolLock)
 			{
 				MethodBodyPatching.ThrowIfInstalling(original);
-				ThrowIfRuntimeAsync(original);
+				var native = RuntimeAsync.IsNative(original);
+				if (RuntimeAsync.IsAwaitIntrinsic(original) || native && (original.IsGenericMethod || original.DeclaringType?.IsGenericType == true
+					|| !RuntimeAsync.IsTaskType((original as MethodInfo)?.ReturnType)))
+					throw new NotSupportedException($"Unsupported runtime-async target: {original.FullDescription()}");
 				patchInfo.ValidateSurvivingMetadata();
 				var pinned = MethodBodyPatching.Prepare(original);
 				var keepPin = false;
 				try
 				{
+					if (native && MethodBodyPatching.HasCustomInstaller(original))
+						throw new NotSupportedException($"A host installer cannot install a runtime-async replacement: {original.FullDescription()}");
 					patchInfo.VersionCount++;
-					var bytes = patchInfo.SerializeValidated();
+					var bytes = patchInfo.SerializeValidated(native);
 					var debug = patchInfo.Debugging || Harmony.DEBUG;
 					// A closed instantiation installed through its definition rebuilds the whole family body.
 					var owner = MethodBodyPatching.FamilyOwner(original) ?? original;
 					var definitionWide = MethodBodyPatching.IsDefinitionWide(owner);
-					var patcher = new MethodCreator(definitionWide ? FamilyConfig(owner, original, patchInfo, debug) : SingleConfig(original, patchInfo, debug));
+					var config = definitionWide ? FamilyConfig(owner, original, patchInfo, debug) : SingleConfig(original, patchInfo, debug);
+					MethodCreator patcher;
 					MethodInfo replacement;
 					Dictionary<int, CodeInstruction> finalInstructions;
-					try { (replacement, finalInstructions) = patcher.CreateReplacement(); }
+					try
+					{
+						patcher = native ? RuntimeAsync.CreatePatcher(config) : new MethodCreator(config);
+						(replacement, finalInstructions) = patcher.CreateReplacement();
+					}
 					catch (InvalidProgramException ex) when (ex.Data.Contains(MethodBodyGenerator.StackValidationError) && patchInfo.transpilers.Length > 0) { throw NameTranspilers(ex, patchInfo); }
 					if (replacement is null && !definitionWide) throw new MissingMethodException($"Cannot create replacement for {original.FullDescription()}");
 					using var persistence = PersistentStateHooks.Prepare(owner, patcher.config.persistence);
@@ -229,8 +232,8 @@ namespace HarmonyLib
 				if (standin.method is null)
 					throw new ArgumentNullException(nameof(standin), $"{nameof(standin)}.{nameof(standin.method)} is NULL");
 				MethodBodyPatching.ThrowIfInstalling(standin.method);
-				ThrowIfRuntimeAsync(original);
-				ThrowIfRuntimeAsync(standin.method);
+				if (RuntimeAsync.IsNative(original) || RuntimeAsync.IsNative(standin.method))
+					throw new NotSupportedException($"Reverse patching runtime-async methods is not supported: {original.FullDescription()} -> {standin.method.FullDescription()}");
 				AttributePatch.ValidateOrdinary(standin);
 
 				var debug = (standin.debug ?? false) || Harmony.DEBUG;

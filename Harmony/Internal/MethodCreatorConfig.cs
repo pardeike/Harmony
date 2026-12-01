@@ -144,9 +144,13 @@ namespace HarmonyLib
 			}
 			return [];
 		}
-		internal bool AnyFixHas(InjectionType type) => Fixes.SelectMany(fix => InjectionsFor(fix, type)).Any();
+		// The first parameter of a passthrough postfix receives the previous result, regardless of its name.
+		IEnumerable<InjectedParameter> CallInjectionsFor(MethodInfo fix, InjectionType type)
+			=> InjectionsFor(fix, type, fix.ReturnType != typeof(void) && postfixes.Any(call => call.method == fix)
+				&& !prefixes.Any(call => call.method == fix) && !finalizers.Any(call => call.method == fix));
+		internal bool AnyFixHas(InjectionType type) => Fixes.SelectMany(fix => CallInjectionsFor(fix, type)).Any();
 		internal IEnumerable<InjectedParameter> OuterInjectionsFor(MethodInfo fix, InjectionType type = InjectionType.Unknown)
-			=> Fixes.Contains(fix) ? InjectionsFor(fix, type) : InfixInjectionsFor(fix, type).Where(injection => injection.outer);
+			=> Fixes.Contains(fix) ? CallInjectionsFor(fix, type) : InfixInjectionsFor(fix, type).Where(injection => injection.outer);
 		IEnumerable<InjectedParameter> InfixInjectionsFor(MethodInfo fix, InjectionType type)
 			=> InjectionsFor(fix, type, fix.ReturnType != typeof(void) && innerpostfixes.Any(postfix => postfix.OuterMethod == fix)
 				&& !innerprefixes.Any(prefix => prefix.OuterMethod == fix) && !innerfinalizers.Any(finalizer => finalizer.OuterMethod == fix));

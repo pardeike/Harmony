@@ -16,6 +16,13 @@ namespace HarmonyLib
 		internal const string StackValidationError = "Harmony.ValidateStack";
 		internal const string StackValidationHint = "To leave this check to the runtime, set Harmony.ValidateStack to false or HARMONY_VALIDATE_STACK to 0.";
 
+		internal static InvalidProgramException StackError(string message)
+		{
+			var error = new InvalidProgramException($"{message} {StackValidationHint}");
+			error.Data[StackValidationError] = message;
+			return error;
+		}
+
 #if NET35 || NETSTANDARD2_0
 		internal static readonly bool HasDynamicIL = false;
 #else
@@ -45,6 +52,16 @@ namespace HarmonyLib
 			var body = patch.Definition.Body;
 			// Helpers initialize their own locals. Older optimized JITs require this existing helper convention.
 			body.InitLocals = !structuredHelper;
+			if (RuntimeAsync.IsNative(patch.Definition))
+			{
+#if !NET35 && !NETSTANDARD2_0
+				if (Harmony.ValidateStack) DynamicMethodBodyWriter.MaximumStack(patch.Definition);
+				if (original is not null) ExactFunctionPointers(patch, original);
+#endif
+				var native = GenerateAssembly(patch);
+				RuntimeAsync.Prepare(native);
+				return native;
+			}
 			if (patch.Definition.HasGenericParameters || patch.Definition.DeclaringType.HasGenericParameters) return GenerateAssembly(patch);
 #if !NET35 && !NETSTANDARD2_0
 			// An assembly holds the function pointer signature that a dynamic method cannot.

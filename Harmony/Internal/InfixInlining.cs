@@ -112,6 +112,7 @@ namespace HarmonyLib
 		{
 			if (!patch.IsStatic || patch.IsGenericMethod || patch.DeclaringType is null || patch.DeclaringType.IsGenericType || patch is DynamicMethod)
 				return "only static nongeneric patch methods have a supported body";
+			if (RuntimeAsync.IsNative(patch)) return "a runtime-async callback requires an ordinary call";
 			if (patch.DeclaringType.TypeInitializer != null) return "the patch declaring type has a static initializer";
 			if ((patch.GetMethodImplementationFlags() & (MethodImplAttributes.NoInlining | MethodImplAttributes.Synchronized
 				| MethodImplAttributes.InternalCall | MethodImplAttributes.Native | MethodImplAttributes.Unmanaged)) != 0)

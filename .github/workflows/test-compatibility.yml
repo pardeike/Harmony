@@ -183,6 +183,10 @@ jobs:
           - framework: net10.0
             backend: json
             old: '2.4.2'
+          - framework: net11.0
+            backend: json
+            old: '2.4.2'
+            filter: native-async
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -198,6 +202,8 @@ jobs:
         env:
           FRAMEWORK: ${{ matrix.framework }}
           BACKEND: ${{ matrix.backend }}
+          CASE_FILTER: ${{ matrix.filter }}
+          FEATURE_TESTS: ${{ matrix.filter == 'native-async' && '0' || '1' }}
           OLD_HARMONY_VERSION: ${{ matrix.old }}
         run: |
           export RUNTIME_HOST="$(command -v dotnet)"

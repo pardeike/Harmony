@@ -20,7 +20,7 @@ Read about [generated bodies](patching-infix.md#generated-bodies-and-captured-va
 
 ## .NET 11 support
 
-Harmony 3 adds .NET 11 support. [.NET 11 runtime async](patching-edgecases.md#runtime-async-in-net-11) remains unsupported and throws `NotSupportedException` when patched or reverse-patched. Ordinary `Task`-returning methods and compiler-generated async state machines remain supported. Their patches also reach callers compiled with runtime-async.
+Harmony 3 supports [patching .NET 11 runtime-async methods](patching-edgecases.md#runtime-async-in-net-11). An ordinary postfix sees the returned task. A transpiler or Infix can change work that runs after an await.
 
 ## Host Harmony in a runtime
 

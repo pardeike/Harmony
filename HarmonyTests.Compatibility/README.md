@@ -18,6 +18,8 @@ FRAMEWORK=net10.0 BACKEND=json OLD_HARMONY_VERSION=2.4.2 \
 bash HarmonyTests.Compatibility/run.sh
 ```
 
+The .NET 11 native-async lane uses the same launcher with `FRAMEWORK=net11.0 BACKEND=json OLD_HARMONY_VERSION=2.4.2 CASE_FILTER=native-async FEATURE_TESTS=0`. It verifies current/current rebuilding and rejection by the released .NET 10 asset in both load orders, including after last-owner removal.
+
 The published CoreCLR matrix consists of net10/JSON and net9/JSON against 2.4.2, plus net8 against 2.4.2, 2.4.1, 2.4.0, and 2.3.6 with both JSON and BinaryFormatter:
 
 ```bash

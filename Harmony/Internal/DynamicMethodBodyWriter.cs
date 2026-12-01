@@ -226,7 +226,7 @@ namespace HarmonyLib
 							: handler.HandlerType == ExceptionHandlerType.Filter ? handler.FilterStart.Offset : 0);
 					}
 				}) : [];
-			return (code, locals, exceptions, MaximumStack());
+			return (code, locals, exceptions, MaximumStack(definition));
 		}
 
 		// An exported body runs as the target method itself. The runtime's own answer is correct there, and a host with access checks cannot call the private helper.
@@ -420,7 +420,7 @@ namespace HarmonyLib
 			else throw new NotSupportedException($"Signature bound {value} is outside the CLI encoding range.");
 		}
 
-		int MaximumStack()
+		internal static int MaximumStack(MethodDefinition definition)
 		{
 			var depths = new Dictionary<Instruction, int>();
 			var pending = new Queue<Instruction>();
@@ -428,6 +428,10 @@ namespace HarmonyLib
 			// Without validation the runtime decides, and the deepest path sizes the stack.
 			// A path without a loop adds at most one item per instruction. The limit stops a loop that keeps growing the stack.
 			var validate = Harmony.ValidateStack;
+			var native = RuntimeAsync.IsNative(definition);
+			var returnsValue = native ? definition.ReturnType is GenericInstanceType : MethodBodyGenerator.ReturnsValue(definition.ReturnType);
+			var returnDepth = returnsValue ? 1 : 0;
+			var logicalResult = native && validate && definition.ReturnType is GenericInstanceType task ? task.GenericArguments[0].ResolveReflection() : null;
 			var limit = definition.Body.Instructions.Count + 1;
 			Enqueue(definition.Body.Instructions[0], 0);
 			var handlers = definition.Body.ExceptionHandlers.Count == 0 ? null : new Dictionary<Instruction, List<ExceptionHandler>>();
@@ -448,13 +452,16 @@ namespace HarmonyLib
 						if (handler.FilterStart is not null) Enqueue(handler.FilterStart, 1);
 					}
 				var opcode = instruction.OpCode;
+				if (logicalResult is not null) RuntimeAsync.ValidateReturnValue(definition, instruction, logicalResult);
+				if (native && validate && opcode.Code == CecilCode.Ret && depth != returnDepth)
+					throw MethodBodyGenerator.StackError($"Runtime-async ret in {definition.FullName} requires {returnDepth} stack items, found {depth}.");
 				maximum = Math.Max(maximum, depth);
 				var pop = opcode.StackBehaviourPop == StackBehaviour.PopAll ? depth
-					: opcode.StackBehaviourPop == StackBehaviour.Varpop ? VariablePop(instruction) : StackCount(opcode.StackBehaviourPop);
+					: opcode.StackBehaviourPop == StackBehaviour.Varpop ? VariablePop(instruction, returnDepth) : StackCount(opcode.StackBehaviourPop);
 				var push = opcode.StackBehaviourPush == StackBehaviour.Varpush ? VariablePush(instruction) : StackCount(opcode.StackBehaviourPush);
 				if (pop > depth)
 				{
-					if (validate) throw StackError($"Stack underflow at {instruction} in {definition.FullName}. It pops {pop} items from a stack that holds {depth}.");
+					if (validate) throw MethodBodyGenerator.StackError($"Stack underflow at {instruction} in {definition.FullName}. It pops {pop} items from a stack that holds {depth}.");
 					pop = depth;
 				}
 				depth = depth - pop + push;
@@ -472,7 +479,7 @@ namespace HarmonyLib
 				if (depths.TryGetValue(instruction, out var previous))
 				{
 					if (previous == depth) return;
-					if (validate) throw StackError($"Inconsistent stack depth at {instruction} in {definition.FullName}. It is reached with stack depth {previous} and with stack depth {depth}.");
+					if (validate) throw MethodBodyGenerator.StackError($"Inconsistent stack depth at {instruction} in {definition.FullName}. It is reached with stack depth {previous} and with stack depth {depth}.");
 					if (depth < previous || depth > limit) return;
 				}
 				depths[instruction] = depth;
@@ -480,16 +487,9 @@ namespace HarmonyLib
 			}
 		}
 
-		static InvalidProgramException StackError(string message)
+		static int VariablePop(Instruction instruction, int returnDepth)
 		{
-			var error = new InvalidProgramException($"{message} {MethodBodyGenerator.StackValidationHint}");
-			error.Data[MethodBodyGenerator.StackValidationError] = message;
-			return error;
-		}
-
-		int VariablePop(Instruction instruction)
-		{
-			if (instruction.OpCode.Code == CecilCode.Ret) return MethodBodyGenerator.ReturnsValue(definition.ReturnType) ? 1 : 0;
+			if (instruction.OpCode.Code == CecilCode.Ret) return returnDepth;
 			if (instruction.OpCode.Code == CecilCode.Jmp) return 0;
 			if (instruction.Operand is DynamicMethodReference dynamicReference) return dynamicReference.DynamicMethod.GetParameters().Length;
 			var signature = (IMethodSignature)instruction.Operand;

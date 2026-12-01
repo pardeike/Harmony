@@ -11,6 +11,7 @@ namespace HarmonyLib
 	internal class MethodCreator
 	{
 		internal MethodCreatorConfig config;
+		internal MethodInfo calledBody;
 
 		internal MethodCreator(MethodCreatorConfig config, bool prepare = true)
 		{
@@ -28,7 +29,7 @@ namespace HarmonyLib
 
 		internal (MethodInfo, Dictionary<int, CodeInstruction>) CreateReplacement()
 		{
-			config.originalBody = MethodBodyPatching.GetMethodBody(config.MethodBase);
+			config.originalBody = calledBody is null ? MethodBodyPatching.GetMethodBody(config.MethodBase) : null;
 			config.originalVariables = MethodPatcherTools.DeclareOriginalLocalVariables(config.il, config.originalBody);
 			config.localVariables = new VariableState();
 			config.bindingContext = new PatchBindingContext(config.original, config.localVariables);
@@ -103,6 +104,7 @@ namespace HarmonyLib
 							continue;
 						}
 					}
+					RuntimeAsync.ValidateSlot(type, config, fix, "__state");
 					var privateStateVariable = config.DeclareLocal(type);
 					config.AddLocal(varName, privateStateVariable);
 					config.AddCodes(this.GenerateVariableInit(privateStateVariable));
@@ -127,22 +129,16 @@ namespace HarmonyLib
 			if (config.skipOriginalLabel.HasValue)
 				config.AddCodes([Ldloc[config.runOriginalVariable], Brfalse[config.skipOriginalLabel.Value]]);
 
-			var copier = new MethodCopier(config);
-			foreach (var transpiler in config.transpilers)
-				copier.AddTranspiler(transpiler);
-			copier.AddTranspiler(PatchTools.m_GetExecutingAssemblyReplacementTranspiler);
-
-			var endLabels = new List<Label>();
-			var replacement = copier.Finalize(true, out var hasReturnCode, out var methodEndsInDeadCode, endLabels);
-
-			replacement = [.. AddInfixes(replacement)];
-			if (config.persistence is not null) replacement = config.persistence.RewriteOperations(replacement);
-
-			config.AddCode(Nop["start original"]);
-			config.AddCodes(this.CleanupCodes(replacement, endLabels));
-			config.AddCode(Nop["end original"]);
-			if (endLabels.Count > 0)
-				config.AddCode(Nop.WithLabels(endLabels));
+			var hasReturnCode = true;
+			var methodEndsInDeadCode = false;
+			if (calledBody is null)
+				EmitOriginalBody(out hasReturnCode, out methodEndsInDeadCode);
+			else
+			{
+				for (var i = 0; i < config.patch.Definition.Parameters.Count; i++)
+					config.AddCode(Ldarg[i]);
+				config.AddCode(Call[calledBody]);
+			}
 			if (config.resultVariable is not null && hasReturnCode)
 				config.AddCode(Stloc[config.resultVariable]);
 			if (config.skipOriginalLabel.HasValue)
@@ -191,6 +187,26 @@ namespace HarmonyLib
 			}
 
 			return (replacementMethod, codeEmitter.GetInstructions());
+		}
+
+		void EmitOriginalBody(out bool hasReturnCode, out bool methodEndsInDeadCode)
+		{
+			var copier = new MethodCopier(config);
+			foreach (var transpiler in config.transpilers)
+				copier.AddTranspiler(transpiler);
+			copier.AddTranspiler(PatchTools.m_GetExecutingAssemblyReplacementTranspiler);
+
+			var endLabels = new List<Label>();
+			var replacement = copier.Finalize(true, out hasReturnCode, out methodEndsInDeadCode, endLabels);
+
+			replacement = [.. AddInfixes(replacement)];
+			if (config.persistence is not null) replacement = config.persistence.RewriteOperations(replacement);
+
+			config.AddCode(Nop["start original"]);
+			config.AddCodes(this.CleanupCodes(replacement, endLabels));
+			config.AddCode(Nop["end original"]);
+			if (endLabels.Count > 0)
+				config.AddCode(Nop.WithLabels(endLabels));
 		}
 
 		// An instantiation with its own closed body leaves the family body at its start. Its arguments and result bridge the definition's open types.

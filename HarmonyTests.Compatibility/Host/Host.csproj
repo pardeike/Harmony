@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Features Condition="'$(CompatibilityTargetFramework)' == 'net11.0'">$(Features);runtime-async=on</Features>
     <OutputType>Exe</OutputType>
     <UseAppHost>false</UseAppHost>
     <AssemblyName>HarmonyCompatibility.Host</AssemblyName>

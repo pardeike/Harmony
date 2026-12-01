@@ -101,6 +101,12 @@ internal static class Program
 			("ordinary-old-first", new("ordinary-control", old, oldFixture, current, newFixture, backend, Framework: framework)),
 			("ordinary-new-first", new("ordinary-control", current, newFixture, old, oldFixture, backend, Framework: framework))
 		};
+		if (framework == "net11.0")
+		{
+			cases.Add(("native-async-old-first", new("native-async-prior", old, oldFixture, current, newFixture, backend, Framework: framework)));
+			cases.Add(("native-async-new-first", new("native-async-prior", current, newFixture, old, oldFixture, backend, Framework: framework, Variant: "new-first")));
+			cases.Add(("native-async-current", new("native-async-current", current, newFixture, secondCurrent, secondFixture, backend, Framework: framework)));
+		}
 		if (framework == "net472")
 		{
 			cases.Add(("reflection-ordinary-old-first", new("ordinary-control", old, oldFixture, current, newFixture, backend, Framework: framework, Loader: "reflection-routed")));

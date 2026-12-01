@@ -175,6 +175,8 @@ namespace HarmonyLib
 						if (string.IsNullOrEmpty(attr.methodName))
 							return null;
 						var asyncMethod = AccessTools.DeclaredMethod(attr.declaringType, attr.methodName, attr.argumentTypes);
+						if (RuntimeAsync.IsNative(asyncMethod))
+							throw new NotSupportedException($"Runtime-async method {asyncMethod.FullDescription()} has no MoveNext. Target the call directly or use a transpiler or Infix for the body.");
 						return AccessTools.AsyncMoveNext(asyncMethod);
 #endif
 

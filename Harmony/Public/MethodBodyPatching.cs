@@ -120,6 +120,7 @@ namespace HarmonyLib
 		/// The net35 and netstandard2.0 Harmony builds cannot export bodies, regardless of the loading runtime.
 		/// Their writer throws NotSupportedException: Exporting a method body requires a modern Harmony target framework.
 		/// An installer can use a non-null callable replacement without invoking the writer.
+		/// Runtime-async targets require the default detour. A registered installer that owns one is rejected before installation.
 		/// </remarks>
 		///
 		public static void SetInstaller(Action<MethodBase, MethodInfo, Func<Func<object, int>, byte[]>> install) => Register(2, install);
@@ -371,6 +372,8 @@ namespace HarmonyLib
 			PatchTools.DetourMethodDefault(method, replacement);
 		}
 
+		internal static bool HasCustomInstaller(MethodBase method) => Installer is not null && IsProviderTarget(method);
+
 		internal static bool IsProviderTarget(MethodBase method)
 		{
 			if (Accepts is null) return false;
@@ -378,7 +381,7 @@ namespace HarmonyLib
 		}
 
 		// Only an installer installs an open generic definition once for all instantiations. The default detour keeps Harmony 2 behavior.
-		internal static bool IsDefinitionWide(MethodBase method) => method.ContainsGenericParameters && Installer is not null && IsProviderTarget(method);
+		internal static bool IsDefinitionWide(MethodBase method) => method.ContainsGenericParameters && HasCustomInstaller(method);
 
 		internal static MethodBase Declared(MethodBase method)
 		{

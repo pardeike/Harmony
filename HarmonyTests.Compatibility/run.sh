@@ -59,13 +59,16 @@ if [[ -n "$prior_input" ]]; then
   fi
 else
   package_hash=$(jq -er --arg version "$old_version" '.versions[$version].packageSha256' "$manifest")
-  asset_hash=$(jq -er --arg version "$old_version" --arg framework "$framework" '.versions[$version].assets[$framework]' "$manifest")
+  asset_framework=$framework
+  # The last Harmony 2 release predates .NET 11. NuGet selects its .NET 10 asset.
+  if [[ "$framework" == net11.0 ]]; then asset_framework=net10.0; fi
+  asset_hash=$(jq -er --arg version "$old_version" --arg framework "$asset_framework" '.versions[$version].assets[$framework]' "$manifest")
   if [[ ! -f "$package" ]]; then
     curl --fail --silent --show-error --location "https://api.nuget.org/v3-flatcontainer/lib.harmony/$old_version/lib.harmony.$old_version.nupkg" --output "$package"
   fi
   verify_hash "$package" "$package_hash"
-  unzip -q -o "$package" "lib/$framework/*" -d "$package_dir"
-  old_engine="$package_dir/lib/$framework/0Harmony.dll"
+  unzip -q -o "$package" "lib/$asset_framework/*" -d "$package_dir"
+  old_engine="$package_dir/lib/$asset_framework/0Harmony.dll"
   verify_hash "$old_engine" "$asset_hash"
 fi
 

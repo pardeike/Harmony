@@ -21,7 +21,7 @@ namespace HarmonyLib
 		Enumerator = 5,
 #if NET45_OR_GREATER || NETSTANDARD || NETCOREAPP
 		/// <summary>This targets the MoveNext method of the async state machine, that actually contains the method's implementation</summary>
-		/// <remarks>Not available in the net35 build</remarks>
+		/// <remarks>.NET runtime-async methods have no generated MoveNext. Target their declared method directly. Not available in the net35 build.</remarks>
 		Async = 6,
 #endif
 		/// <summary>Finalize</summary>

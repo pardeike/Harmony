@@ -58,6 +58,8 @@ namespace HarmonyLib
 						|| instructions.Skip(start + 1).Take(index - start).Any(instruction => instruction.blocks.Any(block => block.blockType != ExceptionBlockType.EndExceptionBlock))
 						|| instructions[start].blocks.Any(block => block.blockType == ExceptionBlockType.EndExceptionBlock)))
 						throw new ArgumentException("A branch or exception boundary enters the call without its preceding call prefix.");
+					if (instructions[index].operand is MethodBase method && RuntimeAsync.IsAwaitIntrinsic(method))
+						throw new NotSupportedException("Infix cannot intercept a runtime await intrinsic. Select an operation before or after the await.");
 					var prefixes = Sort(pair.Value.prefixes);
 					var postfixes = Sort(pair.Value.postfixes);
 					var finalizers = Sort(pair.Value.finalizers);

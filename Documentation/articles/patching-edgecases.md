@@ -21,11 +21,23 @@ The compiler resolves `base.SomeMethod()` to a specific base method. To call tha
 
 ## Runtime async in .NET 11
 
-Harmony does not currently support patching methods compiled with .NET 11 runtime async. Patching or reverse-patching these methods throws `NotSupportedException` before installing a replacement. Ordinary `Task`-returning methods and methods that use compiler-generated async state machines remain supported.
+Harmony can patch concrete, nongeneric runtime-async methods declared on nongeneric types. Their return type can be `Task`, `Task<T>`, `ValueTask`, or `ValueTask<T>`. Ordinary and native async callers both reach the patch.
 
-Runtime async uses a different calling convention. Copying its method body into an ordinary replacement can fail at execution, and patching its reflected entry point does not cover all native async callers.
+| What you want to change | Where to patch |
+| --- | --- |
+| The task the caller receives | Patch the declared method. For `Task<int>`, a postfix takes `ref Task<int> __result`. It runs once when the call returns, even if the task is still pending. A prefix can skip the original and provide its own task. |
+| An operation inside the method | Use an [Infix](patching-infix.md) with `OuterBody = InfixOuterBody.Auto`. A postfix on an operation returning `int` sees `int __result`, including after an await. |
+| The implementation's IL | Use a transpiler. A native body returning `Task<int>` leaves an integer on the stack at `ret`. Nongeneric `Task` and `ValueTask` bodies leave the stack empty. |
 
-Callers compiled with runtime-async, including the .NET 11 runtime libraries, call the runtime-generated async variant of an ordinary `Task`-returning method. Harmony embeds MonoMod.Core 1.4.0-prerelease.3, which detours that variant too. A patch on the method reaches these callers.
+A finalizer observes exceptions thrown through the call. A fault or cancellation carried by the returned task reaches whoever awaits it. This includes a fault the async body produces before its first suspension. Harmony passes a replacement awaitable through unchanged. A patch that wraps a single-use `ValueTask` takes responsibility for consuming its source once. [CLR runtime async specification](https://github.com/dotnet/runtime/blob/v11.0.0/docs/design/specs/runtime-async.md)
+
+`MethodType.Async` targets a compiler-generated `MoveNext`. A native async method has no such member or state-machine receiver. For a manual transpiler that targets either implementation, use `AccessTools.StateMachineMoveNext(method) ?? method`. Match an operation present in that body. A mod that read a generated field needs a site where the corresponding value is available.
+
+Call-level `__state` belongs to the prefix, postfix and finalizer of that call. Infix patches in the body can share an outer local or a persistent slot. Harmony rejects a request to share `__state` between an ordinary callback and an outer Infix binding in the same patch class. A managed pointer, ref-like value or pinned local cannot provide storage across suspension. Rebuilding or removing a patch affects new calls. An invocation already suspended resumes its own body.
+
+A body-only patch keeps the native calling convention. Adding an ordinary callback can cause a native caller to allocate a task even when the body completes synchronously.
+
+Harmony rejects native reverse patches, generic targets (including methods on constructed generic types), direct interception of await intrinsics, and native targets owned by a custom body installer. Older Harmony engines cannot rebuild a native patch record, even after its last owner is removed. Ordinary task-returning methods, classic async state machines and iterators keep their existing patch behavior.
 
 ## Generics
 

@@ -68,7 +68,7 @@ The default is checked. The method-only attribute affects that callback's regist
 
 Generic policy is unchanged. The binder uses runtime type relationships for closed types and leaves open or uncertain relationships accepted, without recursively expanding generic constraints. Self-referential types such as `Node<T> where T : Node<T>` do not require special traversal. Acceptance here does not expand support for patching open generic methods.
 
-**Mixed Harmony versions:** methods with an opted-out registration use shared patch-state version 5. A second capable engine preserves the flag when rebuilding. Older engines reject that method's state before reading or updating its registrations, so they cannot silently discard the option. Remove the opted-out registrations using a capable engine to restore the format required by the remaining patches. Unmarked methods retain their previous format. This protects published state; hosts must still serialize cross-engine updates, since an older engine could already hold an unpublished candidate created before the opted-out registration.
+**Mixed Harmony versions:** methods with an opted-out registration use shared patch-state version 5. A second capable engine preserves the flag when rebuilding. Older engines reject that method's state before reading or updating its registrations, so they cannot silently discard the option. Remove the opted-out registrations using a capable engine to restore the format required by the remaining patches. Runtime-async targets require version 6. Other unmarked methods retain their previous format. This protects published state; hosts must still serialize cross-engine updates, since an older engine could already hold an unpublished candidate created before the opted-out registration.
 
 ## __instance
 
@@ -79,6 +79,8 @@ For a value-type original, including primitives such as `int` or `double`, `T __
 ## __result
 
 **`__result`** holds the returned value. Its type must match the original return type or be assignable from it. It starts with that type's default value before prefixes run. To change it, use `ref`, for example `ref string __result`.
+
+For an async method, `__result` is the declared awaitable. For example, a postfix can replace a `Task<int>` with `ref Task<int> __result`. The patch runs when the call returns. [Runtime async in .NET 11](patching-edgecases.md#runtime-async-in-net-11)
 
 ## __resultRef
 

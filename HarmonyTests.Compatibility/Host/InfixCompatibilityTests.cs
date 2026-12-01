@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace HarmonyCompatibility;
@@ -41,6 +42,13 @@ internal sealed partial class InfixCompatibilityTests(Options options, List<obje
 		SetStage("load-b");
 		var b = new Engine("B", options.EngineB, options.FixtureB, events, options.Loader == "b-default", options.ContextualReflection, options.Loader == "reflection-routed");
 		Backend(b);
+#if NET11_0_OR_GREATER
+		if (options.Case.StartsWith("native-async-", StringComparison.Ordinal))
+		{
+			NativeAsync(options.Variant == "new-first" ? a : b, options.Variant == "new-first" ? b : a);
+			return;
+		}
+#endif
 		if (options.Case == "shared-startup")
 		{
 			SharedStartup(a, b);
@@ -98,6 +106,53 @@ internal sealed partial class InfixCompatibilityTests(Options options, List<obje
 		}
 		throw new ArgumentException("Unknown compatibility case: " + options.Case);
 	}
+
+#if NET11_0_OR_GREATER
+	// Only the host opts into native async. The shared persistence fixture still targets a classic MoveNext.
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static async Task<int> WaitForValue(int value, Task gate) { await gate; return value; }
+
+	private void NativeAsync(Engine current, Engine other)
+	{
+		var method = typeof(InfixCompatibilityTests).GetMethod(nameof(WaitForValue), BindingFlags.Static | BindingFlags.NonPublic)!;
+		Check.That(method.GetMethodImplementationFlags().HasFlag(MethodImplAttributes.Async), "Fixture must be runtime async.");
+		Check.That(typeof(Targets).GetMethod(nameof(Targets.PersistentAsync))!.IsDefined(typeof(AsyncStateMachineAttribute), false),
+			"The existing persistence fixture must keep its compiler-generated state machine.");
+		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		current.Call("AddPrefix", method, "native");
+		CheckEnvelopeVersion(current.Bytes(method)!, 6);
+		var pending = WaitForValue(5, gate.Task);
+		Check.That(!pending.IsCompleted, "Patched invocation must suspend.");
+		if (options.Case == "native-async-current")
+		{
+			other.Call("Rebuild", method);
+			Check.Equal(12, WaitForValue(2, Task.CompletedTask).Result, "A participating engine rebuilds the same patch.");
+			other.Call("UnpatchOwner", method, "native");
+		}
+		else
+		{
+			foreach (var remove in new[] { false, true })
+			{
+				if (remove) current.Call("UnpatchOwner", method, "native");
+				var bytes = current.Bytes(method)!;
+				CheckEnvelopeVersion(bytes, 6);
+				foreach (var action in new Action[] { () => other.Call("Rebuild", method), () => other.Call("UnpatchAll", method) })
+				{
+					var error = Capture(action);
+					Check.That(error is not null && Chain(error).Any(e => e is System.Runtime.Serialization.SerializationException
+						|| e.GetType().FullName == "System.Text.Json.JsonException"), "Older engine must reject native state: " + error);
+					Check.That(bytes.SequenceEqual(current.Bytes(method)!), "Rejected operation changed shared state.");
+					Check.Equal(remove ? 3 : 13, WaitForValue(3, Task.CompletedTask).Result, "Existing detour after rejected update.");
+				}
+			}
+			Outcome = "expected-compatibility-rejection";
+		}
+		gate.SetResult();
+		Check.Equal(15, pending.Result, "Suspended invocation retained its prefix.");
+		Check.Equal(5, WaitForValue(5, Task.CompletedTask).Result, "Last owner removed.");
+		SetStage("complete");
+	}
+#endif
 
 	private void SharedStartup(Engine a, Engine b)
 	{
