@@ -1,3 +1,2 @@
-- Embed MonoMod.Core 1.4.0-prerelease.3.
-- Fix patches on .NET 11 methods that the runtime recompiles after many calls ([#794](https://github.com/pardeike/Harmony/issues/794)). A patch on a method that had already been called often had no effect. On ARM64, a patch made earlier was lost at the recompile, and removing it then crashed the process.
-- Remove the .NET 11 limit from rc.6 and rc.7. A generic method instantiation such as `Method<int>()` can be patched again.
+- Harmony can now patch .NET 11 runtime-async methods returning `Task`, `Task<T>`, `ValueTask` or `ValueTask<T>`. This covers concrete, nongeneric methods on nongeneric types. [#796](https://github.com/pardeike/Harmony/issues/796)
+- An ordinary postfix on a method returning `Task<int>` receives the task when the call returns, even if it is still pending. To change an operation after an `await`, use an Infix or a transpiler on the method body. A suspended call finishes with the patches it started with. [Patching guide](https://harmony.pardeike.net/v3/articles/patching-edgecases.html#runtime-async-in-net-11)

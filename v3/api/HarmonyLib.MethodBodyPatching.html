@@ -369,7 +369,8 @@ For that member marker, a generic method definition also instantiates its own me
 The writer returns a complete CLI body with its header, code and exception sections. Call it at most once, synchronously on the installation thread.
 The net35 and netstandard2.0 Harmony builds cannot export bodies, regardless of the loading runtime.
 Their writer throws NotSupportedException: Exporting a method body requires a modern Harmony target framework.
-An installer can use a non-null callable replacement without invoking the writer.</p>
+An installer can use a non-null callable replacement without invoking the writer.
+Runtime-async targets require the default detour. A registered installer that owns one is rejected before installation.</p>
 </div>
 
 

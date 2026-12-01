@@ -10,6 +10,14 @@ Infix is implemented and unreleased. It supports selected method/property calls,
 - [Testing strategy](TESTING-STRATEGY.md): required observations, regression lessons and runtime boundaries.
 - [Compatibility strategy](../../drafts/INFIX-COMPATIBILITY-TESTS.md) and [runner documentation](../../HarmonyTests.Compatibility/README.md): mixed-version cases, pinned providers, reproduction commands and per-case reports.
 
+## .NET 11 runtime async
+
+A body-only patch keeps the native async entry. An ordinary prefix, postfix or finalizer wraps a native copy of the body. A suspended body resumes the generation it entered. The [patching guide](../../Documentation/articles/patching-edgecases.md#runtime-async-in-net-11) describes target selection, return values and binding limits.
+
+All 26 [runtime-async tests](../../HarmonyTests/Patching/RuntimeAsync.cs) passed on .NET 11.0.0 on Windows x64, macOS x64 and macOS ARM64. They cover pending calls through rebuild and unpatch, retirement of generated bodies, single-use ValueTask sources and registration failures. The [compatibility harness](../../HarmonyTests.Compatibility/README.md) checks two current copies and Harmony 2.4.2 in both load orders.
+
+A warmed native caller awaiting a synchronously completed `Task<int>` allocated 0 bytes per call unpatched and with an identity transpiler. Adding an empty ordinary postfix cost 72 bytes per call on Windows x64 and macOS x64 with tiering disabled. Resonite and its mods have no end-to-end verification here.
+
 ## Argument arrays and boxed argument copy-back
 
 Ordinary patches and Infix share argument-array value refresh and boxed argument copy-back. Ordinary `__args` receivers now see earlier patch and original-method writes, as covered by [PR 792](https://github.com/pardeike/Harmony/pull/792). Harmony allocates ordinary argument arrays and initializes output storage once. It fills those arrays only before receiving callbacks. Infix retains lazy allocation, selective refresh and overlap rejection.
