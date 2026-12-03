@@ -67,6 +67,8 @@ Let's say one Infix is on the first call and another one is on the second call. 
 
 A game update or a transpiler is a different matter. They can change which operation a position selects. If the position no longer exists, patching fails. But if it still exists and now points to another operation, Harmony cannot know that, and you get no error. So review your targets after an update. If the instructions around your match identify it, a transpiler with `CodeMatcher` and explicit checks is the safer tool.
 
+If you describe the operation in an annotation and again in code, both must use the same position numbers. `1` and `-1` do not count as the same, also when there is only one match.
+
 ## Literal positions count instructions
 
 ```csharp
@@ -143,7 +145,7 @@ Other state behaves differently. The inner `__state` starts fresh at each execut
 
 This choice affects the Infix only. Ordinary patches still target the method that you supply. If you patch manually and the two bodies differ, use a separate `PatchProcessor` for each body. An annotated patch class can contain both kinds of patches. Harmony applies each one to its own body.
 
-Inspection and direct unpatching do not redirect either. `GetPatchInfo` or a direct unpatch on the method you see does not reach the generated method. Resolve `MoveNext` with `AccessTools.StateMachineMoveNext(source)` and use that. A manual `PatchProcessor` remembers where it installed its patches, so you can unpatch with that same processor. The class processor of a patch class selects the targets again. `UnpatchAll(owner)` includes generated bodies.
+Inspection and direct unpatching do not redirect either. `GetPatchInfo` or a direct unpatch on the method you see does not reach the generated method. Resolve `MoveNext` with `AccessTools.StateMachineMoveNext(source)` and use that. A manual `PatchProcessor` remembers where it installed its patches, so you can unpatch with that same processor. For a generic method, pass the closed method with its type arguments. The class processor of a patch class selects the targets again. If your `TargetMethods` returns other methods at that time, a body that was patched before keeps its patches. `UnpatchAll(owner)` includes generated bodies.
 
 ## Construction has a result, not an incoming object
 
@@ -161,6 +163,7 @@ An Infix cannot select these operations:
 - loading the address of a field
 - writes to a readonly field
 - instance fields of structs
+- the await helpers of the runtime in a runtime-async method. Select an operation before or after the `await` instead.
 
 Static fields of structs and reads of readonly fields are supported. Typed pointers and byref-like values work without boxing. C# `delegate*` signatures do not work.
 
@@ -168,7 +171,7 @@ Static fields of structs and reads of readonly fields are supported. Typed point
 
 Select the method that the instruction names. If the instruction names `Base.Draw`, select `Base.Draw`, also when the receiver is a `Derived` at runtime. Harmony keeps the call instruction as it is. A virtual call still dispatches to the override of the runtime type. A direct call such as `base.Draw()` still runs the base implementation. The Harmony patches of the method that the call reaches still run.
 
-Postfixes run after an operation that completed or was skipped. An exception stops the remaining postfixes. A finalizer covers the prefixes, the operation and the postfixes. It can keep, replace or suppress `__exception`. It also runs on success, and then the exception is `null`. If you suppress an exception, the postfixes that it stopped do not run afterwards. If the operation has a result and threw before it produced one, `__result` still holds what it had before the operation. That is the default value, or the value that a prefix put there. Set it if the code that follows needs another value.
+Postfixes run after an operation that completed or was skipped. An exception stops the remaining postfixes. A finalizer covers the prefixes, the operation and the postfixes. It can keep, replace or suppress `__exception`. It also runs on success, and then the exception is `null`, unless an earlier finalizer of that operation has thrown or returned one. If you suppress an exception, the postfixes that it stopped do not run afterwards. If the operation has a result and threw before it produced one, `__result` still holds what it had before the operation. That is the default value, or the value that a prefix put there. Set it if the code that follows needs another value.
 
 The evaluation of the receiver and of the arguments happens before this protection starts. The exception handlers and the finalizers of the outer method still apply. They do not receive an exception that was already caught or suppressed.
 
@@ -197,7 +200,7 @@ This does not make `calli` a target for an Infix, and it does not remove the imp
 
 Some rules concern several copies of Harmony in one process:
 
-- An older Harmony that cannot read the Infix patches of a method refuses to rebuild that method. When the last Infix is removed, the method only has ordinary patches again. This does not make a mod that needs the new API types run with an old Harmony only.
+- An older Harmony that cannot read the Infix patches of a method refuses to rebuild that method. When the last Infix is removed, the method only has ordinary patches again. A runtime-async original, or a remaining patch with [unchecked reference binding](patching-injection-checks.md#unchecked-reference-binding), still needs the newer format. And a mod that uses the new API types still needs a Harmony that has them.
 - If several Harmony assemblies update the same method, apply those updates one at a time. Do not update a method from its own `Prepare` method or its own transpiler.
 - For assemblies with the same name and version, see the next section.
 

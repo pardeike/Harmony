@@ -20,9 +20,9 @@ Two methods in the example are left for you to fill in. `TargetMethods()` return
 
 Apply the class with `harmony.CreateClassProcessor(typeof(DamageHandler_Apply_Patch)).Patch()`, or apply all patch classes of your assembly with `harmony.PatchAll(assembly)`. From then on, each time `Apply` reaches that place, it calls `MyDeathHandler` instead of `Kill()`. Code that calls `Kill()` directly is not affected.
 
-The line in between is just as important. `ThrowIfInvalid()` throws an exception if the search found nothing. A game update can change `Apply()` so that your pattern no longer matches. With this check, you learn right away which patch needs a revision. If you do not want an exception, use `ReportFailure()`. It reports the failure to a logger that you pass. It returns `true` if the search failed. Then return the instructions unchanged.
+The line in between is just as important. `ThrowIfInvalid()` throws an exception if the search found nothing. A game update can change `Apply()` so that your pattern no longer matches. With this check, you learn right away which patch needs a revision. If you do not want an exception, call `ReportFailure(original, logger)` after the search. It reports the failure to the logger that you pass, and it returns `true` if the search failed. If it returns `true`, return the instructions unchanged before you call `Set`. To get the original, add a `MethodBase original` parameter to your transpiler.
 
-There is also `ThrowIfNotMatchForward()`. From a valid cursor position, it checks whether the pattern matches somewhere ahead. It does not move the cursor. In the following variant, `Start()` sets that position, and `MatchStartForward()` then moves to the match:
+There is also `ThrowIfNotMatchForward()`. From a valid cursor position, it checks whether the pattern matches at that position or somewhere after it. It does not move the cursor. In the following variant, `Start()` sets that position, and `MatchStartForward()` then moves to the match:
 
 [!code-csharp[example](../examples/patching-transpiler-codematcher.cs?name=replacement_alt)]
 

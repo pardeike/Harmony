@@ -8,7 +8,11 @@ namespace Patching_Postfix
 		// <result>
 		public class OriginalCode
 		{
-			public string GetName() => name; // ...
+			private readonly string name;
+
+			public OriginalCode(string name) => this.name = name;
+
+			public string GetName() => name;
 		}
 
 		[HarmonyPatch(typeof(OriginalCode), nameof(OriginalCode.GetName))]
@@ -21,8 +25,6 @@ namespace Patching_Postfix
 			}
 		}
 		// </result>
-
-		public static string name;
 	}
 
 	public class PassThroughExample

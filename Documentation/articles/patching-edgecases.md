@@ -79,7 +79,7 @@ Harmony sorts the patches of the definition and of the instantiation together, b
 
 For a generic patch method, apply its generic definition. Its generic parameters must come in the required order, first those of the declaring type and then those of the method, and its constraints must be compatible. Harmony rejects a generic patch method that you constructed yourself, for definitions and for instantiations that are installed through a family. If you need a fixed instantiation of your patch method, use a patch factory. An injection on the definition must be valid for every type that is permitted. Injections and pass-through results on an instantiation are checked against the closed types. See the [rules for generic patch methods](hosting-generics.md#generic-patch-methods).
 
-Finally, three things fail. If an instantiation needs its own closed body and the signature of the original contains a function pointer, Harmony rejects the patch before it installs anything. It does not support a reverse patch whose stub is a generic method that the host owns. And a partially open original fails if a host with an installer accepts it.
+Finally, three things fail. If an instantiation needs its own closed body, Harmony checks the signature of the original for function pointers. If it finds one, it rejects the patch before it installs anything. If reflection reports the type as `IntPtr`, as CoreCLR did before .NET 8, this check cannot detect the function pointer. Harmony also does not support a reverse patch whose stub is a generic method that the host owns. And a partially open original fails if a host with an installer accepts it.
 
 ## Changing the type returned by a constructor
 

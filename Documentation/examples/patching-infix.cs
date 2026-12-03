@@ -127,6 +127,16 @@ namespace Patching_Infix
 	}
 	// </finalizer>
 
+	// <inline>
+	[HarmonyPatch(typeof(RecoveringOuter), nameof(RecoveringOuter.Total))]
+	public static class AddOnePatch
+	{
+		[HarmonyPostfix, HarmonyInline]
+		[HarmonyInfix(typeof(Parser), nameof(Parser.Parse), typeof(string))]
+		static int AddOne(int result) => result + 1;
+	}
+	// </inline>
+
 	// <generated>
 	public static class Sequence
 	{

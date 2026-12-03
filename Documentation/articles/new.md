@@ -40,7 +40,7 @@ Read [how to host Harmony](hosting.md) for the complete contract. If you write p
 
 ## Runtime detection
 
-`AccessTools.IsNetCoreRuntime` is now true on .NET Core 3.x and on .NET 5 or later. Before, it was false on all of them. `AccessTools.IsNetFrameworkRuntime` is no longer true on .NET Core 3.x. If your mod uses these properties to choose a code path, check that path again.
+`AccessTools.IsNetCoreRuntime` is now true on .NET Core 3.x and on .NET 5 or later. Before, it was false on all of them. `AccessTools.IsNetFrameworkRuntime` is no longer true on .NET Core 3.x. Both are false on Mono. If your mod uses these properties to choose a code path, check that path again.
 
 ## Match property access
 

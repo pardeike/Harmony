@@ -34,12 +34,12 @@ Your importer refuses a value by returning `0`. For a refused call, Harmony trie
 
 Harmony offers a stand-in in two steps:
 
-1. The first stand-in is collectible. It stays alive as long as its patch method is alive. If your host imports a patch method directly, the host owns the lifetime of that patch method.
+1. The first stand-in is collectible, if the runtime supports a collectible `AssemblyLoadContext`. It stays alive as long as its patch method is alive. If your host imports a patch method directly, the host owns the lifetime of that patch method.
 2. If your module cannot reference a collectible assembly, return `0` for that stand-in too. Harmony then offers a permanent stand-in that stays for the lifetime of the process.
 
 Permanent stand-ins are reused where that is possible:
 
-- The permanent stand-ins for generated closed helpers reuse one delegate field for each combination of original, helper site and signature. A successful installation updates that field. A failed installation keeps the previous delegate. Older bodies that call the same stand-in also see the delegate of the latest successful installation.
+- The permanent stand-ins for generated closed helpers reuse one delegate field for each combination of original, helper site and signature. A successful installation updates that field after your installer has returned. If the new body can already run before that, it still sees the previous delegate for a moment. A failed installation keeps the previous delegate. Older bodies that call the same stand-in also see the delegate of the latest successful installation.
 - An ordinary patch method that comes from reflection is identified by its module, its metadata token, its declaring type and its method arguments.
 - Unrelated dynamic methods keep separate permanent stand-ins.
 
@@ -61,4 +61,4 @@ If your host resolves assemblies by name, it must resolve the `HarmonyDynamicMet
 
 The runtime still checks access for the calls in an installed body. A host that uses hot reload or ReJIT must account for two things: private patch methods, and Harmony's internal `GenericFamily` helpers for guards and conversions. Public patch methods alone do not solve the access to those internal helpers.
 
-The module host in the tests emits `IgnoresAccessChecksTo` attributes for its references. The hot reload tests run in an assembly that is a friend of Harmony, and they use patch methods that their originals can access. So those tests do not prove that an arbitrary application module can call private patch methods or internal helpers. For your own host, check that the target method can access every member that the installed body calls. Where the normal access rules forbid the call to a static patch method, your importer can return `0` for it. Harmony can then offer a public [stand-in](#refused-calls-and-stand-ins). For every other call that the access rules forbid, the host runtime or the target module needs a mechanism to ignore those access checks.
+The module host in the tests emits `IgnoresAccessChecksTo` attributes for its references. The hot reload tests run in an assembly that is a friend of Harmony, and most of them use patch methods that their originals can access. One test installs a call to a private patch method of another assembly. The runtime accepts the installation, and the call then throws a `MethodAccessException`. So do not expect that an arbitrary application module can call private patch methods or internal helpers. For your own host, check that the target method can access every member that the installed body calls. Where the normal access rules forbid the call to a static patch method, your importer can return `0` for it. Harmony can then offer a public [stand-in](#refused-calls-and-stand-ins). For every other call that the access rules forbid, the host runtime or the target module needs a mechanism to ignore those access checks.

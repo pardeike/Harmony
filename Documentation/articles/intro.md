@@ -97,7 +97,7 @@ Both ways apply a prefix and a postfix to `DoSomething`. The manual example only
 
 - Methods that are too small might get [inlined](https://wikipedia.org/wiki/Inline_expansion) and your patches will not run.
 
-- You cannot add fields to classes and you cannot extend enums (they get compiled into ints).
+- You cannot add fields to classes and you cannot extend enums (they get compiled into numbers).
 
 - Patching generic methods or methods in generic classes is tricky and might not work as expected.
 

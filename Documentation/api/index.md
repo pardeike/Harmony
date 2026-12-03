@@ -1,6 +1,6 @@
 # Harmony API
 
-This reference is generated from the source code of Harmony. Use the navigation to find a type and the member index to jump within a class. The search covers the guides and this reference.
+This reference is generated from the source code of Harmony. Use the navigation to find a type. A type page with several members has a member index to jump within the class. The search covers the guides and this reference.
 
 The reference tells you what exists. If you want to learn how a feature works, start with its guide:
 

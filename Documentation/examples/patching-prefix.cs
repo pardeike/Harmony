@@ -31,7 +31,7 @@ namespace Patching_Prefix
 		// <skip>
 		public class OriginalCode
 		{
-			public string GetName() => name; // ...
+			public string GetName() => "original";
 		}
 
 		[HarmonyPatch(typeof(OriginalCode), nameof(OriginalCode.GetName))]
@@ -44,8 +44,6 @@ namespace Patching_Prefix
 			}
 		}
 		// </skip>
-
-		public static string name;
 	}
 
 	public class SkipMaybeExample

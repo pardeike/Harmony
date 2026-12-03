@@ -57,7 +57,7 @@ If the eligibility check throws, the patch attempt fails and Harmony creates no 
 
 ### Baseline reader
 
-The baseline reader returns a fresh `MethodBody` of the method without Harmony's patches. Its tokens must resolve in the module of the method and in its generic context. For a definition that the host owns, Harmony can ask for a constructed view, including a closed instantiation. Return the locals and the tokens for the view that Harmony asked for.
+The baseline reader returns a `MethodBody` of the current method without Harmony's patches. Its tokens must resolve in the module of the method and in its generic context. For a definition that the host owns, Harmony can ask for a constructed view, including a closed instantiation. Return the locals and the tokens for the view that Harmony asked for.
 
 Reflection is only suitable as long as `GetMethodBody()` returns the baseline. If your runtime replaces bodies in a way that changes what reflection returns, read the input of your pipeline or the original assembly image instead. A rebuild must read the latest baseline, and not a cached body that was installed.
 
@@ -71,20 +71,11 @@ To get the bytes, call the body writer once, on the thread of the installation, 
 
 Install synchronously. If the installation fails, throw. Harmony then publishes neither the new patches nor the persistent state it prepared for them.
 
-Two more rules apply:
-
-- The `net35` and `netstandard2.0` builds of Harmony cannot export bodies, even when a newer runtime loads them. There, the body writer throws a `NotSupportedException` with the message `Exporting a method body requires a modern Harmony target framework.` This restriction is about the export. An installer can still use a callable replacement that is not `null` without calling the writer.
-- A pin survives a failed installer. Once the registered installer has started, Harmony keeps the pin of the method and the pins of its family, even if the installer throws. If the construction fails before the installer starts, Harmony releases the provisional pins. It also releases the provisional pin of a failed attempt with the default detour.
-
-If a failure leaves the native state unknown, quarantine that method and refuse further updates for it. You cannot move a pinned method to another installer by declining it later.
+Two more rules are about failures. The `net35` and `netstandard2.0` builds of Harmony cannot export bodies, and a pin survives a failed installer. See [failed installations and pins](hosting-rules.md#failed-installations-and-pins).
 
 ### Locking and re-entry
 
-Harmony calls the eligibility check and the installer while it holds its shared patch lock. The same is true for the baseline reads during the construction of a patch. But a standalone read of the instructions or the body of a method can call the baseline reader outside of that lock, at the same time as an installation. So keep the reader safe for those concurrent calls.
-
-The body writer and the token importer run synchronously inside the installation. Two rules prevent deadlocks. Code that runs while Harmony holds its lock must not wait for another thread that uses Harmony. And do not acquire a lock of your runtime before you call Harmony if the installation needs that same lock.
-
-The installer must not call patch, unpatch, reverse patch or rebuild operations. Harmony rejects a re-entry into the same method or the same generic family with an `InvalidOperationException`. Its message starts with `Cannot re-enter Harmony while installing a body for the same target or generic family: `. `Instantiations` stays available during an installation.
+Harmony calls your eligibility check and your installer while it holds its shared patch lock. Before you take your own locks there or call Harmony from there, read the rules for [locking and re-entry](hosting-rules.md#locking-and-re-entry).
 
 ## Import tokens
 
@@ -102,7 +93,7 @@ For private patch methods and Harmony's internal helpers, see [access checks](ho
 
 ## What patch authors notice
 
-The patch API keeps its method signatures. With a host, these results and limits change:
+The patch API keeps its method signatures. With a host, these results and limits change. The return values below are those of `Harmony.Patch()` and `PatchProcessor.Patch()`. A class processor returns a list of them:
 
 - If the host installs one body for a generic family, `Patch()` returns the method that you patched. That is the open definition or the closed instantiation.
 - For a constructor that is installed through a generic family, `Patch()` returns `null`, whether the constructor is open or closed.
@@ -131,13 +122,6 @@ A method that never had a successful installation can still be pinned, for examp
 
 ## Reference hosts
 
-The repository contains two hosts that the tests use. Their coverage is limited:
-
-- `HarmonyTests/Patching/MethodBodyExportHost.cs` writes the exported bytes into a fresh module with `System.Reflection.Metadata`. Then it detours the original to that module.
-- `HarmonyTests/Patching/MethodBodyHotReloadHost.cs` installs the bytes into the original methods through .NET hot reload. It needs a Debug build, and `DOTNET_MODIFIABLE_ASSEMBLIES=debug` must be set before the test process starts.
-
-Their metadata emitter covers the shapes that the tests use. It is not a complete runtime adapter. Before you adapt it, review signature modifiers, function pointers, collectible dependencies, assembly resolution and the access checks of your runtime.
-
-`HostingDocumentation` compiles the example from this page and executes its exported bodies through the module emitter. It checks the replacement of the baseline, rebuilding, unpatching and the selection of permanent stand-ins. It does not prove an installation into original methods. The separate hot reload fixture supplies that evidence for the cases it tests.
+The repository contains two hosts that the tests use. See [reference hosts](hosting-rules.md#reference-hosts) for what they do and what they prove.
 
 [note]: ../images/note.png

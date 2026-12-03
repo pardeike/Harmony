@@ -25,7 +25,7 @@ namespace Execution_With
 				result = Original(/* ... arguments ... */);
 
 				// finalizers get all the arguments a prefix could get too
-				// plus one new one: "Exception __exception"
+				// "Exception __exception" is the current exception, or null
 				// they SHOULD NOT edit the passed exception but instead
 				// signal to Harmony that they change it by returning it
 

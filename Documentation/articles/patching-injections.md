@@ -55,7 +55,7 @@ In all other cases, Harmony rejects the patch. Harmony 2 used the first argument
 
 ## __args
 
-To access all arguments at once, add **`object[] __args`**. The array contains all arguments in the order of their declaration. The instance is not part of it. If you change an element of the array, Harmony updates the argument that belongs to it. You don't need `ref` for that.
+To access all arguments at once, add **`object[] __args`**. The array contains all arguments in the order of their declaration. The instance is not part of it. If you change an element of the array, Harmony updates the argument that belongs to it after your patch returns. You don't need `ref` for that.
 
 For example, suppose the original is `Move(int steps, string direction)`. Then `__args[0]` is `steps` and `__args[1]` is `direction`. If your prefix sets `__args[0] = 2`, a call of `Move(5, "north")` moves two steps north.
 
@@ -66,6 +66,8 @@ A few more things are good to know:
 - Each patch that receives `__args` sees the current values. That includes the changes that earlier patches and the original made.
 - During one ordinary call, Harmony reuses the same array instance for all patches.
 - `ref object[] __args` is invalid.
+- When you replace an element, use a value that the original argument can hold. For the `int` argument in the example, `2` works. `2L` is a `long` and fails when Harmony writes it back.
+- Do not ask for `__args` and a `ref` parameter for the same argument in one patch. Harmony copies every element of the array back after the patch, and that can overwrite what you set through `ref`.
 - Some arguments cannot go into an object array, for example pointers and byref-like values. For a method with such arguments, `__args` is invalid too. Use typed argument injection there.
 - An ordinary patch can also declare the array with a wider type by value, such as `object __args`.
 
@@ -104,7 +106,7 @@ In transpilers, arguments are only matched by their type so you can choose any a
 
 ## Harmony checks injections when you patch
 
-Harmony 3 looks at the parameters of your patch at the moment you apply it. If it can prove that a parameter cannot work with the value or the storage it would get, it rejects the patch right away. The error tells you the original method, the patch method, the parameter, where its value comes from, the type Harmony supplies, the type you asked for and the reason. For an Infix, it also names the selected operation and the scope.
+Harmony 3 looks at the parameters of your patch at the moment you apply it. If it can prove that a parameter cannot work with the value or the storage it would get, it rejects the patch right away. In most cases, the error tells you the original method, the patch method, the parameter, where its value comes from, the type Harmony supplies, the type you asked for and the reason. For an Infix, it also names the selected operation and the scope.
 
 These checks only catch definite mistakes. A patch that passes them is not proven to work with every value at runtime. Here are some examples:
 

@@ -43,7 +43,7 @@ As a result, `IsFullAfterTakingIn(7)` returns `true` right away, without the exp
 
 Your prefix is usually not the only one on a method. So what happens to the others when a prefix returns `false`?
 
-Harmony skips the original. It also skips those later prefixes that could affect the original. All other prefixes still run, and so do all postfixes and finalizers.
+Harmony skips the original. It also skips those later prefixes that could affect the original. The other prefixes can still run, and so can the postfixes and finalizers. An exception in one of these patches changes that, as it does in every call. See the [runtime flow](patching.md#runtime-flow).
 
 Harmony cannot know what your code does, so it only looks at the signature of each prefix. This is a signature check, not an analysis of your code. A prefix counts as able to affect the original if
 
@@ -53,7 +53,7 @@ Harmony cannot know what your code does, so it only looks at the signature of ea
 
 The injections `__instance`, `__originalMethod` and `__state` are exceptions. They never count in this check. For an [Infix](patching-infix.md), the same is true for `__originalMember`.
 
-For example, `static void Prefix(int counter)` always runs. It returns nothing and only receives a copy of a number. `static void Prefix(string name)` does not run after a skip, because `string` is a reference type.
+For example, `static void Prefix(int counter)` can still run after a skip. It returns nothing and only receives a copy of a number. `static void Prefix(string name)` does not run after a skip, because `string` is a reference type.
 
 This gives you a simple way to run code at the start of a method even when another mod skips the original. Write a prefix that returns `void` and only takes value types by value.
 
@@ -63,7 +63,7 @@ Sometimes your postfix needs something that only your prefix knows, for example 
 
 ![note] This only works if the prefix and the postfix are in the same class. Harmony uses that class to find the state they share.
 
-The following example measures how long the original takes:
+The following example measures the time between your prefix and your postfix:
 
 [!code-csharp[example](../examples/patching-prefix.cs?name=state)]
 

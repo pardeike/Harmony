@@ -14,7 +14,7 @@ The call to the helper adds one stack frame: caller, definition body, helper. Co
 
 Harmony orders the patches of the definition and of the instantiation together. Within each patch type, the existing sorter for priority and before/after merges both. Their indices can interleave, so the patches of the definition do not always come first. If priority and index are equal, the patch of the definition runs first, unless a before/after rule says otherwise. It does not matter which member started the rebuild. One rule stays above all of this: postfixes that return `void` run before all pass-through postfixes.
 
-Removing works in the other direction. When you remove the last transpiler or Infix patch of an instantiation, that instantiation returns to the guarded body of the family. When you remove persistent Infix state, Harmony also removes the slots it kept and the hook for their disposal.
+Removing works in the other direction. When you remove the last transpiler or Infix patch of an instantiation, that instantiation returns to the guarded body of the family. When you remove persistent Infix state, Harmony also removes the slots it kept and the hook for their disposal. If another original still uses the same disposal method, the hook stays.
 
 `MethodBodyPatching.Instantiations(definition)` lists the closed instantiations that are pinned, including the one that is being installed. A host can compile them after it has written the definition. An instantiation that nobody uses may be compiled only at its first call. So instructions that are invalid for that instantiation can fail after `Patch()` has returned.
 
@@ -34,6 +34,6 @@ Injections follow the same idea:
 
 - An injection in a patch on the definition must match the open type, or it must accept every type that the constraints guarantee. An injection of type `object` remains supported where the value can be represented as an object. A closed injection such as `string value` cannot take a `T value` without constraints. The [unchecked reference option](patching-injections.md#unchecked-reference-binding) does not bypass this guarantee.
 - A patch on an instantiation is checked against the closed types, for its injections and for its pass-through results. `ref` injections keep the original address. Pointers and byref-like values keep their storage.
-- If an instantiation needs its own closed body and the signature of the original contains a function pointer, Harmony rejects the patch before it installs anything.
+- If an instantiation needs its own closed body and the signature of the original contains a function pointer, Harmony rejects the patch before it installs anything. Runtimes before .NET 8 report a function pointer as `IntPtr`, so Harmony cannot detect it there.
 
 Transpilers stay what they are: functions that run when Harmony builds the method. Infix patch methods stay non-generic. The helpers that Harmony generates for an Infix can carry the generic context of the outer method.

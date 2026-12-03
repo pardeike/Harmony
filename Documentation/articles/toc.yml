@@ -32,6 +32,8 @@
 - name: Transpilers
 - name: Rewrite instructions
   href: patching-transpiler.md
+- name: Transpiler tutorial
+  href: patching-transpiler-tutorial.md
 - name: CodeInstruction
   href: patching-transpiler-codes.md
 - name: CodeMatcher
@@ -56,6 +58,8 @@
   href: hosting-tokens.md
 - name: Generics under a host
   href: hosting-generics.md
+- name: Locking, failures and reference hosts
+  href: hosting-rules.md
 - name: Reference guides
 - name: Reflection and logging
   href: utilities.md

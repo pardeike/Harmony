@@ -48,6 +48,8 @@ A finalizer is the right place for cleanup that must run on success and on failu
 
 The example assumes that the game has opened `sharedWriter` before. The finalizer flushes the writer after each call to `WriteData`, whether the call failed or not. It returns `__exception` unchanged, so a failure still reaches the caller.
 
+There is one limit for an `async` method that returns `Task`, `Task<T>`, `ValueTask` or `ValueTask<T>`. An ordinary finalizer covers the call that returns the task, and it handles an exception that leaves that call. If the task itself carries the exception, the code that awaits the task receives it. See [runtime async](patching-edgecases.md#runtime-async-in-net-11) for more.
+
 ![note] Your finalizer can run twice for the same call. That happens when the call had no exception so far, also after a skipped original, and one of the finalizers then throws. Harmony starts the list of finalizers again from the beginning, this time with that exception. Every finalizer that already ran now runs a second time. So code that releases a resource has to cope with a second call. See [finalizer execution](execution.md#with-finalizer-patches) for the reason.
 
 Besides `__exception`, a finalizer can receive the same injected values as a postfix.

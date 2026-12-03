@@ -1,6 +1,6 @@
 # Injection checks
 
-When you apply a patch, Harmony 3 checks the [injected values](patching-injections.md) that your patch methods ask for. A patch with a definite mistake is rejected right away, and the error names the parameter and the reason.
+When you apply a patch, Harmony 3 checks the [injected values](patching-injections.md) that your patch methods ask for. A patch with a definite mistake is rejected right away. The error says what is wrong, in most cases with the name of the parameter.
 
 Most patches never run into the rules on this page. Read it when Harmony rejects one of your patches and you want to understand why, or when you need to turn a check off.
 
@@ -79,7 +79,7 @@ A box that is `null` or holds an incompatible value can fail when Harmony unboxe
 - The attribute is only valid on methods. It affects every patch that uses this patch method. The field on `HarmonyMethod` affects that one patch only. An explicit `false` in the field overrides the attribute.
 - Harmony stores the option when you patch. If you change the `HarmonyMethod` object later, the installed patch does not change.
 - For a patch factory, put the option on the factory method or on its `HarmonyMethod`. It then follows the patch method that the factory returns, on every rebuild. Another patch stays checked even if it ends up with the same patch method.
-- A transpiler rejects the option, because the validation of transpiler instructions is a different matter.
+- Harmony rejects a transpiler that turns the option on, because the validation of transpiler instructions is a different matter.
 - Earlier unreleased builds of Harmony 3 could store the option on a transpiler. Harmony can still read and remove such patches. Their method keeps state format version 5 until you remove them.
 
 ## When Harmony checks again
@@ -91,6 +91,7 @@ Harmony rebuilds a method each time its patches change. It does not repeat every
 - The method that a patch factory returns is checked on every rebuild. The factory can return a different method each time, and Harmony does not keep the previous one. Each factory runs once per rebuild.
 - Harmony checks the link into a pass-through postfix again if one of the two patches is new or comes from a factory. It also checks again if the postfix follows a different patch after a removal or a change of order. The same happens if it can no longer find the patch methods of the previous link.
 - Only the unchecked option on the receiving postfix turns off the check of the result that comes into it.
+- A [runtime host](hosting.md) that installs one body for a generic definition is an exception. There, Harmony checks the ordinary patches of that body again on every rebuild.
 - `__exception` is checked against `Exception` even before any finalizer exists. So a finalizer that someone adds later cannot make an installed prefix invalid.
 
 ## Generics

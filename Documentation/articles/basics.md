@@ -104,13 +104,13 @@ Why the extra `HarmonyMethod`? It holds your patch method together with settings
 
 [!code-csharp[example](../examples/basics.cs?name=patch_method)]
 
-A common mistake is a failed lookup. If reflection does not find the original or one of your patch methods, you get `null`. `Patch()` throws for an original that is `null`, and `new HarmonyMethod(patchMethod)` throws for a patch method that is `null`. So check what you get back. If you do not need one of the patch types, leave that argument out. [AccessTools](utilities.md#accesstools) makes these lookups easier.
+A common mistake is a failed lookup. If reflection does not find the original or one of your patch methods, you get `null`. `Patch()` throws for an original that is `null`, and `new HarmonyMethod(patchMethod)` throws for a patch method that is `null`. So check what you get back. If you do not need one of the patch types, leave that argument out. The `GetMethod` calls in the example only find public methods. [AccessTools](utilities.md#accesstools) finds private ones too and makes these lookups easier.
 
 ### Checking for existing patches
 
 Harmony knows about every patch in the current AppDomain, yours and those of others. You can ask it in several ways.
 
-To get all patched methods, call `GetAllPatchedMethods()`:
+To get all patched methods, call `GetAllPatchedMethods()`. A method stays in this list after you removed its last patch:
 
 [!code-csharp[example](../examples/basics.cs?name=patch_getall)]
 
@@ -122,7 +122,7 @@ If you want the details of all patches on one specific original, yours and other
 
 [!code-csharp[example](../examples/basics.cs?name=patch_info)]
 
-Sometimes you need to know if another mod is loaded. The best way is to look up one of its types by name. If you instead want to know whether a certain Harmony id has applied any patches so far, use `HasAnyPatches()`:
+Sometimes you need to know if another mod is loaded. The best way is to look up one of its types by name. If you instead want to know whether a certain Harmony id has any patches applied right now, use `HasAnyPatches()`:
 
 [!code-csharp[example](../examples/basics.cs?name=patch_has)]
 
@@ -138,9 +138,9 @@ You can remove all patches of one Harmony id, or the patches of everybody:
 
 [!code-csharp[example](../examples/basics.cs?name=unpatch)]
 
-![note] Be careful with `UnpatchAll()`. Without an id, it removes the patches of all mods, not only yours.
+![note] Be careful with `UnpatchAll()`. Without an id, it removes the patches of all mods, not only yours. A reverse patch stays in both cases, because it is not a patch on the original.
 
-Besides that, you can remove specific patches too. The last two calls in the comments also remove patches of other mods, so use them with care:
+Besides that, you can remove specific patches too. The first call only removes your own prefixes. The calls in the comments select patches by patch method, by another Harmony id or by patch type for all ids, so use them with care:
 
 [!code-csharp[example](../examples/basics.cs?name=unpatch_one)]
 

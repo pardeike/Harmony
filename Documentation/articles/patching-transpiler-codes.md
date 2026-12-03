@@ -36,13 +36,13 @@ If you need a new local variable, call [ILGenerator.DeclareLocal](https://docs.m
 
 ## Labels
 
-A jump has a [Label](https://learn.microsoft.com/en-us/dotnet/api/system.reflection.emit.label) object as its operand. The instruction that the jump goes to holds the same label in its `labels` list. The label connects the two. A `switch` has an array of labels as its operand, one for each case.
+A jump with one destination has a [Label](https://learn.microsoft.com/en-us/dotnet/api/system.reflection.emit.label) object as its operand. The instruction that the jump goes to holds the same label in its `labels` list. The label connects the two. A `switch` has an array of labels as its operand, one for each case.
 
 Take the store to `someField` in the [transpiler example](patching-transpiler.md#transpiler). Suppose a jump goes straight to that store. If you insert a call in front of the store and leave the label where it is, that jump skips your call. If the call should run on that path too, move the label from the store to your call. The jump then reaches the call, and the store runs after it.
 
 To add a jump, call `ILGenerator.DefineLabel()`. Add the new label to the `labels` of the destination instruction, and use it as the operand of your jump.
 
-Every label that a jump uses must be on one of the instructions that you return. If it is not, patching throws an `InvalidProgramException` that names the transpilers. This happens, for example, when the game's IL changed and your transpiler never finds the instruction that should receive the label.
+Every label that a jump uses must be on one of the instructions that you return. If it is not, patching throws an `InvalidProgramException` that names the transpilers. If you apply a patch class, that error is the inner exception of a `HarmonyException`. This happens, for example, when the game's IL changed and your transpiler never finds the instruction that should receive the label.
 
 ## Stack depth
 

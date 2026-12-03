@@ -24,6 +24,19 @@ namespace HarmonyLibTests.Patching
 		}
 
 		[Test]
+		public void Compiled_inline_example_adds_one_to_the_parsed_value()
+		{
+			var harmony = new Harmony("test.infix.docs.inline." + Guid.NewGuid());
+			try
+			{
+				harmony.CreateClassProcessor(typeof(AddOnePatch)).Patch();
+				Assert.AreEqual(9, RecoveringOuter.Total("3"));
+			}
+			finally { harmony.UnpatchAll(harmony.Id); }
+			Assert.AreEqual(8, RecoveringOuter.Total("3"));
+		}
+
+		[Test]
 		public void Compiled_auto_example_changes_the_live_iterator_field()
 		{
 			var harmony = new Harmony("test.infix.docs.generated." + Guid.NewGuid());

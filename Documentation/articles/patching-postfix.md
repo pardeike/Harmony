@@ -13,7 +13,7 @@ See the [runtime flow](patching.md#runtime-flow) for how prefixes, postfixes, an
 
 ## Reading or changing the result
 
-When a postfix runs, the result already exists. It comes from the original, or from the prefix that skipped the original. If a prefix skips the original and no prefix sets a result, you get the default value of the return type. To read the result, add a parameter called `__result` to your postfix and give it the return type of the original. To change it, declare that parameter with `ref`. If the original returns `string`, that is `string __result` to read and `ref string __result` to change.
+When a postfix runs, the result already exists. It comes from the original. If a prefix skipped the original, it comes from the prefixes. If a prefix skips the original and no prefix sets a result, you get the default value of the return type. A postfix that ran before yours can already have changed the result. To read the result, add a parameter called `__result` to your postfix and give it the return type of the original. To change it, declare that parameter with `ref`. If the original returns `string`, that is `string __result` to read and `ref string __result` to change.
 
 [!code-csharp[example](../examples/patching-postfix.cs?name=result)]
 
@@ -28,6 +28,8 @@ Why are there two ways? Because `ref` is not always possible. A C# iterator meth
 [!code-csharp[example](../examples/patching-postfix.cs?name=passthrough)]
 
 With these two patches, `GetName()` returns `"Hello David"`. `GetNumbers()` returns 0, 20, 30 and 99 where the original returns 1, 2 and 3.
+
+One thing is different for a postfix that uses `yield`. Its body does not run when Harmony calls it. It runs later, when the caller goes through the result.
 
 ## Reading original arguments
 

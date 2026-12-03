@@ -14,7 +14,7 @@ All other patch types change a foreign method. A reverse patch goes the other wa
 
 To create a reverse patch, add the `[HarmonyReversePatch]` attribute to your stub. Harmony still needs to know which original you mean. So you add the usual patch annotations too.
 
-The signature of the stub must fit the code that Harmony copies into it. Without a transpiler, that means the arguments and the return type of the original. For an instance method, there is a useful fact to remember. An instance method receives its instance as a hidden first argument. So a static stub for an instance method takes that instance as its first parameter, as in the example below.
+The signature of the stub must fit the code that Harmony copies into it. Without a transpiler, that means the arguments and the return type of the original. For an instance method, there is a useful fact to remember. An instance method receives its instance as a hidden first argument. So a static stub for an instance method takes that instance as its first parameter, as in the example below. If the original is a method of a struct, declare that first parameter with `ref`.
 
 ![note] It is tempting to define the stub as an instance method. Be very careful with that. The copied IL code expects `this` to have the type it was written for. An instance of your unrelated patch class will not work.
 
@@ -46,7 +46,7 @@ The real power of a reverse patch shows when you add a **reverse patch transpile
 **Example**
 Let's say the original is a long method and somewhere in it, it calculates a checksum. You want that calculation and nothing else. Instead of copying decompiled code into your mod, you reverse patch the method into a stub called `Checksum(...)`. A transpiler removes everything that has nothing to do with the checksum.
 
-To do this, you need to know how IL works, because the code that remains must fit your stub. The [transpiler tutorial](patching-transpiler.md#basic-transpiler-tutorial) explains IL and its stack. Look at which arguments the remaining code loads and what it leaves on the stack when it returns. That defines your signature. If it loads a string argument and leaves an integer, your stub could be `static int Checksum(string txt)`. If an argument has another position in your stub than in the original, change the instructions that load it.
+To do this, you need to know how IL works, because the code that remains must fit your stub. The [transpiler tutorial](patching-transpiler-tutorial.md) explains IL and its stack. Look at which arguments the remaining code loads and what it leaves on the stack when it returns. That defines your signature. If it loads a string argument and leaves an integer, your stub could be `static int Checksum(string txt)`. If an argument has another position in your stub than in the original, change the instructions that load it.
 
 To define a reverse patch transpiler, you put a transpiler **into** your stub:
 

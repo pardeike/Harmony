@@ -54,7 +54,7 @@ There are two limits. A postfix that runs later can replace a result that you ca
 
 ## Mutable argument arrays
 
-`object[] __args` gives you all arguments at once. In an Infix, Harmony writes changed elements back **even without `ref`**. You cannot replace the whole array with `ref object[]`. The receiver of the call is not part of the array.
+`object[] __args` gives you all arguments at once. In an Infix, Harmony copies the elements back to the arguments after your patch returns, **even without `ref`**. You cannot replace the whole array with `ref object[]`. The receiver of the call is not part of the array.
 
 You can inject the inner array and the outer array together in two cases: the inner call has no `ref`, `out` or `in` parameters, or the outer method has no arguments. Two parameters cannot both be called `__args`, so give the outer one another name: `object[] __args, [HarmonyOuter, HarmonyArgument("__args")] object[] outerArgs`. In all other cases, the two write-backs could disagree about the same storage, so Harmony rejects the combination. An array together with a typed writer, or with a boxed value that Harmony copies back, can cause the same conflict.
 

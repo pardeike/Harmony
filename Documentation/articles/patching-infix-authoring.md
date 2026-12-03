@@ -2,11 +2,11 @@
 
 <div id="infix-and-instruction-edits"></div>
 
-An Infix puts a prefix, a postfix or a finalizer around an operation. Some changes do not have that shape. If you want to insert, replace or remove instructions that follow a pattern, use a [transpiler](patching-transpiler.md) with a [CodeMatcher](patching-transpiler-matcher.md). This page has a recipe for each of the common edits. The last recipe shows a group of Infix patches that you add and remove together.
+An Infix puts a prefix, a postfix or a finalizer around an operation. Some changes do not have that shape. If you want to insert, replace or remove instructions that follow a pattern, use a [transpiler](patching-transpiler.md) with a [CodeMatcher](patching-transpiler-matcher.md). This page has a recipe for each of the common edits. After the recipes, it shows how you add an Infix without annotations, how you add and remove a group of Infix patches, and how you inline a small patch method.
 
 You can use both on the same method, so it helps to know the order. The transpilers run first, in their usual order. An Infix selects its operation from their finished output, and only then inserts its own code. Even a transpiler with `Priority.Last` runs before every Infix.
 
-All examples on this page are compiled and tested. They come from [one example file](https://github.com/pardeike/Harmony/blob/v3/Documentation/examples/patching-infix-authoring.cs), which you can add to a project to run them. They use a small class `Probe` with a few static methods: `Tick()`, `Before()`, `After()`, `Replacement()`, `Enter()` and `Exit()`. Each of them takes no arguments, returns nothing and records its name. Two helpers keep the recipes short. `Recipes.Method(name)` finds a method of `Probe`, and `Recipes.Call(name)` creates the instruction that calls it.
+All examples on this page are compiled and tested. The recipes come from [one example file](https://github.com/pardeike/Harmony/blob/v3/Documentation/examples/patching-infix-authoring.cs), which you can add to a project to run them. The examples for manual patching and inlining at the end come from the [example file of the Infix guide](https://github.com/pardeike/Harmony/blob/v3/Documentation/examples/patching-infix.cs). The recipes use a small class `Probe` with a few static methods: `Tick()`, `Before()`, `After()`, `Replacement()`, `Enter()` and `Exit()`. Each of them takes no arguments, returns nothing and records its name. Two helpers keep the recipes short. `Recipes.Method(name)` finds a method of `Probe`, and `Recipes.Call(name)` creates the instruction that calls it.
 
 ## Scope of these examples
 
@@ -69,6 +69,18 @@ The call to `Enter` goes in front of the first instruction, and the labels stay 
 
 This covers normal returns only. It does not cover exceptions and exception handlers. If you need to act when the method ends with an exception, use an ordinary finalizer.
 
+## Add an Infix without annotations
+
+You can also add an Infix without annotations. Create a processor for the outer method and use `AddInnerPrefix`, `AddInnerPostfix` or `AddInnerFinalizer`. This example adds only `DecidePatch.Before` from the [first example of the Infix guide](patching-infix.md#a-working-example):
+
+[!code-csharp[manual](../examples/patching-infix.cs?name=manual)]
+
+There are two ways to tell Harmony the operation. If you pass a `MethodInfo`, Harmony reads the `[HarmonyInfix]` from that patch method. If you pass a `HarmonyMethod`, you can set its `innerMethod` or `innerTarget`. If you describe the operation in more than one of these places, all of them must select the same operation and the same positions. For a property, a field or a constructor, create an `InnerTarget` from it. For a literal, use `InnerTarget.Constant(value)`.
+
+Harmony reads these objects when you call `Patch()`. Until then, a change to them still counts. After that, it has no effect on the patch.
+
+![note] Every `AddInner...` call **adds** a patch, also when you pass the same method again. It does not replace an existing one. A processor keeps its configuration. So if you call `Patch()` on it again, it adds all its patches a second time. Unpatching by method or by owner removes all matching patches.
+
 ## Install and remove a runtime group
 
 Sometimes you want to switch a set of patches on and off at runtime. Give each group that you want to remove on its own a separate Harmony id:
@@ -78,3 +90,15 @@ Sometimes you want to switch a set of patches on and off at runtime. Give each g
 `RemoveGroup` removes every patch with that id, also on other methods. It leaves the patches of other ids alone.
 
 Installing is not a toggle. If you install the group again, you add its patches a second time. It does not replace the group. Harmony also updates one method at a time. If a later method fails, the methods that were already patched stay patched.
+
+## Inline a small patch method
+
+With `[HarmonyInline]`, you ask Harmony to copy the body of a small patch method into the patched method instead of calling it. Here an inner postfix adds one to the value that `Parser.Parse` returns. It uses the method `RecoveringOuter.Total` from the example for [inner finalizers](patching-infix.md#inner-finalizers):
+
+[!code-csharp[inline](../examples/patching-infix.cs?name=inline)]
+
+Apply `AddOnePatch` on its own with `harmony.CreateClassProcessor(typeof(AddOnePatch)).Patch()`. After that, `RecoveringOuter.Total("3")` returns `9`. If Harmony inlines the postfix, the patched method adds one itself and contains no call to `AddOne`. If Harmony cannot inline a body, it keeps the normal call, and the result is the same. To see the reason, turn on patch debugging or `Harmony.DEBUG`.
+
+Inlining can change stack traces, and it is not a promise of faster code. Measure it. Harmony does not inline a patch method that has Harmony patches itself. If you patch it later, remove your Infix and apply it again. The outer method then calls the patched method.
+
+[note]: ../images/note.png

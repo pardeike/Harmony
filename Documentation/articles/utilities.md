@@ -19,7 +19,7 @@ public static Type Inner(Type type, string name)
 public static Type FirstInner(Type type, Func<Type, bool> predicate)
 ```
 
-You don't have to think about binding flags with these methods. They find a member regardless of whether it is public or private, static or not. There is one exception. `Constructor` only finds a static constructor if you pass `searchForStatic: true`.
+You don't have to think about binding flags with these methods. They find a member regardless of whether it is public or private, static or not. There is one exception. `Constructor` searches for instance constructors. If you leave out the parameter types, it looks for a constructor without parameters. To search for a static constructor instead, pass `searchForStatic: true`. `Constructor` also searches the base types. Use `DeclaredConstructor` if you only want the type that you pass.
 
 One more method needs an explanation. `AccessTools.GetOutsideCaller()` returns the first visible method on the call stack that is outside of the current Harmony assembly. It compares assemblies, not namespaces. So it does not skip your code just because you use the `HarmonyLib` namespace. It can also return a method without a declaring type, such as a dynamic method.
 
@@ -64,7 +64,7 @@ In the following example, `Foo` has a private factory method `MakeFoo`. The firs
 
 [!code-csharp[example](../examples/utilities.cs?name=example)]
 
-Most fields, properties and methods in that class hierarchy are private, but `Traverse` reaches all of them. It works with static members too and it caches its lookups. It also has built-in null protection. If one step in the chain meets `null`, `Traverse` passes `null` on, and `GetValue()` returns `null`. The typed `GetValue<T>()` then returns the default of `T`, for example `0` for an `int`.
+Most fields, properties and methods in that class hierarchy are private, but `Traverse` reaches all of them. It works with static members too and it caches its lookups. It also has built-in null protection. If one step in the chain meets `null`, `Traverse` passes `null` on, and `GetValue()` returns `null`. The typed `GetValue<T>()` then returns the default of `T`, for example `0` for an `int`. One more thing concerns structs. If a property returns a struct, `Traverse` works on a copy of it, and a value that you set in that copy does not reach the property.
 
 ### FileLog
 

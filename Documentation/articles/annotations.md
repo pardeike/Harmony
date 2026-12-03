@@ -4,7 +4,7 @@
 
 Instead of writing a lot of reflection code, you can describe your patches with annotations. They tell Harmony which original method you want to patch, which of your methods are the patches and which settings apply, for example a priority.
 
-To keep things simple, each original method you want to patch usually gets its own "patch class". That is a class with at least one `[HarmonyPatch]` annotation.
+To keep things simple, each original method you want to patch usually gets its own "patch class". Put `[HarmonyPatch]` on that class, so that Harmony looks for your patch methods in it.
 
 When you call harmony.**PatchAll(assembly)**, Harmony searches through all classes in that assembly and applies every patch class it finds. If you want to apply only some of them, mark those classes with `[HarmonyPatchCategory]` and call harmony.**PatchCategory(assembly, category)**. To apply the classes that have no category, call harmony.**PatchAllUncategorized(assembly)**. Note that harmony.**PatchAll(assembly)** ignores categories.
 
@@ -30,7 +30,7 @@ Normally this is not a problem. It becomes one when you put several prefixes int
 
 ### Annotation alternatives
 
-A class needs at least one `[HarmonyPatch]` annotation, or Harmony does not treat it as a patch class. How you describe the original is up to you. You can combine several small annotations, or use one annotation that says everything at once.
+How you describe the original is up to you. You can combine several small annotations, or use one annotation that says everything at once.
 
 #### Basic annotations
 
@@ -148,6 +148,8 @@ To patch constructors, you use the annotations that contain a `MethodType` argum
 [HarmonyPatch(new Type[] { typeof(int) })]
 ```
 
+For a static constructor, use `MethodType.StaticConstructor`.
+
 #### Getters/Setters
 
 To patch a property you use the annotations that contain a `MethodType` argument and set it to `MethodType.Getter` or `MethodType.Setter`:
@@ -179,3 +181,5 @@ If you want to apply one patch to many methods and still use annotations, add `T
 Harmony combines the annotations on the class with the annotations on each patch method to find the target. So you can put `[HarmonyPatch(Type)]` on the class and `[HarmonyPatch(string)]` on a patch method. The class then supplies the declaring type and each method supplies its own method name. This way, one class can patch several originals:
 
 [!code-csharp[example](../examples/annotations_combining.cs?name=example)]
+
+If the class already has `[HarmonyPatchCategory]`, you can leave out the `[HarmonyPatch]` on the class. Then give each patch method its own target annotations, or choose the originals in [`TargetMethod` or `TargetMethods`](patching-auxiliary.md#targetmethod).
