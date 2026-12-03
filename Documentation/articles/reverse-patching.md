@@ -36,9 +36,9 @@ Suppose another mod has already changed `Shop.Price` with a transpiler. The orig
 
 [!code-csharp[example](../examples/reverse-patching.cs?name=snapshot)]
 
-Apply the patch class as usual, for example with `harmony.CreateClassProcessor(typeof(Snapshot)).Patch()`. Now `Snapshot.PriceSnapshot()` returns `8`. With `[HarmonyReversePatch]` alone, the stub returns `5`. If no transpiler is on the original at that moment, a snapshot is the same as the original.
+Apply the patch class as usual, for example with `harmony.CreateClassProcessor(typeof(Snapshot)).Patch()`. Now `Snapshot.PriceSnapshot()` returns `8`. With `[HarmonyReversePatch]` alone, the stub returns `5`. If the original has no transpilers when you apply the reverse patch, `Snapshot` and `Original` give you the same stub body.
 
-![note] The attribute selects the type only when Harmony applies your patch class. If you create a reverse patcher yourself with `harmony.CreateReversePatcher(original, stub)`, pass the type to its `Patch` method, for example `Patch(HarmonyReversePatchType.Snapshot)`. Without an argument, `Patch()` uses `Original`.
+![note] If you create a reverse patcher with `harmony.CreateReversePatcher(original, stub)`, choose the type when you call its `Patch` method. `Patch()` uses `Original` regardless of the attribute on the stub. To take a snapshot, call `Patch(HarmonyReversePatchType.Snapshot)`.
 
 ## Changing the content of the original
 
