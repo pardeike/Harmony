@@ -1,6 +1,6 @@
 # Generics under a host
 
-Harmony's ordinary detour patches one closed generic method at a time, with the [limits of shared generic code](patching-edgecases.md#generics). A [runtime host](hosting.md) can do more. This page explains what changes for a generic method that a host owns. It uses two terms from the host page. The **host** is the runtime that installs method bodies itself. A method is **pinned** to the host when Harmony has decided that the host installs it. The first part is for host authors. The part about [generic patch methods](#generic-patch-methods) is for patch authors too.
+Harmony's ordinary detour patches one closed generic method at a time, with the [limits of shared generic code](patching-edgecases.md#generics). A [runtime host](hosting.md) can do more. This page explains what changes for a generic method that a host owns. It uses two terms from the host page. The **host** is the runtime that installs method bodies itself. When Harmony remembers that the host accepted a method, the method is **pinned** to the host. The first part is for host authors. The part about [generic patch methods](#generic-patch-methods) is for patch authors too.
 
 ## One body for a generic family
 
@@ -10,7 +10,7 @@ Take a class `Shelf<T>` with a method `Put(T item)`. A prefix on the definition 
 
 An instantiation that has a transpiler or an Infix patch needs more. It gets its own closed helper body. Harmony builds that helper from the patches of the definition and the patches of the instantiation. The body of the definition calls the helper behind the check for that instantiation. As a result, the transpilers of the definition also run on closed IL, and they must tolerate types and operands that are already substituted.
 
-The call to the helper adds one stack frame: caller, definition body, helper. Code that inspects the stack or depends on its caller can observe that. For its own stack frame helpers, Harmony maps the helper back to the instantiation. In the patch methods of an instantiation, `__originalMethod` is that instantiation. `__state` stays separate for each patch class and each method that the patch was applied to, also inside a closed helper.
+The call to the helper adds one stack frame: caller, definition body, helper. Code that inspects the stack or depends on its caller can observe that. For its own stack frame helpers, Harmony maps the helper back to the instantiation. If you apply a prefix, postfix or finalizer to a closed instantiation, `__originalMethod` gives you that instantiation. `__state` stays separate for each patch class and each method that the patch was applied to, also inside a closed helper.
 
 Harmony orders the patches of the definition and of the instantiation together. Within each patch type, the existing sorter for priority and before/after merges both. Their indices can interleave, so the patches of the definition do not always come first. If priority and index are equal, the patch of the definition runs first, unless a before/after rule says otherwise. It does not matter which member started the rebuild. One rule stays above all of this: postfixes that return `void` run before all pass-through postfixes.
 
@@ -34,6 +34,6 @@ Injections follow the same idea:
 
 - An injection in a patch on the definition must match the open type, or it must accept every type that the constraints guarantee. An injection of type `object` remains supported where the value can be represented as an object. A closed injection such as `string value` cannot take a `T value` without constraints. The [unchecked reference option](patching-injections.md#unchecked-reference-binding) does not bypass this guarantee.
 - A patch on an instantiation is checked against the closed types, for its injections and for its pass-through results. `ref` injections keep the original address. Pointers and byref-like values keep their storage.
-- If an instantiation needs its own closed body and the signature of the original contains a function pointer, Harmony rejects the patch before it installs anything. Runtimes before .NET 8 report a function pointer as `IntPtr`, so Harmony cannot detect it there.
+- If an instantiation needs its own closed body, Harmony rejects the patch before installation if it detects a function pointer in the signature of the original. See the [runtime edge cases for generics](patching-edgecases.md#generics) for what reflection can detect.
 
 Transpilers stay what they are: functions that run when Harmony builds the method. Infix patch methods stay non-generic. The helpers that Harmony generates for an Infix can carry the generic context of the outer method.

@@ -108,7 +108,7 @@ A common mistake is a failed lookup. If reflection does not find the original or
 
 ### Checking for existing patches
 
-Harmony knows about every patch in the current AppDomain, yours and those of others. You can ask it in several ways.
+You can look up the patches on original methods in the current AppDomain, including patches from other mods. Harmony installs reverse patches on stubs and leaves them out of these results.
 
 To get all patched methods, call `GetAllPatchedMethods()`. A method stays in this list after you removed its last patch:
 

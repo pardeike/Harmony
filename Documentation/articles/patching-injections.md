@@ -46,12 +46,11 @@ For example, a prefix with `out Stopwatch __state` starts a stopwatch. The postf
 
 A parameter name that starts with **three** underscores gives you a field of the class that the original belongs to. `___someField` reads the field `someField`, even if it is private. For an instance field, Harmony reads it from the instance. A static field works too and needs no instance. To write to the field, use the `ref` keyword, like `ref string ___name`.
 
-A static original has no instance, but you can still ask for an instance field. Harmony then takes the first argument of the original as the instance. The same goes for an injected [delegate](xref:HarmonyLib.HarmonyDelegate) to an instance method. This only works if the first argument can hold the instance:
+For a static original, Harmony uses the first argument as the instance when you ask for an instance field. The same rule applies to an injected [delegate](xref:HarmonyLib.HarmonyDelegate) to an instance method. The first argument can be passed by value or by `ref`.
 
-- a reference type argument that is declared as the declaring type, a related type or `object`
-- a value type argument of exactly the declaring type, by value or by `ref`
+If the declaring type or the first argument's type is a value type, the two types must match. If both are reference types, the argument must hold an instance that the field or delegate can use when the patch runs. For example, an argument declared as `object` can hold that instance.
 
-In all other cases, Harmony rejects the patch. Harmony 2 used the first argument without this check.
+Harmony rejects the patch if there is no first argument. With the default checks, it also rejects a definite mismatch between reference types. Harmony 2 used the first argument without checking its type.
 
 ## __args
 
@@ -75,7 +74,7 @@ A few more things are good to know:
 
 To access an argument of the original, repeat it in your patch with a matching parameter. To change it, add `ref`. Two rules apply:
 
-- The type must be the type of the original argument or a type it can be assigned to, such as `object`. Harmony 3 also accepts a reference type that only might fit at runtime. See [the checks below](#harmony-checks-injections-when-you-patch).
+- Start with the original argument's type. To read the argument, you can also use a type it can be assigned to, such as `object`. Harmony 3 also accepts reference types that might fit at runtime. If you use a wider reference type with `ref`, only write values that the original argument can hold. See [the checks below](#harmony-checks-injections-when-you-patch).
 - The name must be the name of the original argument, or have the form **`__n`**, where `n` is the zero-based index of the argument. With argument annotations, you can also map an argument to a name of your choice.
 
 Sometimes an original argument has a name that Harmony uses for something else, like `__result`. In that case, use `ArgumentMode.Original`. It matches the exact, case-sensitive name of the argument and does not interpret it:

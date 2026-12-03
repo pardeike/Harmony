@@ -24,7 +24,7 @@ Here is what each injection means in both scopes:
 | `__args` | Mutable arguments of the operation | Mutable outer arguments |
 | `__result`, `__resultRef` | Result or ref-return replacement | Unavailable |
 | `__runOriginal` | Whether the operation runs | Unavailable |
-| `__state` | The state of this patch class for this execution of the operation | Shared with the `__state` of the ordinary patches in this patch class |
+| `__state` | The state of this patch class for this execution of the operation | Outer state for this patch class. See [sharing state](#capture-at-one-operation-use-at-another) |
 | `__var_N` | Unavailable | Original outer local N |
 | `__var_name` | Unavailable | A named local of this patch class for this call of the outer method |
 | Harmony delegate | Resolve against the call receiver | Resolve against the outer receiver |
@@ -50,7 +50,11 @@ Apply the patch with `harmony.CreateClassProcessor(typeof(UnitPricePatch)).Patch
 
 Each call of the outer method gets its own named locals, and they start with their default value. If the reading patch can run without the writing patch, handle that default. For more values, use more names.
 
-There are two limits. A postfix that runs later can replace a result that you captured, see [captured results](patching-infix-limits.md#a-captured-result-can-later-be-replaced). And an ordinary patch cannot use these named locals. To share state with an ordinary patch, use its `__state` and inject `[HarmonyOuter] __state` in the Infix. This works when both patches run in the same method body. A [runtime-async method](patching-edgecases.md#runtime-async-in-net-11) in .NET 11 keeps the state of the call and the state of the body apart.
+A postfix that runs later can replace a result that you captured. See [captured results](patching-infix-limits.md#a-captured-result-can-later-be-replaced).
+
+An ordinary patch cannot use these named locals. To share state with an ordinary patch, use its `__state` and inject `[HarmonyOuter] __state` in the Infix. Both patches must run in the same method body and belong to the same patch class.
+
+A [runtime-async method](patching-edgecases.md#runtime-async-in-net-11) in .NET 11 keeps the state of the call and the state of the body apart. If a [host installs a closed generic instantiation through its definition](hosting-generics.md), the ordinary patches on that instantiation use a separate `__state`, even when they run in the same body as the Infix.
 
 ## Mutable argument arrays
 

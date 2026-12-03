@@ -2,7 +2,7 @@
 
 An iterator method with `yield` or an async method with `await` looks like one method in C#. For the runtime, it usually is not. The compiler moves your code into a hidden type, called a state machine, and its method `MoveNext`. The method you see creates the state machine. An async method without `yield` also starts it right away. An iterator, also an async one, starts when you ask for its first element. After that, `MoveNext` is called once for each step. A step runs up to the next `yield`, up to the next `await` that has to wait, or to the end of the method.
 
-For an [Infix](patching-infix.md), this changes three things:
+When the compiler creates a state machine, this changes three things for an [Infix](patching-infix.md):
 
 - The operation you want to select is in `MoveNext` and not in the method you see.
 - The arguments and local variables of that method can live in fields of the state machine.

@@ -159,7 +159,7 @@ An Infix leaves the call as it is. Normal `call` and `callvirt` instructions kee
 
 Some operations cannot be selected, for example indirect calls (`calli`), tail calls and the `base(...)` call of a constructor. See the [list of operations that you cannot select](patching-infix-limits.md#operations-that-you-cannot-select).
 
-If Harmony cannot build or install the new body of a method, the previous state of that method stays in place. Harmony does not apply a part of its patches. A patch class with several originals patches them one after the other, so the originals that were already done keep their patches. A [`Cleanup`](patching-auxiliary.md#cleanup) method can still report an error after Harmony has installed the patches.
+If Harmony cannot build the new body of a method, the previous state of that method stays in place. Harmony does not apply a part of its patches. If the installation of the new body fails, Harmony tries to restore the previous state, and it does not record the new patches. A patch class with several originals patches them one after the other, so the originals that were already done keep their patches. A [`Cleanup`](patching-auxiliary.md#cleanup) method can still report an error after Harmony has installed the patches. If a runtime host installs the body, see [failed installations](hosting-rules.md#failed-installations-and-pins).
 
 When you inspect or unpatch a method, that includes all three kinds of Infix patches.
 
