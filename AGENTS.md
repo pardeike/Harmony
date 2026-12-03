@@ -22,7 +22,7 @@
 
 * The writing style of the Harmony 2 documentation is mandatory for all user-facing documentation: the articles and landing pages in `Documentation/`, the shared figures and the XML documentation comments in `Harmony/`.
 * Before you write or change such text, read `Documentation/STYLE.md` and the Harmony 2 version of the page (`git show v2.4.3:Documentation/articles/<name>.md`). Do this for each task. Do not write from your memory of the style.
-* Check the result with `./scripts/docs.sh`. It builds the site into ignored `artifacts/docs/site/docs`, checks links and anchors, and prints only `ok` on success. It accepts `HARMONY_DOTNET` like the test workflow.
+* Check the result with `./scripts/docs.sh`. It compiles the examples for the oldest and the newest target framework, builds the site into ignored `artifacts/docs/site/docs`, checks links and anchors, and prints only `ok` on success. It accepts `HARMONY_DOTNET` like the test workflow.
 
 ## Local verification
 

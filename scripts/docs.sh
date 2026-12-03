@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the documentation site and checks its links, anchors and assets.
+# Compiles the documentation examples, builds the site and checks its links, anchors and assets.
 # Prints "ok" on success. On failure, prints the failed step, the end of the log and the log path.
 #
 #   ./scripts/docs.sh                  build into artifacts/docs/site/docs and check it
@@ -53,6 +53,10 @@ step() {
 
 [ -x "$tools/docfx" ] || step "install docfx" "$dotnet" tool install --tool-path "$tools" docfx --version "$DOCFX_VERSION"
 step "build library" "$dotnet" build -c Debug -f net48 ./Lib.Harmony/Lib.Harmony.csproj
+# CI compiles the examples for every target framework. The oldest and the newest one find most errors early.
+for framework in net35 net11.0; do
+	step "compile examples for $framework" "$dotnet" build -c Debug -f "$framework" -p:GeneratePackageOnBuild=false ./Documentation/Documentation.csproj
+done
 # docfx.json writes to ../docs relative to the output folder, so the site lands in $out/docs.
 rm -rf "$out/docs"
 step "build site" "$tools/docfx" Documentation/docfx.json -o "$out/x"

@@ -100,7 +100,7 @@ These rules come from Simplified Technical English. Apply them, but never at the
 
 ## Check
 
-Run `./scripts/docs.sh`. It builds the site into `artifacts/docs/site/docs`, checks links and anchors, and prints `ok`. If you rename a heading, keep its old anchor with an empty `<div id="old-anchor"></div>`. `./scripts/docs.sh --before DIR` compares with an earlier build and reports lost pages, anchors and code examples.
+Run `./scripts/docs.sh`. It compiles the examples for the oldest and the newest target framework, builds the site into `artifacts/docs/site/docs`, checks links and anchors, and prints `ok`. If you rename a heading, keep its old anchor with an empty `<div id="old-anchor"></div>`. `./scripts/docs.sh --before DIR` compares with an earlier build and reports lost pages, anchors and code examples.
 
 Then read the page once as a modder who has never seen the feature, and verify:
 
