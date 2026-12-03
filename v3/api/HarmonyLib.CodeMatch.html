@@ -900,7 +900,7 @@ Class CodeMatch  <a class="header-action link-secondary" title="View source" hre
   <h4 class="section" id="HarmonyLib_CodeMatch_GetsProperty_System_Reflection_PropertyInfo__remarks">Remarks</h4>
   <div class="markdown level1 remarks"><p>The match compares the called method with the getter, like <a class="xref" href="HarmonyLib.CodeMatch.html#HarmonyLib_CodeMatch_Calls_System_Reflection_MethodInfo_">Calls(MethodInfo)</a>.
 C# code calls an overridden property through the getter of its base declaration.
-To match those calls, pass the base property or use the expression overload.</p>
+To match those calls, pass the property of the base type or use the overload with an expression</p>
 </div>
 
   <h4 class="section">Exceptions</h4>
@@ -1565,7 +1565,7 @@ To match those calls, pass the base property or use the expression overload.</p>
   <h4 class="section" id="HarmonyLib_CodeMatch_SetsProperty_System_Reflection_PropertyInfo__remarks">Remarks</h4>
   <div class="markdown level1 remarks"><p>The match compares the called method with the setter, like <a class="xref" href="HarmonyLib.CodeMatch.html#HarmonyLib_CodeMatch_Calls_System_Reflection_MethodInfo_">Calls(MethodInfo)</a>.
 C# code calls an overridden property through the setter of its base declaration.
-To match those calls, pass the base property or use the expression overload.</p>
+To match those calls, pass the property of the base type or use the overload with an expression</p>
 </div>
 
   <h4 class="section">Exceptions</h4>
@@ -1599,7 +1599,7 @@ To match those calls, pass the base property or use the expression overload.</p>
   <dl class="parameters">
     <dt><code>expression</code> <span class="xref">Expression</span>&lt;<span class="xref">Func</span>&lt;T&gt;&gt;</dt>
     <dd><p>The lambda expression reading the property, for example <code>() =&gt; default(MyClass).MyProperty</code>.
-C# expression trees cannot contain assignments, so the expression only names the property.</p>
+C# expression trees cannot contain assignments, so the expression only names the property</p>
 </dd>
   </dl>
 

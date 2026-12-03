@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html data-bs-theme="light" lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>Iterators and async methods | Harmony 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Iterators and async methods | Harmony 3 ">
+      
+      
+      <link rel="icon" href="../images/harmony-logo.png">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      <meta name="docfx:disablenewtab" content="true">
+      <meta name="docfx:disabletocfilter" content="true">
+      <meta name="docfx:docurl" content="https://github.com/pardeike/Harmony/blob/v3/Documentation/articles/patching-infix-async.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+  </head>
+
+  <body class="tex2jax_ignore harmony" data-bs-theme="light" data-layout="" data-yaml-mime="">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/harmony-logo.png" alt="Harmony">
+            Harmony
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar"></div>
+            <form class="search" role="search" id="search">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <input class="form-control" id="search-query" type="search" disabled placeholder="Search documentation" autocomplete="off" aria-label="Search documentation">
+            </form>
+          </div>
+          <details class="version-picker">
+            <summary>Harmony 3 <span aria-hidden="true">⌄</span></summary>
+            <div class="version-menu">
+              <a href="https://harmony.pardeike.net/v2/">Harmony 2.x <span>Stable</span></a>
+              <a href="../index.html" aria-current="true">Harmony <span>3</span></a>
+            </div>
+          </details>
+          <a class="github-button" href="https://github.com/pardeike/Harmony/tree/v3">GitHub</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Browse documentation</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <a class="toc-overview" href="../index.html">Overview</a>
+            <nav class="toc" id="toc" aria-label="Documentation"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list" aria-hidden="true"></i><span>Browse</span>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article id="main-content" tabindex="-1" data-uid="">
+          <span id="_content"></span>
+          
+<h1 id="iterators-and-async-methods">Iterators and async methods</h1>
+
+<p>An iterator method with <code>yield</code> or an async method with <code>await</code> looks like one method in C#. For the runtime, it usually is not. The compiler moves your code into a hidden type, called a state machine, and its method <code>MoveNext</code>. The method you see only creates that state machine. An async method also starts it right away. After that, <code>MoveNext</code> is called once for each step. A step runs up to the next <code>yield</code>, or up to the next <code>await</code> that has to wait.</p>
+<p>For an <a href="patching-infix.html">Infix</a>, this changes three things:</p>
+<ul>
+<li>The operation you want to select is in <code>MoveNext</code> and not in the method you see.</li>
+<li>The arguments and local variables of that method can live in fields of the state machine.</li>
+<li>Each step is a new call of <code>MoveNext</code>. Values that an Infix keeps for one call are gone at the next step.</li>
+</ul>
+<p>This page has an answer for each of them. If you are new to Infix, read the <a href="patching-infix.html">Infix guide</a> first.</p>
+<h2 id="select-the-generated-body">Select the generated body</h2>
+<p>By default, an Infix searches the method that you name as the outer method. To let it search the code that the compiler generated, set <code>OuterBody = InfixOuterBody.Auto</code> on <code>[HarmonyInfix]</code>. If you patch manually, set <code>infixOuterBody = InfixOuterBody.Auto</code> on the <code>HarmonyMethod</code>.</p>
+<p>With <code>Auto</code>, Harmony searches the generated <code>MoveNext</code> of a supported iterator or async method. For an ordinary method, it searches the declared body. The same is true for a <a href="patching-edgecases.html#runtime-async-in-net-11">runtime-async method</a> in .NET 11, which has no state machine. There, <code>Auto</code> finds the operations after an <code>await</code> too.</p>
+<p><code>Auto</code> selects one body. It does not select the helper methods of that body, and it does not follow the whole call graph.</p>
+<p><img src="../images/note.png" alt="note"> A finalizer on a call that returns a task handles an exception that the call throws synchronously. It does not handle a failure that the task reports later.</p>
+<p>You can also name a generated method yourself. Use <code>AccessTools.StateMachineMoveNext</code>, <code>AccessTools.LocalFunction</code> or <code>AccessTools.Lambdas</code> for that. Be careful with lambdas, because their order is not a stable identity across builds.</p>
+<p>One more thing matters when you inspect or unpatch. If <code>Auto</code> selected <code>MoveNext</code>, the patches are on that generated method and not on the method you see. A processor and an unpatch by owner find the generated method automatically. If you inspect or unpatch a method directly, pass the generated method. See <a href="patching-infix-limits.html#automatic-body-selection-is-opt-in">automatic body selection</a>.</p>
+<h2 id="read-and-change-captured-variables">Read and change captured variables</h2>
+<p>In a state machine, an argument like <code>limit</code> is no longer an argument. The compiler stores it in a field so that it survives from step to step. With <code>ArgumentMode.Captured</code>, you get that live variable by the name it has in the source code:</p>
+<pre><code class="lang-csharp" name="generated">public static class Sequence
+{
+    public static IEnumerable&lt;int&gt; Count(int limit)
+    {
+        while (limit &gt; 0) yield return Visit(limit--);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static int Visit(int value) =&gt; value;
+}
+
+[HarmonyPatch(typeof(Sequence), nameof(Sequence.Count))]
+public static class SequencePatch
+{
+    [HarmonyPrefix, HarmonyInfix(typeof(Sequence), nameof(Sequence.Visit), typeof(int), OuterBody = InfixOuterBody.Auto)]
+    static void LimitRemaining(
+        [HarmonyOuter, HarmonyArgument(&quot;limit&quot;, ArgumentMode.Captured)] ref int remaining)
+        =&gt; remaining = Math.Min(remaining, 1);
+}
+</code></pre>
+<p>Without the patch, <code>Sequence.Count(5)</code> yields <code>5, 4, 3, 2, 1</code>. With the patch, it yields <code>5, 1</code>. When the prefix runs for the first time, the argument of the first <code>Visit</code> call is already evaluated, so the first value stays <code>5</code>. But the prefix also sets the live <code>limit</code> to <code>1</code>, and that changes the next iteration.</p>
+<p>A few rules apply:</p>
+<ul>
+<li>Captured lookup works only in an Infix, and only when you ask for it with <code>ArgumentMode.Captured</code>. The name is case-sensitive.</li>
+<li>With <code>[HarmonyOuter]</code>, Harmony looks for the variable in the generated outer body, as in the example. Without it, Harmony uses the generated receiver or the closure arguments of the inner call.</li>
+<li>If a variable is missing or ambiguous, or if the compiler optimized it away, Harmony cannot recover it.</li>
+<li>A captured variable survives a <code>yield</code>. Harmony's ordinary <code>__state</code> and <code>__var_name</code> locals do not. They start again with each call of <code>MoveNext</code>.</li>
+</ul>
+<h2 id="keep-your-own-values-across-await-and-yield">Keep your own values across await and yield</h2>
+<p>That last rule is the third problem. Sometimes you want a value of your own that belongs to the whole async call or the whole enumeration, for example a counter. An ordinary <code>__var_name</code> local forgets it at the next step.</p>
+<p>For this, use <code>[HarmonyOuter, HarmonyArgument(&quot;name&quot;, ArgumentMode.Persistent)]</code>. Think of it as a local variable of the whole execution. It starts with its default value and survives each suspension. Each call and each enumerator has its own value, also when several of them run at the same time.</p>
+<figure class="patch-figure">
+  <figcaption>Persistent state · one async call or enumeration</figcaption>
+  <div class="patch-scope">
+    <span class="scope-label">One async call or one enumeration</span>
+    <ol class="patch-flow">
+      <li><div class="patch-step"><strong>Run</strong><small>A patch reads or changes its named value.</small></div></li>
+      <li><div class="patch-step"><strong>Suspend</strong><small>The method stops at a yield, or at an await that has to wait.</small></div></li>
+      <li><div class="patch-step"><strong>Resume</strong><small>A later patch in the same patch class sees the saved value.</small></div></li>
+    </ol>
+    <div class="state-track"><code>ArgumentMode.Persistent</code> · the same named value across suspensions</div>
+  </div>
+  <p class="diagram-note">Each call and each enumerator gets its own value, and it starts at <code>default</code>. The ordinary outer <code>__state</code> and named locals start again with each call of <code>MoveNext</code>. The persistent-state limits describe the supported compiler protocols and the cleanup.</p>
+</figure>
+
+<p>The following patch numbers the visits. Apply it alone, without the patch from the section above, because both change the same method. It then makes <code>Sequence.Count(3)</code> yield <code>1, 2, 3</code> instead of <code>3, 2, 1</code>. If you enumerate again, the numbers start at <code>1</code> again:</p>
+<pre><code class="lang-csharp" name="persistent">[HarmonyPatch(typeof(Sequence), nameof(Sequence.Count))]
+public static class SequencePersistentPatch
+{
+    [HarmonyPrefix, HarmonyInfix(typeof(Sequence), nameof(Sequence.Visit), typeof(int), OuterBody = InfixOuterBody.Auto)]
+    static void NumberVisit(ref int value,
+        [HarmonyOuter, HarmonyArgument(&quot;visits&quot;, ArgumentMode.Persistent)] ref int visits)
+        =&gt; value = ++visits;
+}
+</code></pre>
+<p>Here is how you use it:</p>
+<ul>
+<li>The name belongs to your patch class. Prefixes, postfixes and finalizers in that class can share the value. All of them must agree on its type and its lifetime.</li>
+<li>Use a value parameter to read the value. Use <code>ref</code> or <code>out</code> to replace it.</li>
+<li>Use several names for several values.</li>
+<li>It works the same way in an async method that you select with <code>OuterBody = InfixOuterBody.Auto</code>, also for calls on both sides of an <code>await</code>.</li>
+<li>In an ordinary synchronous method, the value lives for one call.</li>
+</ul>
+<p>Harmony releases the values that it stored when the execution completes, when it fails, when its cancellation has finished or when the iterator is disposed. It also releases them when you remove the last persistent patch from that body. Harmony does not call <code>Dispose</code> on the objects that you store.</p>
+<p>Persistent values have a cost and some limits. Harmony supports specific compiler protocols, and changing patches while an execution is suspended has its own rules. See <a href="patching-infix-limits.html#persistent-state-follows-one-generated-execution">persistent-state limits</a>.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/pardeike/Harmony/blob/v3/Documentation/articles/patching-infix-async.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix" aria-label="On this page"></nav>
+        <div class="version-note">Harmony 3<p>For Harmony 2, read the <a href="https://harmony.pardeike.net/v2/">2.x documentation</a>.</p></div>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>By Andreas Pardeike · <a href="https://github.com/pardeike/Harmony/blob/v3/LICENSE">MIT license</a></span><nav aria-label="Footer"><a href="https://harmony.pardeike.net/v2/">2.x docs</a><a href="https://harmony.pardeike.net/v3/">3.x docs</a><a href="https://discord.gg/xXgghXR">Discord</a><a href="https://github.com/pardeike/Harmony/issues">Report an issue</a></nav>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

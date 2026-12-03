@@ -3026,7 +3026,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Returns the first visible calling method outside this Harmony assembly</p>
+  <div class="markdown level1 summary"><p>Returns the first visible method on the call stack that is outside of this Harmony assembly</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -3038,7 +3038,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><span class="xref">MethodBase</span></dt>
-    <dd><p>The first visible external method/constructor</p>
+    <dd><p>The calling method/constructor</p>
 </dd>
   </dl>
 
@@ -3049,7 +3049,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
 
 
   <h4 class="section" id="HarmonyLib_AccessTools_GetOutsideCaller_remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>This is a diagnostic lookup. Inlining and tail calls can remove the expected caller from the stack.</p>
+  <div class="markdown level1 remarks"><p>Use this for diagnostics only. When the runtime inlines a method or uses a tail call, the caller you expect is no longer on the stack</p>
 </div>
 
 
@@ -4001,7 +4001,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.Generated.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Finds lambda implementation methods referenced directly by an exact containing method</p>
+  <div class="markdown level1 summary"><p>Gets the compiler-generated methods of the lambdas that the containing method references directly</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -4012,14 +4012,14 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>containingMethod</code> <span class="xref">MethodBase</span></dt>
-    <dd><p>The source method, or a resolved generated method</p>
+    <dd><p>The method that contains the lambdas, or a generated method</p>
 </dd>
   </dl>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><span class="xref">IEnumerable</span>&lt;<span class="xref">MethodInfo</span>&gt;</dt>
-    <dd><p>Distinct lambda methods in deterministic metadata order</p>
+    <dd><p>The distinct lambda methods in the order of their metadata</p>
 </dd>
   </dl>
 
@@ -4030,7 +4030,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
 
 
   <h4 class="section" id="HarmonyLib_AccessTools_Lambdas_System_Reflection_MethodBase__remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>The order can change after recompilation. Compiler-generated state-machine bodies are inspected for iterator and async methods.</p>
+  <div class="markdown level1 remarks"><p>That order can change when the code is compiled again. For an iterator or async method, Harmony searches its generated state machine body</p>
 </div>
 
 
@@ -4043,7 +4043,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.Generated.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Finds a compiler-generated local function directly referenced by an exact containing method</p>
+  <div class="markdown level1 summary"><p>Gets the compiler-generated method of a local function that the containing method references directly</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -4054,20 +4054,20 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>containingMethod</code> <span class="xref">MethodBase</span></dt>
-    <dd><p>The source method, or a resolved local function for nested-local lookup</p>
+    <dd><p>The method that contains the local function. For a nested local function, pass the generated method of the local function around it</p>
 </dd>
     <dt><code>name</code> <span class="xref">string</span></dt>
-    <dd><p>The local function's source name</p>
+    <dd><p>The name of the local function in the source code</p>
 </dd>
     <dt><code>parameters</code> <span class="xref">Type</span>[]</dt>
-    <dd><p>Optional source parameter types, excluding compiler-supplied closure arguments</p>
+    <dd><p>Optional parameter types as in the source code (without the closure arguments that the compiler adds)</p>
 </dd>
   </dl>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><span class="xref">MethodInfo</span></dt>
-    <dd><p>The selected generated method</p>
+    <dd><p>The generated method</p>
 </dd>
   </dl>
 
@@ -4081,7 +4081,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <h4 class="section">Exceptions</h4>
   <dl class="parameters">
     <dt><span class="xref">ArgumentException</span></dt>
-    <dd><p>The local function was not preserved as a referenced generated method</p>
+    <dd><p>The compiler did not keep the local function as a generated method that the containing method references</p>
 </dd>
     <dt><span class="xref">AmbiguousMatchException</span></dt>
     <dd><p>Several referenced local functions match</p>
@@ -4755,7 +4755,7 @@ and both class and struct methods.
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.Generated.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Resolves the execution body of a compiler-generated iterator, async method, or async iterator</p>
+  <div class="markdown level1 summary"><p>Gets the generated MoveNext method that contains the implementation of an iterator, an async method or an async iterator</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -4766,14 +4766,14 @@ and both class and struct methods.
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>method</code> <span class="xref">MethodBase</span></dt>
-    <dd><p>The declared method, or its already resolved execution body</p>
+    <dd><p>The declared method, or its MoveNext method if you already have it</p>
 </dd>
   </dl>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><span class="xref">MethodInfo</span></dt>
-    <dd><p>The generated MoveNext method, the supplied method if it is already that body, or null for an ordinary method</p>
+    <dd><p>The generated MoveNext method, the given method if it already is that MoveNext, or null for an ordinary method</p>
 </dd>
   </dl>
 
@@ -4784,13 +4784,13 @@ and both class and struct methods.
 
 
   <h4 class="section" id="HarmonyLib_AccessTools_StateMachineMoveNext_System_Reflection_MethodBase__remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>Async iterators resolve to IAsyncStateMachine.MoveNext, not MoveNextAsync. Open generic methods must be closed first.</p>
+  <div class="markdown level1 remarks"><p>For an async iterator, you get IAsyncStateMachine.MoveNext and not MoveNextAsync. An open generic method must be closed first</p>
 </div>
 
   <h4 class="section">Exceptions</h4>
   <dl class="parameters">
     <dt><span class="xref">ArgumentException</span></dt>
-    <dd><p>Recognized state-machine metadata is malformed or cannot be closed from the supplied method</p>
+    <dd><p>The state machine metadata is malformed or cannot be closed from the given method</p>
 </dd>
   </dl>
 

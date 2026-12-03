@@ -6,7 +6,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="Enum InnerTargetKind | Harmony 3 ">
       
-      <meta name="description" content="The operation selected by an Infix declaration">
+      <meta name="description" content="Specifies the type of operation that an Infix patches">
       <link rel="icon" href="../images/harmony-logo.png">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -104,7 +104,7 @@ Enum InnerTargetKind
   <dl><dt>Assembly</dt><dd>0Harmony.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>The operation selected by an Infix declaration</p>
+  <div class="markdown summary"><p>Specifies the type of operation that an Infix patches</p>
 </div>
   <div class="markdown conceptual"></div>
 
@@ -125,23 +125,23 @@ Enum InnerTargetKind
   <dl class="parameters">
     <dt id="HarmonyLib_InnerTargetKind_Constant"><code>Constant = 6</code></dt>
   
-  <dd><p>A string or numeric literal load</p>
+  <dd><p>A string or number literal</p>
 </dd>
     <dt id="HarmonyLib_InnerTargetKind_Constructor"><code>Constructor = 5</code></dt>
   
-  <dd><p>Object construction using newobj</p>
+  <dd><p>An object construction with newobj</p>
 </dd>
     <dt id="HarmonyLib_InnerTargetKind_FieldRead"><code>FieldRead = 3</code></dt>
   
-  <dd><p>A field value load</p>
+  <dd><p>A read of a field</p>
 </dd>
     <dt id="HarmonyLib_InnerTargetKind_FieldWrite"><code>FieldWrite = 4</code></dt>
   
-  <dd><p>A field value store</p>
+  <dd><p>A write to a field</p>
 </dd>
     <dt id="HarmonyLib_InnerTargetKind_Getter"><code>Getter = 1</code></dt>
   
-  <dd><p>A property getter, normalized to its accessor method</p>
+  <dd><p>A property getter (handled as a call to its accessor method)</p>
 </dd>
     <dt id="HarmonyLib_InnerTargetKind_Method"><code>Method = 0</code></dt>
   
@@ -149,7 +149,7 @@ Enum InnerTargetKind
 </dd>
     <dt id="HarmonyLib_InnerTargetKind_Setter"><code>Setter = 2</code></dt>
   
-  <dd><p>A property setter, normalized to its accessor method</p>
+  <dd><p>A property setter (handled as a call to its accessor method)</p>
 </dd>
   </dl>
 

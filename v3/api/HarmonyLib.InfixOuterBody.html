@@ -6,7 +6,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="Enum InfixOuterBody | Harmony 3 ">
       
-      <meta name="description" content="Selects the containing method body searched by an Infix">
+      <meta name="description" content="Specifies the method body in which an Infix searches for its target">
       <link rel="icon" href="../images/harmony-logo.png">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -104,7 +104,7 @@ Enum InfixOuterBody
   <dl><dt>Assembly</dt><dd>0Harmony.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>Selects the containing method body searched by an Infix</p>
+  <div class="markdown summary"><p>Specifies the method body in which an Infix searches for its target</p>
 </div>
   <div class="markdown conceptual"></div>
 
@@ -125,11 +125,11 @@ Enum InfixOuterBody
   <dl class="parameters">
     <dt id="HarmonyLib_InfixOuterBody_Auto"><code>Auto = 1</code></dt>
   
-  <dd><p>Search a recognized state machine's execution body, or the selected method otherwise</p>
+  <dd><p>Search the generated MoveNext method if Harmony recognizes the method as an iterator or async state machine, otherwise the method that you specified</p>
 </dd>
     <dt id="HarmonyLib_InfixOuterBody_Declared"><code>Declared = 0</code></dt>
   
-  <dd><p>Search the explicitly selected method</p>
+  <dd><p>Search the method that you specified</p>
 </dd>
   </dl>
 

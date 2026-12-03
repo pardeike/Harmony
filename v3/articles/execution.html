@@ -93,36 +93,40 @@
           
 <h1 id="execution-flow">Execution flow</h1>
 
-<p>Adding a patch does not replace existing patches. Harmony combines them using its <a href="priorities.html">ordering rules</a> and rebuilds the replacement whenever patches are added or removed.</p>
-<p><strong>Prefixes</strong> run before the original. Returning <code>false</code> skips the original and later prefixes that Harmony considers able to affect it. <strong>Postfixes</strong> run after completion or a skip, but not after an exception.</p>
-<p><strong>Transpilers</strong> edit the original IL in sequence while Harmony builds the replacement. They do not run on each call.</p>
-<p>Use a <strong>finalizer</strong> for cleanup on success or failure, or to observe, replace, or suppress exceptions.</p>
+<p>When you patch a method, you do not override the patches that other users of Harmony applied to it. Harmony keeps all of them. It sorts them with its <a href="priorities.html">ordering rules</a> and builds one replacement method that contains the original code and the calls to all patches. Each time someone adds or removes a patch, Harmony builds that replacement again.</p>
+<p>Every patch type has its place in the replacement:</p>
+<p><strong>Prefixes</strong> run before the original. A prefix can return <code>false</code>. That skips the original, and it also skips the later prefixes that Harmony considers able to affect the original.</p>
+<p><strong>Postfixes</strong> run after the original. They also run after a skip, but they do not run after an exception.</p>
+<p><strong>Transpilers</strong> do not run when the method is called. They change the IL code of the original, one after the other, while Harmony builds the replacement.</p>
+<p>If you need cleanup code that runs on success and on failure, or if you want to observe, replace or suppress exceptions, use a <strong>finalizer</strong>.</p>
+<p>So there are two different moments, and it helps to keep them apart:</p>
 <figure class="patch-figure">
   <figcaption>Two different moments · building a patch and running it</figcaption>
   <div class="patch-phase">
     <strong>1. When Harmony builds or rebuilds the replacement</strong>
     <ol class="patch-flow">
-      <li><div class="patch-step"><strong>Original IL</strong><small>The method's instructions</small></div></li>
-      <li><div class="patch-step patch-build"><strong>Transpiler</strong><small>Edit the instruction sequence</small></div></li>
-      <li><div class="patch-step"><strong>Replacement</strong><small>Combine the edits with registered patches</small></div></li>
+      <li><div class="patch-step"><strong>Original IL</strong><small>The instructions of the method</small></div></li>
+      <li><div class="patch-step patch-build"><strong>Transpiler</strong><small>Changes the instructions</small></div></li>
+      <li><div class="patch-step"><strong>Replacement</strong><small>The changed instructions plus the calls to the prefixes, postfixes and finalizers</small></div></li>
     </ol>
   </div>
   <div class="patch-phase">
     <strong>2. Each time the patched method is called</strong>
     <ol class="patch-flow">
       <li><div class="patch-step patch-prefix"><strong>Prefix</strong><small>Before the body</small></div></li>
-      <li><div class="patch-step"><strong>Edited body</strong><small>Run the instructions produced above</small></div></li>
-      <li><div class="patch-step patch-postfix"><strong>Postfix</strong><small>After completion or a skip</small></div></li>
+      <li><div class="patch-step"><strong>Edited body</strong><small>Runs the instructions from step 1</small></div></li>
+      <li><div class="patch-step patch-postfix"><strong>Postfix</strong><small>After the body, also after a skip</small></div></li>
     </ol>
   </div>
-  <p class="diagram-note">The transpiler itself runs during generation. Code it inserts runs when execution reaches it. The second row shows the ordinary path; finalizers can also be installed to handle success and exceptions.</p>
+  <p class="diagram-note">The transpiler itself runs while Harmony builds the method. The code that it inserts runs later, when a call reaches it. The second row shows the ordinary path. A method can also have finalizers that handle success and exceptions.</p>
 </figure>
 <h2 id="anatomy-of-a-patched-method">Anatomy of a patched method</h2>
-<p>The pseudocode below shows the replacement's structure.</p>
+<p>The structure of the replacement method is best explained with pseudo code.</p>
 <h3 id="without-finalizer-patches">Without finalizer patches</h3>
-<p>Harmony calls prefixes, the (possibly transpiled) original, then postfixes.</p>
-<p>After a prefix returns <code>false</code>, Harmony still runs prefixes whose signatures it classifies as observation-only. See the <a href="patching-prefix.html">prefix skip rules</a>. Postfixes still run after a skip.</p>
-<p>An exception stops this sequence and reaches the caller unless a finalizer handles it.</p>
+<p>The basic logic is simple. Harmony calls all prefixes first, then the original (which transpilers might have changed), and then all postfixes.</p>
+<p>A prefix that returns <code>false</code> skips the original. It also skips the prefixes that come after it, with one exception. A prefix that can only observe still runs. Harmony decides this from the signature of the prefix. See <a href="patching-prefix.html#what-a-skip-does-to-other-patches">What a skip does to other patches</a> for the details. Postfixes run after a skip too.</p>
+<p>An exception stops this sequence and reaches the caller of the original, unless a finalizer handles it.</p>
+<p>In the following pseudo code, the prefixes that always run are called &quot;SimplePrefix&quot;. The postfixes show one more rule. Harmony calls the postfixes that return <code>void</code> first. After them, it calls the <a href="patching-postfix.html#pass-through-postfixes">pass-through postfixes</a>. Each of them receives the current result and returns the new one:</p>
 <pre><code class="lang-csharp" name="example">
 // while patching, the method ModifiedOriginal is created by chaining
 // all transpilers. This happens only once when you patch, not during runtime
@@ -138,10 +142,10 @@ static R ReplacementMethod(T optionalThisArgument, params object[] arguments)
     R result = default;
     var run = true;
 
-    // Harmony separates all Prefix patches into those that change the
-    // original methods result/execution and those who have no side efects
-    // Lets call all prefixes with no side effect &quot;SimplePrefix&quot; and add
-    // a number to them that indicates their sort order after applying
+    // Harmony separates all Prefix patches into those that can change the
+    // result or the execution of the original and those that cannot.
+    // Lets call the second group &quot;SimplePrefix&quot; and add a number to
+    // all prefixes that indicates their sort order after applying
     // priorities to them:
 
     SimplePrefix1(arguments);
@@ -153,9 +157,10 @@ static R ReplacementMethod(T optionalThisArgument, params object[] arguments)
 
     if (run) result = ModifiedOriginal(arguments);
 
+    // postfixes that return void run first, pass-through postfixes after them
     Postfix1(ref result);
-    result = Postfix2(result, arguments);
     Postfix3();
+    result = Postfix2(result, arguments);
     // ...
 
     return result;
@@ -165,14 +170,14 @@ static R ReplacementMethod(T optionalThisArgument, params object[] arguments)
   <figcaption>On each call · the ordinary execution path</figcaption>
   <ol class="patch-flow">
     <li><div class="patch-step patch-prefix"><strong>Prefix</strong><small>Read arguments, change them, or skip the original.</small></div></li>
-    <li><div class="patch-step"><strong>Original</strong><small>Run the method body, including any instruction edits.</small></div></li>
-    <li><div class="patch-step patch-postfix"><strong>Postfix</strong><small>Read or change the result after completion or a skip.</small></div></li>
+    <li><div class="patch-step"><strong>Original</strong><small>The method body, with the changes of all transpilers.</small></div></li>
+    <li><div class="patch-step patch-postfix"><strong>Postfix</strong><small>Read or change the result. It also runs after a skip.</small></div></li>
   </ol>
-  <div class="patch-recovery"><div class="patch-step patch-finalizer"><strong>Finalizer · success or exception</strong><small>When installed, handles the outcome of the sequence above.</small></div></div>
-  <p class="diagram-note">A prefix can skip the original; postfixes still run. An exception interrupts the sequence and skips remaining postfixes. A finalizer can observe, change, or suppress that exception.</p>
+  <div class="patch-recovery"><div class="patch-step patch-finalizer"><strong>Finalizer · success or exception</strong><small>If a method has one, it runs last, when the steps above have finished or when one of them throws.</small></div></div>
+  <p class="diagram-note">A prefix can skip the original, and the postfixes still run. An exception stops the sequence, so the remaining postfixes do not run. A finalizer can observe, replace or suppress that exception.</p>
 </figure>
 
-<p>Finalizers add try/catch handling around the prefixes, original, and postfixes. In this simplified pseudocode, <code>Original</code> stands for that whole sequence:</p>
+<p>As soon as a method has a finalizer, Harmony adds try/catch handling around the prefixes, the original and the postfixes. That makes the logic more complicated. To keep the pseudo code short, <code>Original</code> stands for that whole sequence here:</p>
 <pre><code class="lang-csharp" name="example">static R ReplacementMethod(T optionalThisArgument /*, ... arguments ... */ )
 {
     R result = default;
@@ -241,6 +246,9 @@ public static R Original() =&gt; new(&quot;original&quot;);
 public static void SimpleFinalizer(ref R result) { }
 public static Exception EditFinalizer(Exception ex, ref R result) =&gt; ex;
 </code></pre>
+<p>Look at the <code>catch</code> block. Harmony calls the finalizers there if an exception arrives before all of them have finished. That is how it guarantees that they run, also when the original throws. In the <code>catch</code> block, Harmony ignores an exception that a finalizer throws and continues with the next finalizer.</p>
+<p>This has one side effect. If the original succeeds and a finalizer then throws, all finalizers run a second time. So write your finalizer in a way that tolerates this.</p>
+
 </article>
 
         <div class="contribution d-print-none">

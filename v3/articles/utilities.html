@@ -94,24 +94,26 @@
 <h1 id="reflection-and-logging">Reflection and logging</h1>
 
 <div id="utilities"></div>
+<p>Harmony comes with a few helpers that make the daily work of a patch author easier. Two of them simplify reflection and one writes log files.</p>
 <h3 id="accesstools">AccessTools</h3>
-<p><code>AccessTools</code> simplifies reflection. Common members include:</p>
+<p>To simplify reflection, Harmony has a helper class called <code>AccessTools</code>. Here are the most commonly used members:</p>
 <pre><code class="lang-csharp">public static readonly BindingFlags all
 public static Type TypeByName(string name)
 public static FieldInfo Field(Type type, string name)
 public static PropertyInfo Property(Type type, string name)
 public static MethodInfo Method(Type type, string name, Type[] parameters = null, Type[] generics = null)
-public static ConstructorInfo Constructor(Type type, Type[] parameters = null)
+public static ConstructorInfo Constructor(Type type, Type[] parameters = null, bool searchForStatic = false)
 public static Type Inner(Type type, string name)
 public static Type FirstInner(Type type, Func&lt;Type, bool&gt; predicate)
 </code></pre>
-<p>These lookups include public, private, static, and instance members.</p>
-<p><code>AccessTools.GetOutsideCaller()</code> returns the first visible calling method outside the current Harmony assembly. It filters by assembly identity, so a client can use the <code>HarmonyLib</code> namespace without being skipped. Methods without a declaring type, such as dynamic methods, can also be returned.</p>
-<p>Use this method for diagnostics. Inlining and tail calls can remove the expected caller from the stack. It cannot recover that caller or reliably identify the assembly containing your patches. Select that assembly explicitly, for example with <code>typeof(MyPatchClass).Assembly</code>.</p>
+<p>You don't have to think about binding flags with these methods. They find a member regardless of whether it is public or private, static or not.</p>
+<p>One more method needs an explanation. <code>AccessTools.GetOutsideCaller()</code> returns the first visible method on the call stack that is outside of the current Harmony assembly. It compares assemblies, not namespaces. So it does not skip your code just because you use the <code>HarmonyLib</code> namespace. It can also return a method without a declaring type, such as a dynamic method.</p>
+<p>Use <code>GetOutsideCaller()</code> for diagnostics only. The runtime can inline methods and use tail calls, and then the caller you expect is no longer on the stack. The method cannot bring that caller back. It also cannot reliably tell you which assembly contains your patches. If you need that assembly, select it yourself, for example with <code>typeof(MyPatchClass).Assembly</code>.</p>
 <h3 id="traverse">Traverse</h3>
-<p><code>Traverse</code> chains reflection lookups for fields, properties, and methods:</p>
+<p>Often the thing you want is buried deep inside other objects, like a field of a property of an object that some method returns. With plain reflection, every step costs you several lines of code. For this, Harmony contains a utility called <code>Traverse</code>. It lets you chain those steps. Think of it as LINQ for classes. Here are the main methods:</p>
 <pre><code class="lang-csharp">// starting from a type or instance
 public static Traverse Create(Type type)
+public static Traverse Create(object root)
 public static Traverse Create&lt;T&gt;()
 public static Traverse CreateWithType(string name)
 
@@ -172,9 +174,9 @@ void Test()
     Console.WriteLine(foo.GetSecret()); // outputs WORLD
 }
 </code></pre>
-<p><code>Traverse</code> accesses private members, handles static members, and caches lookups. If an intermediate lookup encounters <code>null</code>, it propagates <code>null</code>.</p>
+<p>Most fields, properties and methods in that class hierarchy are private, but <code>Traverse</code> reaches all of them. It works with static members too and it caches its lookups. It also has built-in null protection. If one step in the chain meets <code>null</code>, <code>Traverse</code> passes <code>null</code> on as the result.</p>
 <h3 id="filelog">FileLog</h3>
-<p><code>FileLog</code> provides simple file logging. Common methods include:</p>
+<p>For quick and simple logging, Harmony has a class called <code>FileLog</code>. Here are its most commonly used methods:</p>
 <pre><code class="lang-csharp">public static void Log(string str)
 // Appends str to the log, creating it if needed. The default is harmony.log.txt on the desktop.
 

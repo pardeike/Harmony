@@ -181,7 +181,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/PatchProcessor.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Replaces the pending finalizer; installed patches are unchanged</p>
+  <div class="markdown level1 summary"><p>Adds a finalizer</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -209,6 +209,9 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
 
 
 
+  <h4 class="section" id="HarmonyLib_PatchProcessor_AddFinalizer_HarmonyLib_HarmonyMethod__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>A processor holds one finalizer. If you add another one before you call Patch(), it replaces the first. Patches that are already applied stay as they are</p>
+</div>
 
 
 
@@ -220,7 +223,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/PatchProcessor.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Replaces the pending finalizer; installed patches are unchanged</p>
+  <div class="markdown level1 summary"><p>Adds a finalizer</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -248,6 +251,9 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
 
 
 
+  <h4 class="section" id="HarmonyLib_PatchProcessor_AddFinalizer_System_Reflection_MethodInfo__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>A processor holds one finalizer. If you add another one before you call Patch(), it replaces the first. Patches that are already applied stay as they are</p>
+</div>
 
 
 
@@ -259,7 +265,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/PatchProcessor.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Appends a pending inner finalizer</p>
+  <div class="markdown level1 summary"><p>Adds an inner finalizer</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -270,7 +276,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>innerFinalizer</code> <a class="xref" href="HarmonyLib.HarmonyMethod.html">HarmonyMethod</a></dt>
-    <dd><p>The callback with an explicit target or <a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a> declaration</p>
+    <dd><p>The inner finalizer as a <a class="xref" href="HarmonyLib.HarmonyMethod.html">HarmonyMethod</a>. Its inner target comes from <a class="xref" href="HarmonyLib.HarmonyMethod.html#HarmonyLib_HarmonyMethod_innerMethod">innerMethod</a>, <a class="xref" href="HarmonyLib.HarmonyMethod.html#HarmonyLib_HarmonyMethod_innerTarget">innerTarget</a> or a <a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a> annotation on the method</p>
 </dd>
   </dl>
 
@@ -287,6 +293,9 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
 
 
 
+  <h4 class="section" id="HarmonyLib_PatchProcessor_AddInnerFinalizer_HarmonyLib_HarmonyMethod__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Unlike the ordinary patch types, a processor can hold many inner patches. Each call adds one more, even for the same method</p>
+</div>
 
 
 
@@ -298,7 +307,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/PatchProcessor.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Appends a pending inner finalizer</p>
+  <div class="markdown level1 summary"><p>Adds an inner finalizer</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -309,7 +318,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>fixMethod</code> <span class="xref">MethodInfo</span></dt>
-    <dd><p>The callback with a <a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a> target</p>
+    <dd><p>The inner finalizer method, annotated with <a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a></p>
 </dd>
   </dl>
 
@@ -326,6 +335,9 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
 
 
 
+  <h4 class="section" id="HarmonyLib_PatchProcessor_AddInnerFinalizer_System_Reflection_MethodInfo__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Unlike the ordinary patch types, a processor can hold many inner patches. Each call adds one more, even for the same method</p>
+</div>
 
 
 
@@ -337,7 +349,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/PatchProcessor.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Appends a pending inner postfix</p>
+  <div class="markdown level1 summary"><p>Adds an inner postfix</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -348,7 +360,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>innerPostfix</code> <a class="xref" href="HarmonyLib.HarmonyMethod.html">HarmonyMethod</a></dt>
-    <dd><p>The callback with an explicit target or <a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a> declaration</p>
+    <dd><p>The inner postfix as a <a class="xref" href="HarmonyLib.HarmonyMethod.html">HarmonyMethod</a>. Its inner target comes from <a class="xref" href="HarmonyLib.HarmonyMethod.html#HarmonyLib_HarmonyMethod_innerMethod">innerMethod</a>, <a class="xref" href="HarmonyLib.HarmonyMethod.html#HarmonyLib_HarmonyMethod_innerTarget">innerTarget</a> or a <a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a> annotation on the method</p>
 </dd>
   </dl>
 
@@ -365,6 +377,9 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
 
 
 
+  <h4 class="section" id="HarmonyLib_PatchProcessor_AddInnerPostfix_HarmonyLib_HarmonyMethod__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Unlike the ordinary patch types, a processor can hold many inner patches. Each call adds one more, even for the same method</p>
+</div>
 
 
 
@@ -376,7 +391,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/PatchProcessor.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Appends a pending inner postfix</p>
+  <div class="markdown level1 summary"><p>Adds an inner postfix</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -387,7 +402,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>fixMethod</code> <span class="xref">MethodInfo</span></dt>
-    <dd><p>The callback with a <a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a> target</p>
+    <dd><p>The inner postfix method, annotated with <a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a></p>
 </dd>
   </dl>
 
@@ -404,6 +419,9 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
 
 
 
+  <h4 class="section" id="HarmonyLib_PatchProcessor_AddInnerPostfix_System_Reflection_MethodInfo__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Unlike the ordinary patch types, a processor can hold many inner patches. Each call adds one more, even for the same method</p>
+</div>
 
 
 
@@ -415,7 +433,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/PatchProcessor.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Appends a pending inner prefix</p>
+  <div class="markdown level1 summary"><p>Adds an inner prefix</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -426,7 +444,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>innerPrefix</code> <a class="xref" href="HarmonyLib.HarmonyMethod.html">HarmonyMethod</a></dt>
-    <dd><p>The callback with an explicit target or <a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a> declaration</p>
+    <dd><p>The inner prefix as a <a class="xref" href="HarmonyLib.HarmonyMethod.html">HarmonyMethod</a>. Its inner target comes from <a class="xref" href="HarmonyLib.HarmonyMethod.html#HarmonyLib_HarmonyMethod_innerMethod">innerMethod</a>, <a class="xref" href="HarmonyLib.HarmonyMethod.html#HarmonyLib_HarmonyMethod_innerTarget">innerTarget</a> or a <a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a> annotation on the method</p>
 </dd>
   </dl>
 
@@ -443,6 +461,9 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
 
 
 
+  <h4 class="section" id="HarmonyLib_PatchProcessor_AddInnerPrefix_HarmonyLib_HarmonyMethod__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Unlike the ordinary patch types, a processor can hold many inner patches. Each call adds one more, even for the same method</p>
+</div>
 
 
 
@@ -454,7 +475,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/PatchProcessor.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Appends a pending inner prefix</p>
+  <div class="markdown level1 summary"><p>Adds an inner prefix</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -465,7 +486,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>fixMethod</code> <span class="xref">MethodInfo</span></dt>
-    <dd><p>The callback with a <a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a> target</p>
+    <dd><p>The inner prefix method, annotated with <a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a></p>
 </dd>
   </dl>
 
@@ -482,6 +503,9 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
 
 
 
+  <h4 class="section" id="HarmonyLib_PatchProcessor_AddInnerPrefix_System_Reflection_MethodInfo__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Unlike the ordinary patch types, a processor can hold many inner patches. Each call adds one more, even for the same method</p>
+</div>
 
 
 
@@ -493,7 +517,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/PatchProcessor.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Replaces the pending postfix; installed patches are unchanged</p>
+  <div class="markdown level1 summary"><p>Adds a postfix</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -521,6 +545,9 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
 
 
 
+  <h4 class="section" id="HarmonyLib_PatchProcessor_AddPostfix_HarmonyLib_HarmonyMethod__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>A processor holds one postfix. If you add another one before you call Patch(), it replaces the first. Patches that are already applied stay as they are</p>
+</div>
 
 
 
@@ -532,7 +559,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/PatchProcessor.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Replaces the pending postfix; installed patches are unchanged</p>
+  <div class="markdown level1 summary"><p>Adds a postfix</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -560,6 +587,9 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
 
 
 
+  <h4 class="section" id="HarmonyLib_PatchProcessor_AddPostfix_System_Reflection_MethodInfo__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>A processor holds one postfix. If you add another one before you call Patch(), it replaces the first. Patches that are already applied stay as they are</p>
+</div>
 
 
 
@@ -571,7 +601,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/PatchProcessor.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Replaces the pending prefix; installed patches are unchanged</p>
+  <div class="markdown level1 summary"><p>Adds a prefix</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -599,6 +629,9 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
 
 
 
+  <h4 class="section" id="HarmonyLib_PatchProcessor_AddPrefix_HarmonyLib_HarmonyMethod__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>A processor holds one prefix. If you add another one before you call Patch(), it replaces the first. Patches that are already applied stay as they are</p>
+</div>
 
 
 
@@ -610,7 +643,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/PatchProcessor.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Replaces the pending prefix; installed patches are unchanged</p>
+  <div class="markdown level1 summary"><p>Adds a prefix</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -638,6 +671,9 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
 
 
 
+  <h4 class="section" id="HarmonyLib_PatchProcessor_AddPrefix_System_Reflection_MethodInfo__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>A processor holds one prefix. If you add another one before you call Patch(), it replaces the first. Patches that are already applied stay as they are</p>
+</div>
 
 
 
@@ -649,7 +685,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/PatchProcessor.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Replaces the pending transpiler; installed patches are unchanged</p>
+  <div class="markdown level1 summary"><p>Adds a transpiler</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -677,6 +713,9 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
 
 
 
+  <h4 class="section" id="HarmonyLib_PatchProcessor_AddTranspiler_HarmonyLib_HarmonyMethod__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>A processor holds one transpiler. If you add another one before you call Patch(), it replaces the first. Patches that are already applied stay as they are</p>
+</div>
 
 
 
@@ -688,7 +727,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/PatchProcessor.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Replaces the pending transpiler; installed patches are unchanged</p>
+  <div class="markdown level1 summary"><p>Adds a transpiler</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -716,6 +755,9 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
 
 
 
+  <h4 class="section" id="HarmonyLib_PatchProcessor_AddTranspiler_System_Reflection_MethodInfo__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>A processor holds one transpiler. If you add another one before you call Patch(), it replaces the first. Patches that are already applied stay as they are</p>
+</div>
 
 
 
@@ -1087,7 +1129,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/PatchProcessor.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Installs the pending configuration alongside existing patches and rebuilds the method</p>
+  <div class="markdown level1 summary"><p>Applies all registered patches</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -1099,7 +1141,7 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><span class="xref">MethodInfo</span></dt>
-    <dd><p>The generated replacement method. An open generic definition installed by a registered <a class="xref" href="HarmonyLib.MethodBodyPatching.html">MethodBodyPatching</a> installer has no callable copy: the definition itself is returned, or null for a constructor.</p>
+    <dd><p>The generated replacement method. If a runtime host installs the method through a generic definition with its <a class="xref" href="HarmonyLib.MethodBodyPatching.html">MethodBodyPatching</a> installer, there is no replacement method and you get the original itself, or null for a constructor</p>
 </dd>
   </dl>
 
@@ -1110,9 +1152,9 @@ Class PatchProcessor  <a class="header-action link-secondary" title="View source
 
 
   <h4 class="section" id="HarmonyLib_PatchProcessor_Patch_remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>Retains the configuration. Repeated calls add registrations; they do not replace earlier installations.
-All pending patches must resolve to one method body, and later calls must keep that body. Otherwise this throws ArgumentException.
-Use separate processors for different bodies, for example when an Infix uses <a class="xref" href="HarmonyLib.InfixOuterBody.html#HarmonyLib_InfixOuterBody_Auto">Auto</a>.</p>
+  <div class="markdown level1 remarks"><p>The patches are added to the patches that the method already has. The processor keeps its configuration, so if you call this again, it adds the same patches again and does not replace the earlier ones.
+All patches of a processor must end up in the same method body, and later calls must stay with that body. Otherwise this throws an ArgumentException.
+Use a separate processor for each body, for example when an Infix uses <a class="xref" href="HarmonyLib.InfixOuterBody.html#HarmonyLib_InfixOuterBody_Auto">Auto</a></p>
 </div>
 
 

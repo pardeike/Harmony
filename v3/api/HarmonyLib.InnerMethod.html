@@ -6,7 +6,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="Class InnerMethod | Harmony 3 ">
       
-      <meta name="description" content="Selects call occurrences of an exact method or explicit generic family inside an outer method">
+      <meta name="description" content="Occurrences of a method that is called inside some outer method">
       <link rel="icon" href="../images/harmony-logo.png">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -103,7 +103,7 @@ Class InnerMethod  <a class="header-action link-secondary" title="View source" h
   <dl><dt>Assembly</dt><dd>0Harmony.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>Selects call occurrences of an exact method or explicit generic family inside an outer method</p>
+  <div class="markdown summary"><p>Occurrences of a method that is called inside some outer method</p>
 </div>
   <div class="markdown conceptual"></div>
 
@@ -141,7 +141,7 @@ Class InnerMethod  <a class="header-action link-secondary" title="View source" h
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/InnerMethod.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Creates an inner call selector</p>
+  <div class="markdown level1 summary"><p>Creates an InnerMethod</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -152,10 +152,10 @@ Class InnerMethod  <a class="header-action link-secondary" title="View source" h
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>method</code> <span class="xref">MethodInfo</span></dt>
-    <dd><p>The exact called method or an explicit generic definition</p>
+    <dd><p>The inner method. A generic definition stands for all its constructions</p>
 </dd>
     <dt><code>positions</code> <span class="xref">int</span>[]</dt>
-    <dd><p>One-based occurrences, negative from the end, or empty for all</p>
+    <dd><p>Which occurrences (1-based) of the method, negative numbers are counting from the end, empty array means all occurrences</p>
 </dd>
   </dl>
 
@@ -167,7 +167,7 @@ Class InnerMethod  <a class="header-action link-secondary" title="View source" h
 
 
   <h4 class="section" id="HarmonyLib_InnerMethod__ctor_System_Reflection_MethodInfo_System_Int32____remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>Throws ArgumentException for a dynamic method, a partially open declaring type, or a zero position.</p>
+  <div class="markdown level1 remarks"><p>Throws an ArgumentException for a dynamic method, for a declaring type that is partially open and for a position of zero</p>
 </div>
 
 
@@ -183,7 +183,7 @@ Class InnerMethod  <a class="header-action link-secondary" title="View source" h
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/InnerMethod.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>One-based matches; negative positions count from the end, and empty selects all</p>
+  <div class="markdown level1 summary"><p>Which occurrences (1-based) of the method, negative numbers are counting from the end, empty array means all occurrences</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -205,8 +205,8 @@ Class InnerMethod  <a class="header-action link-secondary" title="View source" h
 
 
   <h4 class="section" id="HarmonyLib_InnerMethod_positions_remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>Counts calls after transpilers, before Infix insertion. Zero, null and missing positions are invalid; at least one match is required.
-Installation copies the selector and positions, so later edits do not affect installed patches.</p>
+  <div class="markdown level1 remarks"><p>Harmony counts the calls after all transpilers and before any Infix adds its code. Zero, null and a position without a match are invalid, and there must be at least one match.
+Harmony copies the inner method and its positions when you patch, so a later change does not affect applied patches</p>
 </div>
 
 
@@ -223,7 +223,7 @@ Installation copies the selector and positions, so later edits do not affect ins
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/InnerMethod.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The exact method or explicitly selected generic definition</p>
+  <div class="markdown level1 summary"><p>The inner method (a generic definition stands for all its constructions)</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -259,7 +259,7 @@ Installation copies the selector and positions, so later edits do not affect ins
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/InnerMethod.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Compares call selectors, independently of their occurrence positions</p>
+  <div class="markdown level1 summary"><p>Determines whether two inner methods define the same call (positions are not compared)</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -270,14 +270,14 @@ Installation copies the selector and positions, so later edits do not affect ins
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>obj</code> <span class="xref">object</span></dt>
-    <dd><p>The other selector</p>
+    <dd><p>The other inner method</p>
 </dd>
   </dl>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><span class="xref">bool</span></dt>
-    <dd><p>True if both select the same method or generic family</p>
+    <dd><p>True if both define the same method or the same generic definition</p>
 </dd>
   </dl>
 
@@ -288,7 +288,7 @@ Installation copies the selector and positions, so later edits do not affect ins
 
 
   <h4 class="section" id="HarmonyLib_InnerMethod_Equals_System_Object__remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>Compares stored identities without resolving loaded modules. Registration validates live targets separately.</p>
+  <div class="markdown level1 remarks"><p>This compares the stored identities and does not load any module. Harmony validates the real method separately when you patch</p>
 </div>
 
 
@@ -301,7 +301,7 @@ Installation copies the selector and positions, so later edits do not affect ins
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/InnerMethod.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Returns the hash of the call selector, independently of its occurrence positions</p>
+  <div class="markdown level1 summary"><p>Returns the hash code of the inner method (positions are not included)</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 

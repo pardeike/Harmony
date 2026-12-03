@@ -470,7 +470,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "HarmonyLib.HarmonyInfix",
-      "Summary": "<p sourcefile=\"api/HarmonyLib.HarmonyInfix.yml\" sourcestartlinenumber=\"1\">Selects operations inside the outer patched method for an inner prefix, postfix, or finalizer</p>\n"
+      "Summary": "<p sourcefile=\"api/HarmonyLib.HarmonyInfix.yml\" sourcestartlinenumber=\"1\">Annotation to define the operation inside the outer method that an inner prefix, postfix or finalizer patches</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -484,7 +484,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "HarmonyLib.HarmonyInline",
-      "Summary": "<p sourcefile=\"api/HarmonyLib.HarmonyInline.yml\" sourcestartlinenumber=\"1\">Allows inlining an inner patch body; unsupported bodies keep a normal call</p>\n"
+      "Summary": "<p sourcefile=\"api/HarmonyLib.HarmonyInline.yml\" sourcestartlinenumber=\"1\">Annotation to allow Harmony to copy the body of an inner patch method into the patched method (a body that cannot be inlined keeps its normal call)</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -526,7 +526,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "HarmonyLib.HarmonyOuter",
-      "Summary": "<p sourcefile=\"api/HarmonyLib.HarmonyOuter.yml\" sourcestartlinenumber=\"1\">Binds an Infix parameter to the containing outer method</p>\n"
+      "Summary": "<p sourcefile=\"api/HarmonyLib.HarmonyOuter.yml\" sourcestartlinenumber=\"1\">Annotation to make an injection of an inner patch method refer to the outer method instead of the inner operation</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -722,7 +722,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "HarmonyLib.HarmonyUncheckedReferenceBinding",
-      "Summary": "<p sourcefile=\"api/HarmonyLib.HarmonyUncheckedReferenceBinding.yml\" sourcestartlinenumber=\"1\">Skip reference-type compatibility checks for one patch callback, including references produced by boxing.</p>\n"
+      "Summary": "<p sourcefile=\"api/HarmonyLib.HarmonyUncheckedReferenceBinding.yml\" sourcestartlinenumber=\"1\">Annotation to turn off the type checks of reference types for the injections of one patch method (including values that get boxed)</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -736,7 +736,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "HarmonyLib.InfixOuterBody",
-      "Summary": "<p sourcefile=\"api/HarmonyLib.InfixOuterBody.yml\" sourcestartlinenumber=\"1\">Selects the containing method body searched by an Infix</p>\n"
+      "Summary": "<p sourcefile=\"api/HarmonyLib.InfixOuterBody.yml\" sourcestartlinenumber=\"1\">Specifies the method body in which an Infix searches for its target</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -750,7 +750,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "HarmonyLib.InlineSignature.ModifierType",
-      "Summary": "<p sourcefile=\"api/HarmonyLib.InlineSignature.ModifierType.yml\" sourcestartlinenumber=\"1\">A mutable type with an optional <code>modopt</code> or required <code>modreq</code> modifier.</p>\n"
+      "Summary": "<p sourcefile=\"api/HarmonyLib.InlineSignature.ModifierType.yml\" sourcestartlinenumber=\"1\">A mutable representation of a parameter type with an attached type modifier,\nsimilar to Mono.Cecil's OptionalModifierType / RequiredModifierType and C#'s modopt / modreq</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -764,7 +764,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "HarmonyLib.InlineSignature",
-      "Summary": "<p sourcefile=\"api/HarmonyLib.InlineSignature.yml\" sourcestartlinenumber=\"1\">A mutable signature used as the operand of a <code>calli</code> instruction.\nParameter and return entries are <xref href=\"System.Type\" data-throw-if-not-resolved=\"false\"></xref>, nested <xref href=\"HarmonyLib.InlineSignature\" data-throw-if-not-resolved=\"false\"></xref>, or <xref href=\"HarmonyLib.InlineSignature.ModifierType\" data-throw-if-not-resolved=\"false\"></xref> objects.</p>\n"
+      "Summary": "<p sourcefile=\"api/HarmonyLib.InlineSignature.yml\" sourcestartlinenumber=\"1\">A mutable representation of an inline signature, similar to Mono.Cecil's CallSite.\nIt is the operand of a <code>calli</code> instruction and can be used by transpilers.\nA parameter or return entry is a <xref href=\"System.Type\" data-throw-if-not-resolved=\"false\"></xref>, a nested <xref href=\"HarmonyLib.InlineSignature\" data-throw-if-not-resolved=\"false\"></xref> or a <xref href=\"HarmonyLib.InlineSignature.ModifierType\" data-throw-if-not-resolved=\"false\"></xref></p>\n"
     },
     {
       "type": "ManagedReference",
@@ -778,7 +778,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "HarmonyLib.InnerMethod",
-      "Summary": "<p sourcefile=\"api/HarmonyLib.InnerMethod.yml\" sourcestartlinenumber=\"1\">Selects call occurrences of an exact method or explicit generic family inside an outer method</p>\n"
+      "Summary": "<p sourcefile=\"api/HarmonyLib.InnerMethod.yml\" sourcestartlinenumber=\"1\">Occurrences of a method that is called inside some outer method</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -792,7 +792,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "HarmonyLib.InnerTarget",
-      "Summary": "<p sourcefile=\"api/HarmonyLib.InnerTarget.yml\" sourcestartlinenumber=\"1\">Selects occurrences of a member operation or literal load inside an outer method</p>\n"
+      "Summary": "<p sourcefile=\"api/HarmonyLib.InnerTarget.yml\" sourcestartlinenumber=\"1\">Occurrences of an operation (a call, a property or field access, a construction or a literal) inside some outer method</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -806,7 +806,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "HarmonyLib.InnerTargetKind",
-      "Summary": "<p sourcefile=\"api/HarmonyLib.InnerTargetKind.yml\" sourcestartlinenumber=\"1\">The operation selected by an Infix declaration</p>\n"
+      "Summary": "<p sourcefile=\"api/HarmonyLib.InnerTargetKind.yml\" sourcestartlinenumber=\"1\">Specifies the type of operation that an Infix patches</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -848,7 +848,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "HarmonyLib.MethodBodyPatching",
-      "Summary": "<p sourcefile=\"api/HarmonyLib.MethodBodyPatching.yml\" sourcestartlinenumber=\"1\">Connects Harmony's existing patch construction to an optional method-body source and installer.</p>\n"
+      "Summary": "<p sourcefile=\"api/HarmonyLib.MethodBodyPatching.yml\" sourcestartlinenumber=\"1\">Lets a runtime host install patched methods itself, instead of Harmony's detour</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -1072,7 +1072,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "HarmonyLib",
-      "Summary": "\n<p sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"6\">Harmony patches existing .NET methods at runtime. Create a <a href=\"xref:HarmonyLib.Harmony\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"6\">Harmony</a> instance with your own owner ID, then use patch attributes or a <a href=\"xref:HarmonyLib.PatchProcessor\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"6\">PatchProcessor</a> to install patches.</p>\n<p sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"8\">Prefixes, postfixes and finalizers apply to a whole method. <a href=\"xref:HarmonyLib.HarmonyInfix\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"8\">HarmonyInfix</a> applies those same roles to selected operations inside a method; <a href=\"xref:HarmonyLib.InnerMethod\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"8\">InnerMethod</a> and <a href=\"xref:HarmonyLib.InnerTarget\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"8\">InnerTarget</a> describe targets for manual registration. Transpilers edit instructions directly, with <a href=\"xref:HarmonyLib.CodeMatcher\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"8\">CodeMatcher</a> for matching and editing instruction sequences and <a href=\"xref:HarmonyLib.InlineSignature\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"8\">InlineSignature</a> for inspecting indirect calls.</p>\n<p sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"10\">The types below form the API reference. For working examples and the rules shared by these APIs, start with the <a href=\"~/articles/patching.md\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"10\">patching guide</a> or the <a href=\"~/articles/patching-infix.md\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"10\">Infix guide</a>.</p>\n"
+      "Summary": "\n<p sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"6\">Harmony changes existing .NET methods at runtime. To start, create a <a href=\"xref:HarmonyLib.Harmony\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"6\">Harmony</a> instance with an id that is unique to your mod. Then apply your patches, either with annotations or with a <a href=\"xref:HarmonyLib.PatchProcessor\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"6\">PatchProcessor</a>.</p>\n<p sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"8\">A prefix, a postfix or a finalizer applies to a whole method. With <a href=\"xref:HarmonyLib.HarmonyInfix\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"8\">HarmonyInfix</a>, you apply the same patch types to one operation inside a method. <a href=\"xref:HarmonyLib.InnerMethod\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"8\">InnerMethod</a> and <a href=\"xref:HarmonyLib.InnerTarget\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"8\">InnerTarget</a> describe such an operation when you patch manually. A transpiler changes the IL instructions of a method directly. <a href=\"xref:HarmonyLib.CodeMatcher\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"8\">CodeMatcher</a> helps you to find and edit a sequence of instructions, and <a href=\"xref:HarmonyLib.InlineSignature\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"8\">InlineSignature</a> describes an indirect call.</p>\n<p sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"10\">The types below are the API reference. For working examples and explanations, start with <a href=\"~/articles/patching.md\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"10\">Choose a patch type</a> or with the <a href=\"~/articles/patching-infix.md\" sourcefile=\"overwrites/HarmonyLib.md\" sourcestartlinenumber=\"10\">Infix guide</a>.</p>\n"
     },
     {
       "type": "Conceptual",
@@ -1199,6 +1199,16 @@
     },
     {
       "type": "Conceptual",
+      "source_relative_path": "articles/patching-infix-async.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/patching-infix-async.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
       "source_relative_path": "articles/patching-infix-authoring.md",
       "output": {
         ".html": {
@@ -1223,6 +1233,16 @@
       "output": {
         ".html": {
           "relative_path": "articles/patching-infix.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/patching-injection-checks.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/patching-injection-checks.html"
         }
       },
       "version": ""

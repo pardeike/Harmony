@@ -565,7 +565,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/HarmonyMethod.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The body searched by an Infix; null keeps the declared method</p>
+  <div class="markdown level1 summary"><p>For an Infix, the method body in which Harmony searches for the target (null means the declared method), see <a class="xref" href="HarmonyLib.HarmonyInfix.html#HarmonyLib_HarmonyInfix_OuterBody">OuterBody</a></p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -586,9 +586,6 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
 
 
 
-  <h4 class="section" id="HarmonyLib_HarmonyMethod_infixOuterBody_remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>See <a class="xref" href="HarmonyLib.HarmonyInfix.html#HarmonyLib_HarmonyInfix_OuterBody">OuterBody</a>.</p>
-</div>
 
 
 
@@ -599,7 +596,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/HarmonyMethod.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The Infix call selector, see <a class="xref" href="HarmonyLib.InnerMethod.html">InnerMethod</a></p>
+  <div class="markdown level1 summary"><p>For an Infix, the method call inside the outer method that the patch applies to, see <a class="xref" href="HarmonyLib.InnerMethod.html">InnerMethod</a></p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -630,7 +627,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/HarmonyMethod.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The Infix member-operation or literal selector, see <a class="xref" href="HarmonyLib.InnerTarget.html">InnerTarget</a></p>
+  <div class="markdown level1 summary"><p>For an Infix, the operation inside the outer method that the patch applies to (a call, a property or field access, a construction or a literal), see <a class="xref" href="HarmonyLib.InnerTarget.html">InnerTarget</a></p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -652,8 +649,8 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
 
 
   <h4 class="section" id="HarmonyLib_HarmonyMethod_innerTarget_remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>If <a class="xref" href="HarmonyLib.HarmonyMethod.html#HarmonyLib_HarmonyMethod_innerMethod">innerMethod</a> or a <a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a> declaration also selects a target, all must select the same operation and positions.
-Otherwise patching throws ArgumentException.</p>
+  <div class="markdown level1 remarks"><p>If <a class="xref" href="HarmonyLib.HarmonyMethod.html#HarmonyLib_HarmonyMethod_innerMethod">innerMethod</a> or a <a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a> annotation defines a target too, all of them must define the same operation and the same positions.
+Otherwise patching throws an ArgumentException</p>
 </div>
 
 
@@ -852,7 +849,7 @@ for <a class="xref" href="HarmonyLib.HarmonyDelegate.html">HarmonyDelegate</a>-a
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/HarmonyMethod.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Skip reference-type compatibility checks for this patch, including references produced by boxing. Structural and role-specific checks still apply. Transpilers reject it.</p>
+  <div class="markdown level1 summary"><p>Turns off the type checks of reference types for the injections of this patch (including values that get boxed)</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -873,6 +870,9 @@ for <a class="xref" href="HarmonyLib.HarmonyDelegate.html">HarmonyDelegate</a>-a
 
 
 
+  <h4 class="section" id="HarmonyLib_HarmonyMethod_uncheckedReferenceBinding_remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>All checks that are not about the type of a reference still apply. Harmony rejects this setting on a transpiler</p>
+</div>
 
 
 

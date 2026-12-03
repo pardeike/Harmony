@@ -94,9 +94,10 @@
 <h1 id="whats-new-in-v3">What's new in v3</h1>
 
 <div id="whats-new"></div>
-<p>These guides describe Harmony 3 and its new APIs on the <code>v3</code> branch; the <a href="https://harmony.pardeike.net/v2/">2.x documentation</a> covers Harmony 2.</p>
+<p>These guides describe Harmony 3 and its new APIs on the <code>v3</code> branch. If you use Harmony 2, read the <a href="https://harmony.pardeike.net/v2/">2.x documentation</a>.</p>
+<p>Harmony 3 keeps the patch types that you know from Harmony 2. This page lists what is new.</p>
 <h2 id="patch-inside-a-method-with-infix">Patch inside a method with Infix</h2>
-<p>Use prefixes, postfixes, and finalizers around selected operations in an outer method. Select calls, property access, field reads and writes, construction, or literal loads. Other callers are unaffected by that Infix.</p>
+<p>The biggest addition is the Infix. It is a prefix, postfix or finalizer for one operation inside a method, instead of for the whole method. The operation can be a call, a property access, a field read or write, the creation of an object or the loading of a constant. Other callers of the same member are not affected by your Infix.</p>
 <figure class="patch-figure">
   <figcaption>Infix · a patch around a selected operation</figcaption>
   <div class="patch-scope">
@@ -109,40 +110,35 @@
         <li><div class="patch-step"><strong>Operation</strong><small>Call, read, write, create, or load</small></div></li>
         <li><div class="patch-step patch-postfix"><strong>Inner postfix</strong><small>After this operation</small></div></li>
       </ol>
-      <div class="patch-recovery"><div class="patch-step patch-finalizer"><strong>Inner finalizer</strong><small>Handles this selected operation's patch sequence.</small></div></div>
+      <div class="patch-recovery"><div class="patch-step patch-finalizer"><strong>Inner finalizer</strong><small>Handles the outcome of the three steps above.</small></div></div>
     </div>
     <div class="patch-context">Later instructions</div>
   </div>
-  <p class="diagram-note">The orange border marks the selection. Calls from other methods are unaffected by this Infix. If an exception escapes the selection, normal exception handling in the outer method decides what happens next.</p>
+  <p class="diagram-note">The orange border marks the operation that the Infix selects. Calls from other methods are not affected by this Infix. If an exception leaves the selection, the normal exception handling of the outer method decides what happens next.</p>
 </figure>
 
-<p>Start with the <a href="patching-infix.html#a-working-example">working example</a>, then explore <a href="patching-infix-authoring.html">recipes and instruction edits</a> and <a href="patching-infix-limits.html">limits</a>.</p>
+<p>Start with the <a href="patching-infix.html#a-working-example">working example</a>. After that, have a look at the <a href="patching-infix-authoring.html">recipes and instruction edits</a> and the <a href="patching-infix-limits.html">limits</a>.</p>
 <h2 id="work-with-generated-bodies">Work with generated bodies</h2>
-<p><code>InfixOuterBody.Auto</code> resolves supported iterator and async methods to their generated execution body. <code>ArgumentMode.Captured</code> accesses live captured variables; <code>ArgumentMode.Persistent</code> keeps patch-owned values across suspensions within one execution.</p>
-<p>Read about <a href="patching-infix.html#generated-bodies-and-captured-variables">generated bodies</a> and <a href="patching-infix.html#keep-patch-owned-values-across-await-and-yield">persistent state</a>, including the supported compiler protocols and cleanup rules.</p>
-<h2 id="net-11-support">.NET 11 support</h2>
-<p>Harmony 3 supports <a href="patching-edgecases.html#runtime-async-in-net-11">patching .NET 11 runtime-async methods</a>. An ordinary postfix sees the returned task. A transpiler or Infix can change work that runs after an await.</p>
-<h2 id="host-harmony-in-a-runtime">Host Harmony in a runtime</h2>
-<p>A runtime that can replace method bodies can install Harmony's patches itself. <code>MethodBodyPatching</code> registers an eligibility check, a baseline reader, and an installer. An accepted generic definition gets one body for all instantiations. Declined targets keep the detour. Read <a href="hosting.html">how to host Harmony</a>.</p>
-<p>The host contract includes these rules:</p>
+<p>The code of an iterator or an async method usually runs in a method that the compiler generated. An Infix can follow it there:</p>
 <ul>
-<li>Register all parts before Harmony pins a host-owned target. Late non-null registration throws. A failed host installation retains its selection without publishing candidate patch records.</li>
-<li>Installers must not call patch, unpatch, reverse-patch, or rebuild operations. Harmony rejects re-entry into the same target or generic family.</li>
-<li>Definition-wide bindings require a guaranteed assignment from the open source. Closed bindings and passthrough results validate closed types. Foreign generic parameters in member operands fail before installation.</li>
-<li>Directly constructed callbacks are rejected for targets installed through a definition. Register a generic callback definition, or use a factory to preserve fixed arguments.</li>
-<li>Within a generic family, equal priority and index put the definition's patch first, whichever member started the rebuild.</li>
-<li>Generic family bridges reject function-pointer signatures. Reverse patches into host-owned generic targets are unsupported. Constructors installed through a generic family return null from <code>Patch()</code>.</li>
-<li>Rebuilding a definition uses its members' records when it has no record of its own. Successful ordinary installation supersedes an earlier reverse recipe.</li>
-<li>The importer accepts <code>KeyValuePair&lt;MemberInfo, bool&gt;</code> with <code>true</code> for self-instantiated generic members. It must preserve MemberRef/TypeSpec and MethodSpec semantics. Refused identity operands such as <code>ldtoken</code> cannot use forwarding stand-ins.</li>
-<li>Generated closed helpers reuse permanent stand-ins by original, helper site, and signature. Refused open generic helpers can use permanent images, but those images cannot reference collectible dependencies.</li>
-<li>Body export is unavailable in Harmony's <code>net35</code> and <code>netstandard2.0</code> builds. Generic helper generation requires collectible <code>AssemblyLoadContext</code> support, so .NET Framework and Mono refuse Infix patches on a generic method definition before installation.</li>
+<li><code>InfixOuterBody.Auto</code> makes an Infix search the generated body of a supported iterator or async method.</li>
+<li><code>ArgumentMode.Captured</code> gives you the live variables that the compiler captured.</li>
+<li><code>ArgumentMode.Persistent</code> keeps a value of your patch across suspensions, for one execution.</li>
 </ul>
+<p>Read <a href="patching-infix-async.html">Iterators and async methods</a> to see how this works. The <a href="patching-infix-limits.html#persistent-state-follows-one-generated-execution">limits</a> list the supported compiler protocols and the cleanup rules.</p>
+<h2 id="net-11-support">.NET 11 support</h2>
+<p>In .NET 11, the runtime can run an async method without a state machine from the compiler. Harmony 3 can <a href="patching-edgecases.html#runtime-async-in-net-11">patch such runtime-async methods</a>. An ordinary postfix sees the task that the method returns. A transpiler or an Infix can change the work that runs after an <code>await</code>.</p>
+<h2 id="injections-are-checked-when-you-patch">Injections are checked when you patch</h2>
+<p>Harmony 3 looks at the parameters of your patch methods at the moment you apply them. If it can prove that an injection cannot work, it rejects the patch right away, and the error names the parameter and the reason. See <a href="patching-injections.html#patch-time-checks-in-harmony-3">Injected values</a>.</p>
+<h2 id="host-harmony-in-a-runtime">Host Harmony in a runtime</h2>
+<p>This one is for you if you maintain a runtime, a game engine or a mod loader. Normally, Harmony redirects each call of an original to the patched copy that it has built. This redirect is called a detour. A runtime that can replace method bodies can now install Harmony's patched body itself and needs no detour. For that, the runtime registers up to three parts with <code>MethodBodyPatching</code>: a check that says which methods it accepts, a reader for the unpatched method body and an installer. With an installer, a generic definition that the runtime accepts gets one body for all instantiations. Methods that it declines keep the detour.</p>
+<p>Read <a href="hosting.html">how to host Harmony</a> for the complete contract. If you write patches for a generic method under such a host, read the <a href="hosting.html#generic-callbacks">rules for generic patch methods</a>.</p>
 <h2 id="runtime-detection">Runtime detection</h2>
-<p><code>AccessTools.IsNetCoreRuntime</code> is now true on .NET Core 3.x and on .NET 5 or later. It was false on all of them. <code>AccessTools.IsNetFrameworkRuntime</code> is no longer true on .NET Core 3.x.</p>
+<p><code>AccessTools.IsNetCoreRuntime</code> is now true on .NET Core 3.x and on .NET 5 or later. Before, it was false on all of them. <code>AccessTools.IsNetFrameworkRuntime</code> is no longer true on .NET Core 3.x. If your mod uses these properties to choose a code path, check that path again.</p>
 <h2 id="match-property-access">Match property access</h2>
-<p><code>CodeMatch.GetsProperty</code> and <code>CodeMatch.SetsProperty</code> match calls to a property's getter or setter. They accept a <code>PropertyInfo</code> or a lambda such as <code>() =&gt; default(MyClass).MyProperty</code>. <code>SymbolExtensions.GetPropertyInfo</code> returns the property from such a lambda. See <a href="patching-transpiler-matcher.html#match-fields-and-properties">CodeMatcher</a>.</p>
+<p><code>CodeMatch.GetsProperty</code> and <code>CodeMatch.SetsProperty</code> match a call to the getter or the setter of a property. They take a <code>PropertyInfo</code> or a lambda such as <code>() =&gt; default(MyClass).MyProperty</code>. If you need the property itself, <code>SymbolExtensions.GetPropertyInfo</code> returns it from such a lambda. See <a href="patching-transpiler-matcher.html#match-fields-and-properties">CodeMatcher</a>.</p>
 <h2 id="stack-validation">Stack validation</h2>
-<p>Harmony rejects a patched method if the paths that reach an instruction have different stack depths. For runtimes that accept such IL, <code>Harmony.ValidateStack</code> and the environment variable <code>HARMONY_VALIDATE_STACK</code> turn this check off. See <a href="patching-transpiler-codes.html#stack-depth">stack depth</a>.</p>
+<p>A transpiler can produce IL where two paths reach the same instruction with different stack depths. On .NET Core and .NET 5 or later, Harmony now rejects such a patched method. Some runtimes accept such IL. For them, <code>Harmony.ValidateStack</code> and the environment variable <code>HARMONY_VALIDATE_STACK</code> turn this check off. See <a href="patching-transpiler-codes.html#stack-depth">stack depth</a>.</p>
 <h2 id="earlier-harmony-2">Earlier: Harmony 2</h2>
 <p>The following is the original overview of changes from 1.2.0.1 to Harmony 2, retained for reference.</p>
 <h4 id="new">New</h4>

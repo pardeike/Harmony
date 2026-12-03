@@ -390,7 +390,7 @@ public readonly InnerMethod innerMethod</code></pre>
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/Patch.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>For an infix patch on a field access, object construction or literal, this defines the selected operation</p>
+  <div class="markdown level1 summary"><p>For an infix patch on a field access, an object construction or a literal, this defines the operation that we will apply the patch to</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -413,7 +413,7 @@ public readonly InnerTarget innerTarget</code></pre>
 
 
   <h4 class="section" id="HarmonyLib_Patch_innerTarget_remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>Method calls and property accessors use <a class="xref" href="HarmonyLib.Patch.html#HarmonyLib_Patch_innerMethod">innerMethod</a>, and this field is null.</p>
+  <div class="markdown level1 remarks"><p>For a method call or a property accessor this field is null and <a class="xref" href="HarmonyLib.Patch.html#HarmonyLib_Patch_innerMethod">innerMethod</a> defines the target</p>
 </div>
 
 
@@ -487,7 +487,7 @@ public readonly InnerTarget innerTarget</code></pre>
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/Patch.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Whether this registration skips reference-type compatibility checks, including references produced by boxing.</p>
+  <div class="markdown level1 summary"><p>A flag that turns off the type checks of reference types for the injections of this patch (including values that get boxed)</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -599,8 +599,7 @@ public readonly bool uncheckedReferenceBinding</code></pre>
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/Patch.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Determines whether patches have the same callback. Infix records compare stored module and method identity,
-without resolving the callback, and are distinct from ordinary patch records. Owners and selectors are not compared.</p>
+  <div class="markdown level1 summary"><p>Determines whether patches are equal</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -628,6 +627,10 @@ without resolving the callback, and are distinct from ordinary patch records. Ow
 
 
 
+  <h4 class="section" id="HarmonyLib_Patch_Equals_System_Object__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Two patches are equal if they have the same patch method. The owner and the inner target are not compared.
+An infix patch never equals an ordinary patch. It is compared by its stored module and method, without loading the patch method</p>
+</div>
 
 
 

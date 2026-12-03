@@ -94,82 +94,84 @@
 <h1 id="choose-a-patch-type">Choose a patch type</h1>
 
 <div id="patching"></div>
-<p>Start with the smallest change that expresses your intent. A postfix is often enough to adjust a return value; an Infix can target one operation without rewriting the surrounding instructions.</p>
+<p>To change a method, you write methods of your own and hand them to Harmony. These methods are called patches. Harmony has several types of patches and each type can do different things. So the first step is to pick the right one.</p>
+<p>A good rule is to choose the smallest patch that does the job. If you only want to adjust a return value, a postfix is often enough. If you only care about one call inside a long method, an Infix patches just that call and you don't have to rewrite the instructions around it. Small patches are easier to write, and they get along better with the patches of other mods.</p>
 <table>
 <thead>
 <tr>
 <th>I want to…</th>
 <th>Start with</th>
-<th>Scope</th>
+<th>Where it applies</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Change arguments or skip a method</td>
 <td><a href="patching-prefix.html">Prefix</a></td>
-<td>One method invocation</td>
+<td>Before each call of the method</td>
 </tr>
 <tr>
 <td>Read or change a result</td>
 <td><a href="patching-postfix.html">Postfix</a></td>
-<td>After completion or a skip</td>
+<td>After each call, also when the original was skipped</td>
 </tr>
 <tr>
 <td>Clean up on failure or handle an exception</td>
 <td><a href="patching-finalizer.html">Finalizer</a></td>
-<td>The patched method and its patches</td>
+<td>Around the method and all its patches</td>
 </tr>
 <tr>
 <td>Change a selected call, field access, or other operation</td>
 <td><a href="patching-infix.html">Infix</a></td>
-<td>Selected operations in an outer method</td>
+<td>Only the operations you select inside a method</td>
 </tr>
 <tr>
 <td>Rewrite instructions directly</td>
 <td><a href="patching-transpiler.html">Transpiler</a></td>
-<td>The replacement body, during generation</td>
+<td>The instructions of the method, when Harmony builds it</td>
 </tr>
 <tr>
 <td>Call a copy of an original implementation</td>
 <td><a href="reverse-patching.html">Reverse patch</a></td>
-<td>A stub method you control</td>
+<td>A stub method in your own code</td>
 </tr>
 </tbody>
 </table>
 <h2 id="runtime-flow">Runtime flow</h2>
+<p>This is how the patch types work together each time someone calls a patched method:</p>
 <figure class="patch-figure">
   <figcaption>On each call · the ordinary execution path</figcaption>
   <ol class="patch-flow">
     <li><div class="patch-step patch-prefix"><strong>Prefix</strong><small>Read arguments, change them, or skip the original.</small></div></li>
-    <li><div class="patch-step"><strong>Original</strong><small>Run the method body, including any instruction edits.</small></div></li>
-    <li><div class="patch-step patch-postfix"><strong>Postfix</strong><small>Read or change the result after completion or a skip.</small></div></li>
+    <li><div class="patch-step"><strong>Original</strong><small>The method body, with the changes of all transpilers.</small></div></li>
+    <li><div class="patch-step patch-postfix"><strong>Postfix</strong><small>Read or change the result. It also runs after a skip.</small></div></li>
   </ol>
-  <div class="patch-recovery"><div class="patch-step patch-finalizer"><strong>Finalizer · success or exception</strong><small>When installed, handles the outcome of the sequence above.</small></div></div>
-  <p class="diagram-note">A prefix can skip the original; postfixes still run. An exception interrupts the sequence and skips remaining postfixes. A finalizer can observe, change, or suppress that exception.</p>
+  <div class="patch-recovery"><div class="patch-step patch-finalizer"><strong>Finalizer · success or exception</strong><small>If a method has one, it runs last, when the steps above have finished or when one of them throws.</small></div></div>
+  <p class="diagram-note">A prefix can skip the original, and the postfixes still run. An exception stops the sequence, so the remaining postfixes do not run. A finalizer can observe, replace or suppress that exception.</p>
 </figure>
 <h2 id="concept">Concept</h2>
-<p>To provide your own code to Harmony, define patch methods. The patch type determines when your code runs and what it can change.</p>
+<p>A patch is a method that you define and that runs in the context of the original method. The type of a patch decides when your code runs and what it can change.</p>
 <h4 id="types-of-patches">Types of patches</h4>
-<p><strong>Prefixes</strong> run before the original; <strong>postfixes</strong> run after it completes or is skipped.</p>
-<p><strong>Transpilers</strong> change the original's IL instructions when Harmony builds the replacement method, not on each call.</p>
-<p><strong>Finalizers</strong> handle exceptions from prefixes, the original, or postfixes. They can observe, replace, or suppress an exception. Without one, an exception skips the remaining patches and reaches the caller.</p>
-<p>An <a href="patching-infix.html">Infix</a> applies ordinary prefixes, postfixes, or finalizers to selected operations inside an outer method. It can target method/property calls, field reads or writes, construction, and literal loads. Other callers and unselected operations remain unchanged.</p>
-<p>A <strong>reverse patch</strong> copies the original into a stub method you can call from your own code. You can also transpile that copy.</p>
+<p>The <strong>prefix</strong> and the <strong>postfix</strong> are the easiest to understand. You write them as simple static methods. A prefix runs before the original. A postfix runs after the original has completed, and also after a prefix has skipped it.</p>
+<p>A <strong>transpiler</strong> is different. It does not run together with the original. Harmony calls it at an earlier stage, when it builds the replacement method. The compiler has turned the C# code of the original into simple instructions, called IL. The transpiler receives these instructions and returns a changed list of them. So it runs when you patch, not each time someone calls the method. Each later call then runs the changed instructions.</p>
+<p>A <strong>finalizer</strong> deals with exceptions. It receives an exception that a prefix, the original or a postfix has thrown. It can observe that exception, replace it or suppress it. This matters because the other patch types have no such protection. Without a finalizer, an exception skips the remaining patches and reaches the caller.</p>
+<p>An <a href="patching-infix.html">Infix</a> is new in Harmony 3. It takes the prefixes, postfixes and finalizers you already know and applies them to an operation <em>inside</em> a method instead of the whole method. Such an operation can be a call to a method or property, a field read or write, the construction of an object or the load of a literal value. Only the operations you select change. Other callers of the same member stay as they are, and so do the operations you did not select.</p>
+<p>Finally, there is the <strong>reverse patch</strong>. It works in the opposite direction. It does not change a foreign method. It copies the original into a stub method of yours, so you can call it from your own code. You can even transpile that copy.</p>
 <h4 id="patches-need-to-be-static">Patches need to be static</h4>
-<p>Harmony stores references to static patch methods so it can reapply everyone's patches whenever registrations change. It does not create or store patch-class instances.</p>
-<p>Use <code>__state</code> for values that belong to one patched invocation and need to pass between patches in the same class. Static fields are appropriate for deliberately shared state, not independent per-call values.</p>
+<p>Patch methods must be static. The reason is that many mods can patch the same original. Whenever someone adds or removes a patch, Harmony builds the method again with the patches of everybody. To do that, it stores a reference to each static patch method. It does not create instances of your patch class and it does not keep any.</p>
+<p>So where do you keep your data? If a value belongs to one call of the patched method and has to travel between patches in the same class, use <code>__state</code>. A static field is shared by all calls. Use a static field when you want exactly that, not for a value that each call needs on its own.</p>
 <h4 id="commonly-unsupported-use-cases">Commonly unsupported use cases</h4>
-<p>Harmony patches only within the current AppDomain.</p>
+<p>Harmony only patches within the current AppDomain.</p>
 <p>Currently, support for generic types and methods is experimental and can give unexpected results. See <a href="patching-edgecases.html#generics">Edge Cases</a> for more information.</p>
-<p>Calls already inlined into another method can bypass your patch. See <a href="patching-edgecases.html#inlining">Inlining</a>.</p>
+<p>If the runtime has already inlined a call into another method, that call can bypass your patch. See <a href="patching-edgecases.html#inlining">Inlining</a>.</p>
 <h2 id="patch-class">Patch Class</h2>
-<p>Manual patching lets you supply methods from any class. Annotation patching groups them in a patch class.</p>
+<p>With manual patching, your patch methods can live in any class you like, because you point Harmony to them yourself. With annotations, you group them in a patch class and Harmony finds them for you.</p>
 <p><strong>Layout</strong>
-The class can be public or private, static or not. Mark it with <code>[HarmonyPatch]</code> and describe the target using annotations. Its static patch methods use recognized names such as <code>Prefix</code>, or attributes such as <code>[HarmonyPrefix]</code>. Helper methods and fields are fine too.</p>
+The class can be static or not, public or private. It doesn't matter. To make Harmony find it, mark it with <code>[HarmonyPatch]</code>. You use annotations to describe the target as well, which is the original method you want to patch. Inside the class, you define your patches as static methods. Harmony recognizes them by a special name such as <code>Prefix</code>, or by an attribute such as <code>[HarmonyPrefix]</code>. It is common to have fields and helper methods in the class too.</p>
 <p><strong>Combining attributes</strong>
-Harmony combines the target annotations on the class with those on each patch method. For example, specify the declaring type on the class and the method name on a patch method. See <a href="annotations.html#combining-annotations">combining annotations</a>.</p>
+Harmony combines the target annotations on the class with those on each patch method. For example, you can put the declaring type on the class and the method name on a patch method. See <a href="annotations.html#combining-annotations">combining annotations</a>.</p>
 <h2 id="patch-methods">Patch methods</h2>
-<p>Harmony recognizes patch and helper methods <strong>by name</strong>, or by their attributes:</p>
+<p>Harmony identifies your patch methods and their helper methods <strong>by name</strong>. If you prefer to name your methods differently, use attributes to tell Harmony what they are:</p>
 <pre><code class="lang-csharp">[HarmonyPatch(...)]
 class Patch
 {
@@ -185,7 +187,7 @@ class Patch
 	}
 }
 </code></pre>
-<p>For manual patching, wrap each patch's <code>MethodInfo</code> in a <code>HarmonyMethod</code> and pass it to <code>Patch()</code>. Method names do not matter.</p>
+<p>If you patch manually, the names of your methods don't matter at all. You get the <code>MethodInfo</code> of each patch method yourself, wrap it in a <code>HarmonyMethod</code> and pass it to <code>Patch()</code>.</p>
 <p><img src="../images/note.png" alt="note"> Patch methods <em>must</em> be static but you can define them public or private. They cannot be dynamic methods but you can write static patch factory methods that return dynamic methods.</p>
 <pre><code class="lang-csharp">[HarmonyPatch(...)]
 class Patch
@@ -205,9 +207,10 @@ class Patch
 }
 </code></pre>
 <h3 id="method-names">Method names</h3>
-<p>The patch names are <strong>Prefix</strong>, <strong>Postfix</strong>, <strong>Transpiler</strong>, and <strong>Finalizer</strong>. Annotation patching also recognizes the <a href="patching-auxiliary.html">helpers</a> <strong>Prepare</strong>, <strong>TargetMethod</strong>, <strong>TargetMethods</strong>, and <strong>Cleanup</strong>. Each name has a corresponding attribute, such as <code>[HarmonyPrepare]</code>.</p>
+<p>The names of the patch types are <strong>Prefix</strong>, <strong>Postfix</strong>, <strong>Transpiler</strong> and <strong>Finalizer</strong>. If you patch with annotations, you can also use the <a href="patching-auxiliary.html">helper methods</a> <strong>Prepare</strong>, <strong>TargetMethod</strong>, <strong>TargetMethods</strong> and <strong>Cleanup</strong>.</p>
+<p>Each of those names has a matching attribute that starts with <code>[Harmony...]</code>. So you don't have to call one of your methods &quot;Prepare&quot;. You can call it anything and decorate it with <code>[HarmonyPrepare]</code>.</p>
 <h2 id="patch-method-types">Patch method types</h2>
-<p>Prefixes, postfixes, and finalizers share the <a href="patching-injections.html">injected values</a> available as parameters.</p>
+<p>Each patch type has its own rules. Prefixes, postfixes and finalizers have one thing in common. They can receive <a href="patching-injections.html">injected values</a> as parameters, for example the arguments of the original.</p>
 <h3 id="prefix">Prefix</h3>
 <p>A prefix is a method that is executed before the original method. It is commonly used to:</p>
 <ul>
@@ -218,18 +221,18 @@ class Patch
 <li>run code before the original</li>
 </ul>
 <h3 id="postfix">Postfix</h3>
-<p>A postfix runs after the original completes or is skipped, but not after an exception. It is commonly used to:</p>
+<p>A postfix is a method that is executed after the original method. It also runs after a prefix has skipped the original, but it does not run after an exception. It is commonly used to:</p>
 <ul>
 <li>read or change the result of the original method</li>
 <li>access the arguments of the original method</li>
 <li>read custom state from the prefix</li>
 </ul>
 <h3 id="transpiler">Transpiler</h3>
-<p>A transpiler edits the original method's IL instructions.</p>
+<p>A transpiler changes the IL instructions of the original method. Use it in the advanced case where the other patch types cannot express your change.</p>
 <h3 id="finalizer">Finalizer</h3>
-<p>A finalizer is a method that executes after all postfixes. It wraps the original method, all prefixes, and postfixes in try/catch logic and is called either with <code>null</code> (no exception) or with an exception if one occurred. It is commonly used to:</p>
+<p>A finalizer is a method that executes after all postfixes. Harmony wraps the original method, all prefixes and all postfixes in try/catch logic. It then calls the finalizer either with <code>null</code> (no exception) or with the exception that occurred. It is commonly used to:</p>
 <ul>
-<li>run cleanup on success or failure</li>
+<li>run cleanup code on success and on failure</li>
 <li>handle exceptions and suppress them</li>
 <li>handle exceptions and alter them</li>
 </ul>

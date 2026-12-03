@@ -95,14 +95,14 @@
 
 <div id="auxiliary-patch-methods"></div>
 <div id="patching"></div>
-<p>Annotation patch classes can define helpers to prepare and clean up patching, or choose target methods in code.</p>
-<p>Helpers accept these optional arguments, matched by type rather than name:</p>
+<p>If you patch manually, you are in full control. You decide when to patch and you handle your own state and resources. With annotations, Harmony does the patching for you. So you need another way to take part in that process. For this, a patch class can contain a few helper methods with special names. They let you run code before and after the patching of that class. They also let you choose the methods to patch with code instead of annotations.</p>
+<p>Each of these helper methods can take up to three optional arguments. Harmony injects them by type, so you can call them anything you like:</p>
 <ul>
 <li><code>MethodBase original</code> - the current original being patched</li>
 <li><code>Harmony harmony</code> - the current Harmony instance</li>
 <li><code>Exception ex</code> - only valid in <code>Cleanup</code> and receives a possible exception</li>
 </ul>
-<p>Here is a simple example that patches a method inside a private type:</p>
+<p>Here is a simple example that patches a method inside a private type. The patch class has no annotation that names the original. It finds the type and the method with reflection in <code>TargetMethod</code>:</p>
 <pre><code class="lang-csharp" name="example">[HarmonyPatch] // at least one Harmony annotation makes Harmony not skip this patch class when calling PatchAll()
 class MyPatch
 {
@@ -125,7 +125,7 @@ class MyPatch
     }
 }
 </code></pre><h2 id="prepare">Prepare</h2>
-<p>Harmony looks for a preparation method with one of these forms:</p>
+<p>Before the patching, Harmony gives you a chance to prepare your state. For this, Harmony searches for a method called</p>
 <pre><code class="lang-csharp">static void Prepare(...)
 static void Prepare(MethodBase original, ...)
 static bool Prepare(MethodBase original, ...)
@@ -135,17 +135,18 @@ static void MyInitializer(...)
 static void MyInitializer(MethodBase original, ...)
 static bool MyInitializer(MethodBase original, ...)
 </code></pre>
-<p><code>Prepare</code> runs first with <code>original = null</code> for the whole class, then for each target method. Returning <code>false</code> skips the class or that target, respectively.</p>
+<p>Harmony calls <code>Prepare</code> more than once. That is why it is a good idea to inject <code>original</code>. The first call comes before any patching in the class starts, and <code>original</code> is <code>null</code>. After that, Harmony calls it once for each method it is about to patch, and <code>original</code> tells you which one.</p>
+<p><code>Prepare</code> can return a <code>bool</code> to stop the patching. If it returns <code>false</code> in the first call, Harmony skips the whole class. If it returns <code>false</code> for one of the methods, Harmony skips only that method.</p>
 <h2 id="targetmethod">TargetMethod</h2>
-<p>To choose the target in code instead of annotations, define:</p>
+<p>Most of the time, you define the method you want to patch with <code>HarmonyPatch</code> annotations on the class. Sometimes that is not enough and you have to calculate the method with code. For this, Harmony searches for a method called</p>
 <pre><code class="lang-csharp">static MethodBase TargetMethod(...)
 // or
 [HarmonyTargetMethod]
 static MethodBase CalculateMethod(...)
 </code></pre>
-<p>Return the target's <code>MethodBase</code>, never <code>null</code>. Use <code>Prepare()</code> to skip patching conditionally.</p>
+<p>This method returns the <code>MethodBase</code> of the method to patch. It must never return <code>null</code>. If you want to skip the patching under some condition, use <code>Prepare()</code> for that.</p>
 <h2 id="targetmethods">TargetMethods</h2>
-<p>To apply the same patches to several targets, return an enumeration of <code>MethodBase</code>:</p>
+<p>If you want to apply the same patches to several methods, use <code>TargetMethods</code>. It works like <code>TargetMethod</code>, except that it returns an enumeration of <code>MethodBase</code> instead of a single one:</p>
 <pre><code class="lang-csharp">static IEnumerable&lt;MethodBase&gt; TargetMethods(...)
 // or
 [HarmonyTargetMethods]
@@ -161,9 +162,9 @@ static IEnumerable&lt;MethodBase&gt; CalculateMethods(...)
     // you could also iterate using reflections over many methods
 }
 </code></pre>
-<p>Do not use an empty enumeration to skip patching; use <code>Prepare()</code> instead.</p>
+<p>Do not return an empty enumeration to skip the patching. Use <code>Prepare()</code> for that too.</p>
 <h2 id="cleanup">Cleanup</h2>
-<p>For cleanup after patching, define:</p>
+<p>After the patching, Harmony gives you a chance to clean up your state. For this, Harmony searches for a method called</p>
 <pre><code class="lang-csharp">static void Cleanup(...)
 static void Cleanup(MethodBase original, ...)
 static Exception Cleanup(MethodBase original, ...)
@@ -173,8 +174,8 @@ static void MyCleanup(...)
 static void MyCleanup(MethodBase original, ...)
 static Exception MyCleanup(MethodBase original, ...)
 </code></pre>
-<p><code>Cleanup</code> runs after each target, then once for the whole class with <code>original = null</code>.</p>
-<p>Inject <code>Exception</code> to inspect a patching failure; a <code>HarmonyException</code> may provide more details. Return an exception to replace it, or <code>null</code> to suppress it.</p>
+<p><code>Cleanup</code> is the mirror image of <code>Prepare</code>. Harmony calls it after each method of the patch class, with <code>original</code> set to that method. It also does so for a method that <code>Prepare</code> has skipped. Then it calls <code>Cleanup</code> one last time for the whole class, with <code>original</code> set to <code>null</code>. If the first <code>Prepare</code> call skipped the whole class, only this last call happens.</p>
+<p><code>Cleanup</code> is also the place to deal with an error that happens during patching. Inject an <code>Exception</code> to learn what went wrong. If you can cast it to <code>HarmonyException</code>, you may get more details. Finally, you can give <code>Cleanup</code> the return type <code>Exception</code>. Then you return an exception to replace the error, or <code>null</code> to suppress it. A <code>Cleanup</code> that returns <code>void</code> leaves the error as it is.</p>
 
 </article>
 

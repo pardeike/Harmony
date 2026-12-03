@@ -93,17 +93,18 @@
           
 <h1 id="introduction">Introduction</h1>
 
-<p>Harmony changes what .NET methods do while an application is running. Add code before or after a method, change its instructions, or patch a selected operation inside it. The original files stay unchanged.</p>
+<p><em>Harmony - a library for patching, replacing and decorating .NET methods during runtime.</em></p>
+<p>If you want to change how an existing application or game works and you don't have its source code, Harmony is made for you. It lets you run your own code before or after a method. It lets you change the instructions inside a method. It can even patch one single operation in the middle of a method. All of this happens in memory while the application runs. The files on disk stay untouched.</p>
 <div class="guide-links">
-  <a href="basics.html"><strong>Install and apply patches</strong><span>Set up the library and register your first patch class.</span></a>
-  <a href="patching.html"><strong>Choose a patch type</strong><span>Match the change you want to the API that fits.</span></a>
+  <a href="basics.html"><strong>Install and apply patches</strong><span>Set up the library and apply your first patch class.</span></a>
+  <a href="patching.html"><strong>Choose a patch type</strong><span>Find the kind of patch that fits the change you want to make.</span></a>
 </div>
 <h2 id="prerequisites">Prerequisites</h2>
-<p>Harmony patches <a href="https://wikipedia.org/wiki/Common_Intermediate_Language">CIL</a>, the intermediate language used by .NET and <a href="https://wikipedia.org/wiki/Mono_(software)">Mono</a>. Your source language does not have to be C#.</p>
-<p>Harmony 3 supports .NET 11 alongside earlier supported runtimes. See <a href="patching-edgecases.html#runtime-async-in-net-11">runtime async</a> for supported targets and patch timing.</p>
-<p>The runtime must allow Harmony to generate and execute replacement methods. In Unity, check the scripting backend and target platform. IL2CPP uses ahead-of-time compilation and does not support <code>System.Reflection.Emit</code>; the runtime patching described here requires a compatible managed runtime. See <a href="https://docs.unity3d.com/6000.0/Documentation/Manual/scripting-restrictions.html">Unity's scripting restrictions</a>.</p>
+<p>Harmony works with all languages that compile to <a href="https://wikipedia.org/wiki/Common_Intermediate_Language">CIL</a>, the intermediate byte code of .NET and <a href="https://wikipedia.org/wiki/Mono_(software)">Mono</a>. Most people write their patches in C#, but you don't have to.</p>
+<p>Harmony 3 supports .NET 11 in addition to the runtimes it supported before. .NET 11 has a new kind of async method. See <a href="patching-edgecases.html#runtime-async-in-net-11">runtime async</a> to learn which of those methods you can patch and when your patches run.</p>
+<p>There is one hard requirement. Harmony builds new methods on the fly, so the runtime must allow it to generate and execute code. For a Unity game, this depends on the scripting backend and the target platform. A game that uses IL2CPP is compiled ahead of time and has no <code>System.Reflection.Emit</code>. The patching that this documentation describes needs a compatible managed runtime. See <a href="https://docs.unity3d.com/6000.0/Documentation/Manual/scripting-restrictions.html">Unity's scripting restrictions</a> for details.</p>
 <h3 id="bootstrapping-and-injection">Bootstrapping and Injection</h3>
-<p>Harmony does not load your code into an application. You need mod support or a loader to run the few lines that apply your patches. Some loaders include:</p>
+<p>Harmony does not bring your code into an application. If the application is not designed to run foreign code, you need a way to execute at least the few lines that start the patching. This is usually done with a loader. Here are some common loaders (the list is incomplete):</p>
 <ul>
 <li><a href="https://github.com/NeighTools/UnityDoorstop">Unity Doorstop</a></li>
 <li><a href="https://github.com/BepInEx/BepInEx">BepInEx</a></li>
@@ -113,44 +114,44 @@
 <li><a href="https://github.com/StackOverflowExcept1on/net-core-injector">net-core-injector</a></li>
 <li>and more...</li>
 </ul>
-<p>Games with built-in mod support, such as <a href="https://rimworldwiki.com/wiki/Modding_Tutorials/">RimWorld</a>, can load your assembly themselves.</p>
+<p>Some games support user dlls directly. They usually call them mods. <a href="https://rimworldwiki.com/wiki/Modding_Tutorials/">RimWorld</a> is such a game. It loads your assembly for you, so you need no loader.</p>
 <h3 id="dependencies">Dependencies</h3>
-<p>The standard <code>Lib.Harmony</code> package merges its dependencies into one DLL. <code>Lib.Harmony.Thin</code> keeps them separate. Choose a target framework supported by your application; see <a href="../index.html#getting-started">Getting Started</a>.</p>
+<p>Harmony needs a few other libraries to do its work. The standard <code>Lib.Harmony</code> package merges them into one single dll, so you have only one file to care about. The <code>Lib.Harmony.Thin</code> package keeps them separate, in case you want to supply them yourself. In both cases, choose a target framework that your application supports. See <a href="../index.html#getting-started">Getting Started</a>.</p>
 <h2 id="altering-functionality-patching">Altering functionality (Patching)</h2>
-<p>There are two common ways to change an application without its source code:</p>
+<p>In general, if you want to change an application that you have no source code for, you have two principles to choose from:</p>
 <ol>
-<li>Alter DLL files on disk</li>
+<li>Alter dll files on disk</li>
 <li>Re-point method implementations (hooking)</li>
 </ol>
-<p>Editing DLL files has drawbacks:</p>
+<p>Altering dll files is not always a good solution. For example</p>
 <ul>
-<li>it might be blocked by an anti-cheat system</li>
-<li>separate edits can overwrite each other</li>
+<li>an anti-cheat system might block it</li>
+<li>two separate edits of the same file overwrite each other</li>
 <li>it has to be done before and outside the original application</li>
 </ul>
-<p>Harmony uses a variation of hooking and focuses only on runtime changes that don't affect files on disk:</p>
+<p>Harmony uses a variation of hooking. It focuses only on runtime changes that don't affect files on disk. That gives you some nice properties:</p>
 <ul>
-<li>patches from multiple mods can share a method</li>
-<li>supports existing mod loaders</li>
-<li>changes can be made dynamically/conditionally</li>
-<li>the patch order can be flexible</li>
-<li>other mods can be patched too</li>
+<li>patches from multiple mods can share the same method</li>
+<li>it works with existing mod loaders</li>
+<li>you can make changes dynamically or conditionally</li>
+<li>the order of patches is flexible</li>
+<li>you can patch other mods too</li>
 </ul>
 <h2 id="how-harmony-works">How Harmony works</h2>
-<p>Harmony lets you:</p>
+<p>Many patch libraries only let you replace the original method with your own. Harmony goes one step further and lets you:</p>
 <ul>
-<li>Keep the original method's code</li>
-<li>Execute your code before and/or after it</li>
-<li>Modify its IL instructions</li>
-<li>Combine patches from multiple authors on the same method</li>
+<li>keep the code of the original method</li>
+<li>execute your code before and/or after it</li>
+<li>modify its IL instructions</li>
+<li>combine patches from multiple authors on the same method without conflicts</li>
 </ul>
-<p>See <a href="patching.html#runtime-flow">how the patch types fit together</a> before choosing one.</p>
+<p>If you want to see how these pieces fit together, read <a href="patching.html#runtime-flow">how a patched method runs</a> before you choose a patch type.</p>
 <h2 id="limits-of-runtime-patching">Limits of runtime patching</h2>
 <p><img src="../images/note.png" alt="note"> Harmony can't do everything. Make sure you understand the following:</p>
 <ul>
-<li><p>Harmony rewrites <strong>method bodies</strong>, including constructors and getters/setters.</p>
+<li><p>Harmony changes <strong>method bodies</strong>. This includes constructors and the getters and setters of properties.</p>
 </li>
-<li><p>Most patches need an IL body. <a href="patching-edgecases.html#native-external-methods">Native methods</a> need a replacement implementation.</p>
+<li><p>Most patches need a method that has an IL body. A <a href="patching-edgecases.html#native-external-methods">native method</a> has none, so you have to give it a replacement implementation.</p>
 </li>
 <li><p>Methods that are too small might get <a href="https://wikipedia.org/wiki/Inline_expansion">inlined</a> and your patches will not run.</p>
 </li>
@@ -160,7 +161,7 @@
 </li>
 </ul>
 <h2 id="hello-world-example">Hello World Example</h2>
-<p>Original game code:</p>
+<p>Let's look at a complete example. This is the original code of some game. <code>DoSomething</code> counts up while the game is running and returns ten times the counter:</p>
 <pre><code class="lang-csharp" name="example">public class SomeGameClass
 {
     public bool isRunning;
@@ -176,7 +177,7 @@
     }
 }
 </code></pre>
-<p>Patching with Harmony annotations:</p>
+<p>Now you patch it with Harmony annotations. The prefix runs before <code>DoSomething</code> and sets <code>isRunning</code> to true. If <code>counter</code> is above 100, the prefix returns false and that skips the original. Otherwise it sets <code>counter</code> back to zero. The postfix runs after <code>DoSomething</code> and doubles the result:</p>
 <pre><code class="lang-csharp" name="example">// your code, most likely in your own dll
 
 using HarmonyLib;
@@ -213,7 +214,8 @@ class Patch01
     static void Postfix(ref int __result) =&gt; __result *= 2;
 }
 </code></pre>
-<p>Alternatively, manual patching with reflection:</p>
+<p>With this patch, a call to <code>DoSomething</code> with a <code>counter</code> of 5 returns 20. The prefix sets <code>counter</code> to zero, the original counts up to 1 and returns 10, and the postfix doubles that. If <code>counter</code> is above 100, the original does not run and nobody sets a result. The postfix then doubles the default value, which is 0.</p>
+<p>If you prefer to write the reflection code yourself, you can patch manually instead. You look up the original and your patch methods and hand them to <code>Patch()</code>:</p>
 <pre><code class="lang-csharp" name="example">// your code, most likely in your own dll
 
 using HarmonyLib;
@@ -247,6 +249,8 @@ public class MyPatcher
     }
 }
 </code></pre>
+<p>Both ways apply a prefix and a postfix to <code>DoSomething</code>. The manual example only shows how you apply them, so its two patch methods are still empty. The next page, <a href="basics.html">Install and apply patches</a>, explains each step.</p>
+
 </article>
 
         <div class="contribution d-print-none">

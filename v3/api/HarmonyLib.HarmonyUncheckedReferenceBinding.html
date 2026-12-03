@@ -6,7 +6,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="Class HarmonyUncheckedReferenceBinding | Harmony 3 ">
       
-      <meta name="description" content="Skip reference-type compatibility checks for one patch callback, including references produced by boxing.">
+      <meta name="description" content="Annotation to turn off the type checks of reference types for the injections of one patch method (including values that get boxed)">
       <link rel="icon" href="../images/harmony-logo.png">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -103,7 +103,7 @@ Class HarmonyUncheckedReferenceBinding  <a class="header-action link-secondary" 
   <dl><dt>Assembly</dt><dd>0Harmony.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>Skip reference-type compatibility checks for one patch callback, including references produced by boxing.</p>
+  <div class="markdown summary"><p>Annotation to turn off the type checks of reference types for the injections of one patch method (including values that get boxed)</p>
 </div>
   <div class="markdown conceptual"></div>
 
@@ -139,7 +139,7 @@ public sealed class HarmonyUncheckedReferenceBinding : HarmonyAttribute</code></
 
 
   <h2 id="HarmonyLib_HarmonyUncheckedReferenceBinding_remarks">Remarks</h2>
-  <div class="markdown level0 remarks"><p>This does not add conversions or disable storage, value/address, or existing role-specific requirements. Transpilers reject it.</p>
+  <div class="markdown level0 remarks"><p>Harmony adds no conversions, and the checks for storage, for value versus address and for each patch type still apply. Harmony rejects this annotation on a transpiler</p>
 </div>
 
 
@@ -154,7 +154,7 @@ public sealed class HarmonyUncheckedReferenceBinding : HarmonyAttribute</code></
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/Attributes.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Enable or disable unchecked reference binding for this callback or patch factory.</p>
+  <div class="markdown level1 summary"><p>An annotation that turns the type checks of reference types off or on for this patch method or patch factory</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -165,7 +165,7 @@ public sealed class HarmonyUncheckedReferenceBinding : HarmonyAttribute</code></
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>enabled</code> <span class="xref">bool</span></dt>
-    <dd><p>Whether to skip reference-type compatibility checks.</p>
+    <dd><p>True to skip the type checks of reference types</p>
 </dd>
   </dl>
 

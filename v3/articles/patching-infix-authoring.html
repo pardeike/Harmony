@@ -94,11 +94,11 @@
 <h1 id="recipes-and-instruction-edits">Recipes and instruction edits</h1>
 
 <div id="infix-and-instruction-edits"></div>
-<p>Use an Infix for prefixes, postfixes, or finalizers around a selected operation. To insert, replace, or remove instruction patterns, use a <a href="patching-transpiler.html">transpiler</a> with <a href="patching-transpiler-matcher.html">CodeMatcher</a>.</p>
-<p>Transpilers run in their usual order. Infix selects from their finished output, before inserting its own code. Even <code>Priority.Last</code> transpilers run before Infix.</p>
-<p>These examples are compiled and tested. <code>Probe.Tick()</code>, <code>Before()</code>, <code>After()</code>, <code>Replacement()</code>, <code>Enter()</code>, and <code>Exit()</code> are static, take no arguments, and return void. Each records its name. <code>Recipes.Method(name)</code> finds a <code>Probe</code> method; <code>Recipes.Call(name)</code> creates its call instruction.</p>
+<p>An Infix puts a prefix, a postfix or a finalizer around an operation. Some changes do not have that shape. If you want to insert, replace or remove instructions that follow a pattern, use a <a href="patching-transpiler.html">transpiler</a> with a <a href="patching-transpiler-matcher.html">CodeMatcher</a>. This page has a recipe for each of the common edits. The last recipe shows a group of Infix patches that you add and remove together.</p>
+<p>You can use both on the same method, so it helps to know the order. The transpilers run first, in their usual order. An Infix selects its operation from their finished output, and only then inserts its own code. Even a transpiler with <code>Priority.Last</code> runs before every Infix.</p>
+<p>All examples on this page are compiled and tested. They use a small class <code>Probe</code> with a few static methods: <code>Tick()</code>, <code>Before()</code>, <code>After()</code>, <code>Replacement()</code>, <code>Enter()</code> and <code>Exit()</code>. Each of them takes no arguments, returns nothing and records its name. Two helpers keep the recipes short. <code>Recipes.Method(name)</code> finds a method of <code>Probe</code>, and <code>Recipes.Call(name)</code> creates the instruction that calls it.</p>
 <h2 id="scope-of-these-examples">Scope of these examples</h2>
-<p>These recipes reject exception regions and instruction prefixes such as <code>constrained.</code> and <code>tail.</code>:</p>
+<p>The recipes are made for simple method bodies. They refuse a body that has exception regions, or that uses instruction prefixes such as <code>constrained.</code> and <code>tail.</code>:</p>
 <pre><code class="lang-csharp" name="scope">static List&lt;CodeInstruction&gt; SimpleBody(IEnumerable&lt;CodeInstruction&gt; instructions)
 {
     var codes = instructions.Select(instruction =&gt; new CodeInstruction(instruction)).ToList();
@@ -107,9 +107,9 @@
     return codes;
 }
 </code></pre>
-<p>Handling those bodies requires preserving exception regions, branch destinations, and prefixes. Moving every exception marker onto an inserted instruction is not enough. Use Infix for supported operations if you want Harmony to handle this.</p>
+<p>Such bodies need more care. You have to keep the exception regions, the branch destinations and the instruction prefixes correct. It is not enough to move every exception marker onto an instruction that you insert. If Infix supports the operation, use an Infix and let Harmony handle this.</p>
 <h2 id="insert-before-and-after-a-match">Insert before and after a match</h2>
-<p>Surround the first <code>Tick</code> call:</p>
+<p>This recipe surrounds the first call to <code>Tick</code> with a call to <code>Before</code> and a call to <code>After</code>. Take a method <code>ThreeCalls</code> that calls <code>Tick</code> three times. Without the transpiler, a call to it records <code>tick, tick, tick</code>. With the transpiler, it records <code>before, tick, after, tick, tick</code>:</p>
 <pre><code class="lang-csharp" name="around">public static IEnumerable&lt;CodeInstruction&gt; AroundFirst(IEnumerable&lt;CodeInstruction&gt; instructions)
 {
     var matcher = new CodeMatcher(SimpleBody(instructions))
@@ -120,9 +120,9 @@
     return matcher.InstructionEnumeration();
 }
 </code></pre>
-<p>Moving the call's labels to <code>Before</code> makes incoming branches run it too. <code>After</code> runs only on normal return. Branches to the next instruction still bypass the pair. The inserted void, zero-argument calls leave existing stack values alone.</p>
+<p>Look at <code>MoveLabelsFrom</code>. It moves the labels from the <code>Tick</code> call to the <code>Before</code> call. So a branch that jumped to <code>Tick</code> now arrives at <code>Before</code> and runs it too. <code>After</code> runs only when <code>Tick</code> returns normally. A branch to the instruction after the call still bypasses the pair. <code>Before</code> and <code>After</code> take no arguments and return nothing, so they leave the values on the stack alone.</p>
 <h2 id="replace-or-remove-an-operation">Replace or remove an operation</h2>
-<p>Replace the first call with one that has the same stack behavior:</p>
+<p>This recipe replaces the first call with a call that has the same stack behavior:</p>
 <pre><code class="lang-csharp" name="replace">public static IEnumerable&lt;CodeInstruction&gt; ReplaceFirst(IEnumerable&lt;CodeInstruction&gt; instructions)
 {
     return new CodeMatcher(SimpleBody(instructions))
@@ -132,7 +132,7 @@
         .InstructionEnumeration();
 }
 </code></pre>
-<p><code>Set</code> replaces the opcode and operand but keeps labels. To remove this call, use <code>nop</code>:</p>
+<p><code>Set</code> replaces the opcode and the operand of the instruction but keeps its labels. You remove the call in the same way, with a <code>nop</code>:</p>
 <pre><code class="lang-csharp" name="delete">public static IEnumerable&lt;CodeInstruction&gt; DeleteFirst(IEnumerable&lt;CodeInstruction&gt; instructions)
 {
     return new CodeMatcher(SimpleBody(instructions))
@@ -142,9 +142,9 @@
         .InstructionEnumeration();
 }
 </code></pre>
-<p>This works for the void, zero-argument <code>Tick()</code>. Other calls need a replacement that accounts for their arguments and result. The <code>nop</code> keeps the old branch destination.</p>
+<p>This works because <code>Tick()</code> takes no arguments and returns nothing. For any other call, the replacement must account for its arguments and its result. The <code>nop</code> stays in place, so the old branch destination still exists.</p>
 <h2 id="require-enough-matches">Require enough matches</h2>
-<p>Reject fewer than two <code>Tick</code> instructions, then replace every match:</p>
+<p>This recipe fails if it finds fewer than two calls to <code>Tick</code>. If there are enough, it replaces every match:</p>
 <pre><code class="lang-csharp" name="minimum">public static IEnumerable&lt;CodeInstruction&gt; RequireTwoCalls(IEnumerable&lt;CodeInstruction&gt; instructions)
 {
     var codes = SimpleBody(instructions);
@@ -157,9 +157,9 @@
     return matcher.InstructionEnumeration();
 }
 </code></pre>
-<p>This counts instructions at this transpiler's turn, not final Infix matches. A call in a loop counts once; later transpilers can change the body. Enough matches does not prove they still mean the same thing after an update.</p>
+<p>Be aware of what this number means. It counts the instructions at the moment when this transpiler runs. It does not count the final matches of an Infix. A call inside a loop counts once. A later transpiler can still change the body. And enough matches do not prove that they still mean the same thing after an update.</p>
 <h2 id="process-at-most-n-matches">Process at most N matches</h2>
-<p>Change the first two matches and leave the rest:</p>
+<p>This recipe changes the first two matches and leaves the rest alone:</p>
 <pre><code class="lang-csharp" name="first">public static IEnumerable&lt;CodeInstruction&gt; FirstTwoCalls(IEnumerable&lt;CodeInstruction&gt; instructions)
 {
     var matcher = new CodeMatcher(SimpleBody(instructions));
@@ -168,9 +168,9 @@
     return matcher.InstructionEnumeration();
 }
 </code></pre>
-<p>Zero or one match is accepted. To <em>reject</em> more than two, count all matches before changing anything.</p>
+<p>It accepts zero matches and one match too. If you want to <em>reject</em> more than two matches, count all matches before you change anything.</p>
 <h2 id="insert-at-entry-and-normal-exits">Insert at entry and normal exits</h2>
-<p>Usually, use an ordinary prefix/postfix for entry and exit. A transpiler can do it too:</p>
+<p>For code at the entry and the exit of a method, an ordinary prefix and postfix are usually the better choice. A transpiler can do it too:</p>
 <pre><code class="lang-csharp" name="entry-exit">public static IEnumerable&lt;CodeInstruction&gt; EntryAndExit(IEnumerable&lt;CodeInstruction&gt; instructions)
 {
     var codes = SimpleBody(instructions);
@@ -184,10 +184,10 @@
     return result;
 }
 </code></pre>
-<p>The entry call leaves labels on the original first instruction, so loops back to it do not repeat entry logic. Return labels move to the exit call so incoming branches run it. The void exit call preserves any return value on the stack.</p>
-<p>This covers normal returns only, not exceptions or exception handlers. Use an ordinary finalizer for exception completion.</p>
+<p>The call to <code>Enter</code> goes in front of the first instruction, and the labels stay on that original first instruction. So a loop that jumps back to the start does not run the entry code again. At the exit, it is the other way around. The labels of each <code>ret</code> move to the call to <code>Exit</code>, so a branch to the <code>ret</code> runs it. <code>Exit</code> returns nothing, so a return value on the stack stays there.</p>
+<p>This covers normal returns only. It does not cover exceptions and exception handlers. If you need to act when the method ends with an exception, use an ordinary finalizer.</p>
 <h2 id="install-and-remove-a-runtime-group">Install and remove a runtime group</h2>
-<p>Give each independently removable group its own Harmony owner ID:</p>
+<p>Sometimes you want to switch a set of patches on and off at runtime. Give each group that you want to remove on its own a separate Harmony id:</p>
 <pre><code class="lang-csharp" name="group">public const string GroupId = &quot;example.metrics&quot;;
 public static void InstallGroup()
 {
@@ -203,7 +203,8 @@ public static void InstallGroup()
 }
 public static void RemoveGroup() =&gt; new Harmony(GroupId).UnpatchAll(GroupId);
 </code></pre>
-<p><code>RemoveGroup</code> removes every patch with that owner, even on other methods, and leaves other owners alone. Repeated installation adds registrations. It does not toggle or replace the group. Updates are per method; a later failure does not undo earlier installations.</p>
+<p><code>RemoveGroup</code> removes every patch with that id, also on other methods. It leaves the patches of other ids alone.</p>
+<p>Installing is not a toggle. If you install the group again, you add its patches a second time. It does not replace the group. Harmony also updates one method at a time. If a later method fails, the methods that were already patched stay patched.</p>
 
 </article>
 

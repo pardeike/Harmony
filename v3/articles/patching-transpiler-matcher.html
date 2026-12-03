@@ -94,10 +94,11 @@
 <h1 id="codematcher">CodeMatcher</h1>
 
 <div id="patching"></div>
-<p><a href="../api/HarmonyLib.CodeMatcher.html">CodeMatcher</a> is a cursor over IL instructions. Use <a href="../api/HarmonyLib.CodeMatch.html">CodeMatch</a> and <a href="../api/HarmonyLib.Code.html">Code</a> to find a sequence, then insert, remove, or replace instructions.</p>
+<p>One of the most useful tools for writing a transpiler is the <a href="../api/HarmonyLib.CodeMatcher.html">CodeMatcher</a>.</p>
+<p>A <code>CodeMatcher</code> is like a cursor that moves through the IL code. First you search for a specific sequence of instructions. Then you insert, remove or replace instructions at the position of the cursor. To describe what you search for, you use <a href="../api/HarmonyLib.CodeMatch.html">CodeMatch</a> and <a href="../api/HarmonyLib.Code.html">Code</a>.</p>
 <h2 id="use-case">Use case</h2>
-<p>Suppose <code>DamageHandler.Apply()</code> calls <code>Kill()</code> when a character dies. To invoke your <code>OnDeath</code> event there without changing other calls to <code>Kill()</code>, find that call and replace it with <code>MyDeathHandler()</code>.</p>
-<p><code>ThrowIfInvalid()</code> reports a missing match by throwing; <code>ReportFailure()</code> reports it through a callback and returns a boolean. These checks help detect broken patches after game updates.</p>
+<p>Let's say you write an API that provides events to other mods. The game has a base class <code>DamageHandler</code> that manages damage and the death animation. Its method <code>DamageHandler.Apply()</code> handles the damage, and it calls <code>DamageHandler.Kill()</code> when the character dies. You want to raise an <code>OnDeath</code> event at exactly that moment.</p>
+<p>You cannot simply patch <code>Kill()</code>. Other methods call <code>Kill()</code> too, and those calls must not trigger your event. So the plan is to find the call to <code>Kill()</code> inside <code>Apply()</code> and to replace it with a call to your own method <code>MyDeathHandler()</code>:</p>
 <pre><code class="lang-csharp" name="example">[HarmonyPatch]
 public static class DamageHandler_Apply_Patch
 {
@@ -123,26 +124,23 @@ public static class DamageHandler_Apply_Patch
                 CodeMatch.Calls(() =&gt; default(DamageHandler).Kill(default))
             )
             .ThrowIfInvalid(&quot;Could not find call to DamageHandler.Kill&quot;)
-            .RemoveInstruction()
-            .InsertAndAdvance(
-                CodeInstruction.Call(() =&gt; MyDeathHandler(default, default))
-            );
+            .Set(OpCodes.Call, SymbolExtensions.GetMethodInfo(() =&gt; MyDeathHandler(default, default)));
 
         return codeMatcher.Instructions();
     }
 }
 </code></pre>
-<p><code>ThrowIfNotMatchForward()</code> checks for a forward match from a valid cursor position without moving it. Here, <code>Start()</code> sets that position and <code>MatchStartForward()</code> then moves to the match:</p>
+<p><code>MatchStartForward</code> moves the cursor to the call. <code>Set</code> then turns that instruction into a call to <code>MyDeathHandler</code>. The instruction stays where it is, so a branch that jumps to it still arrives at the right place. This works because <code>MyDeathHandler</code> takes the same values from the stack as <code>Kill()</code> did: the <code>DamageHandler</code> instance and the <code>Player</code>.</p>
+<p>Keep in mind that the original no longer calls <code>Kill()</code> at this place. So <code>MyDeathHandler</code> has to call <code>handler.Kill(player)</code> itself and raise the event before or after it.</p>
+<p>The line in between is just as important. <code>ThrowIfInvalid()</code> throws an exception if the search found nothing. A game update can change <code>Apply()</code> so that your pattern no longer matches. With this check, you learn right away which patch needs a revision. If you do not want an exception, use <code>ReportFailure()</code>. It reports the failure to a logger that you pass, and it returns a boolean.</p>
+<p>There is also <code>ThrowIfNotMatchForward()</code>. From a valid cursor position, it checks whether the pattern matches somewhere ahead. It does not move the cursor. In the following variant, <code>Start()</code> sets that position, and <code>MatchStartForward()</code> then moves to the match:</p>
 <pre><code class="lang-csharp" name="example">codeMatcher.Start().ThrowIfNotMatchForward(&quot;Could not find call to DamageHandler.Kill&quot;,
         CodeMatch.Calls(() =&gt; default(DamageHandler).Kill(default))
     )
     .MatchStartForward(CodeMatch.Calls(() =&gt; default(DamageHandler).Kill(default)))
-    .RemoveInstruction()
-    .InsertAndAdvance(
-        CodeInstruction.Call(() =&gt; MyDeathHandler(default, default))
-    );
+    .Set(OpCodes.Call, SymbolExtensions.GetMethodInfo(() =&gt; MyDeathHandler(default, default)));
 </code></pre>
-<p>If some targets legitimately lack the call, check whether the match succeeded. <code>Start()</code> resets the cursor for another search:</p>
+<p>In this scenario, it is likely that not every method you target calls <code>Kill()</code>. Then a missing match is not an error. You can check whether the match succeeded and make the change only in that case. <code>Start()</code> puts the cursor back at the start so that you can search for something else:</p>
 <pre><code class="lang-csharp" name="example">[HarmonyPatch]
 public static class DamageHandler_Apply_Patch
 {
@@ -167,10 +165,7 @@ public static class DamageHandler_Apply_Patch
 
         if (codeMatcher.IsValid)
         {
-            codeMatcher.RemoveInstruction()
-                .InsertAndAdvance(
-                    CodeInstruction.Call(() =&gt; MyDeathHandler(default, default))
-                );
+            codeMatcher.Set(OpCodes.Call, SymbolExtensions.GetMethodInfo(() =&gt; MyDeathHandler(default, default)));
         }
 
         codeMatcher.Start();
@@ -180,7 +175,7 @@ public static class DamageHandler_Apply_Patch
     }
 }
 </code></pre>
-<p>For several matching calls, use <code>Repeat()</code>. It passes the current matcher to your action and accepts an optional callback for a missing match:</p>
+<p><code>Kill()</code> could also be called more than once. For this, use <code>Repeat()</code>. It runs your action for each match and passes the current matcher to it. Optionally, you can give it a second action that is called if nothing matches. That action receives an error message:</p>
 <pre><code class="lang-csharp" name="example">[HarmonyPatch]
 public static class DamageHandler_Apply_Patch
 {
@@ -205,24 +200,22 @@ public static class DamageHandler_Apply_Patch
             // Only take the last Matching condition.
             .Repeat(matchAction: cm =&gt;
             {
-                cm.RemoveInstruction();
-                cm.InsertAndAdvance(
-                    CodeInstruction.Call(() =&gt; MyDeathHandler(default, default))
-                );
+                cm.SetAndAdvance(OpCodes.Call, SymbolExtensions.GetMethodInfo(() =&gt; MyDeathHandler(default, default)));
             });
 
         return codeMatcher.Instructions();
     }
 }
 </code></pre>
-<p><img src="../images/note.png" alt="note"> <code>Repeat()</code> repeats <code>Match...()</code> searches, not <code>Search...()</code>. If your action needs another <code>Match...()</code>, use a clone so you do not replace the pattern being repeated.</p>
+<p><img src="../images/note.png" alt="note"> <code>Repeat()</code> repeats <code>Match...()</code> searches only, not <code>Search...()</code>. If your action needs another <code>Match...()</code>, do it on a clone of the matcher (<code>CodeMatcher.Clone()</code>). Otherwise you replace the pattern that <code>Repeat()</code> is repeating.</p>
 <h2 id="match-fields-and-properties">Match fields and properties</h2>
-<p><code>CodeMatch.LoadsField</code> and <code>CodeMatch.StoresField</code> match field access. <code>CodeMatch.GetsProperty</code> and <code>CodeMatch.SetsProperty</code> match calls to a property's getter or setter. Each accepts the member itself or a lambda that names it:</p>
+<p>A pattern often needs &quot;the instruction that reads this field&quot; or &quot;the call to this property&quot;. <code>CodeMatch</code> has ready-made matches for that. <code>CodeMatch.LoadsField</code> and <code>CodeMatch.StoresField</code> match an access to a field. <code>CodeMatch.GetsProperty</code> and <code>CodeMatch.SetsProperty</code> match a call to the getter or the setter of a property. You pass the member itself, or a lambda that names it:</p>
 <pre><code class="lang-csharp">CodeMatch.LoadsField(() =&gt; default(Character).health)
 CodeMatch.GetsProperty(() =&gt; default(Character).Health)
 CodeMatch.SetsProperty(typeof(Character).Property(&quot;Health&quot;))
 </code></pre>
-<p>The lambda only names the member and never runs. C# compiles a call to an overridden property as a call to the base declaration's accessor. To match it, pass the base type's property or use a lambda.</p>
+<p>The lambda only names the member. It never runs, so an expression like <code>default(Character).health</code> is safe.</p>
+<p>There is one thing to know about overridden properties. C# compiles a call to an overridden property as a call to the accessor of the base declaration. To match such a call, pass the property of the base type or use a lambda.</p>
 
 </article>
 

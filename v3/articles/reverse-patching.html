@@ -94,18 +94,17 @@
 <h1 id="reverse-patch">Reverse patch</h1>
 
 <div id="patching"></div>
-<p>A reverse patch copies the original, or part of it, into your own callable stub. Typical uses are:</p>
+<p>All other patch types change a foreign method. A reverse patch goes the other way. You write an empty stub method in your own code, and Harmony fills it with the code of the original, or with a part of it. From then on, you call the stub like any other method of yours. Typical use cases are:</p>
 <ul>
-<li>call a private method through a stub with a known signature</li>
+<li>call a private method through a stub that has a known signature</li>
 <li>call the unmodified original implementation</li>
-<li>extract part of a method using a transpiler</li>
+<li>extract a part of a method with a transpiler</li>
 </ul>
-<p>Once installed, you call the stub directly.</p>
-<p><img src="../images/note.png" alt="note"> A reverse patch is a frozen copy. Use a delegate or reflection if you want calls to follow later patches instead.</p>
+<p><img src="../images/note.png" alt="note"> A reverse patch is a frozen copy. It keeps the implementation from the moment you reverse patch. If you want your calls to follow patches that are applied later, use a delegate or reflection instead.</p>
 <h2 id="defining-a-reverse-patch">Defining a reverse patch</h2>
-<p>Mark your stub with <code>[HarmonyReversePatch]</code> and identify the original with patch annotations:</p>
-<p>Match the original's signature. A static stub for an instance method takes that instance as its first argument.</p>
-<p><img src="../images/note.png" alt="note"> An instance stub's <code>this</code> must have the type expected by the copied IL. An unrelated patch-class instance will not work.</p>
+<p>To create a reverse patch, add the <code>[HarmonyReversePatch]</code> attribute to your stub. Harmony still needs to know which original you mean. So you add the usual patch annotations too.</p>
+<p>The signature of the stub must fit the code that Harmony copies into it. Without a transpiler, that means the arguments and the return type of the original. For an instance method, there is a useful fact to remember. An instance method receives its instance as a hidden first argument. So a static stub for an instance method takes that instance as its first parameter, as in the example below.</p>
+<p><img src="../images/note.png" alt="note"> It is tempting to define the stub as an instance method. Be very careful with that. The copied IL code expects <code>this</code> to have the type it was written for. An instance of your unrelated patch class will not work.</p>
 <pre><code class="lang-csharp" name="example">private class OriginalCode
 {
     private void Test(int counter, string name)
@@ -130,20 +129,22 @@ class Main
         // here we call OriginalCode.Test()
         Patch.MyTest(originalInstance, 100, &quot;hello&quot;);
 }
-</code></pre><h2 id="types-of-reverse-patches">Types of reverse patches</h2>
-<p>The <code>[HarmonyReversePatch]</code> attribute has two variants:</p>
+</code></pre>
+<p>The body of the stub is not important, because Harmony replaces it. The example just throws an exception in it.</p>
+<h2 id="types-of-reverse-patches">Types of reverse patches</h2>
+<p>The <code>[HarmonyReversePatch]</code> attribute comes in two variants:</p>
 <pre><code class="lang-csharp">[HarmonyReversePatch(HarmonyReversePatchType.Original)]
 [HarmonyReversePatch(HarmonyReversePatchType.Snapshot)]
 </code></pre>
-<p>The default is <code>Original</code> so you can write <code>[HarmonyReversePatch]</code>.</p>
+<p>The default is <code>Original</code> so you can simply write <code>[HarmonyReversePatch]</code>.</p>
 <p><strong>Original</strong> gives you the unmodified original method as defined in the dll. No patches or transpilers have touched it.</p>
-<p><strong>Snapshot</strong> includes the ordinary transpilers registered at that moment, but no prefixes, postfixes, finalizers, or Infixes. Later patches do not update your stub.</p>
+<p><strong>Snapshot</strong> gives you the original with the ordinary transpilers that are applied at that moment. Prefixes, postfixes, finalizers and Infixes are not part of it. Since it is a snapshot, later patches do not change your stub.</p>
 <h2 id="changing-the-content-of-the-original">Changing the content of the original</h2>
-<p>A <strong>reverse patch transpiler</strong> edits the IL copied into your stub. You can use it to extract just the part you need.</p>
+<p>The real power of a reverse patch shows when you add a <strong>reverse patch transpiler</strong>. It changes the IL code that Harmony copies into your stub. With it, you can cut out just the part of a foreign method that you need.</p>
 <p><strong>Example</strong>
-Suppose a long method calculates a checksum. Copy it to a <code>Checksum(...)</code> stub and use a transpiler to remove the unrelated code.</p>
-<p>The remaining IL must match the stub's inputs and output. If it consumes a string and leaves an integer, the stub could be <code>static int Checksum(string txt)</code>.</p>
-<p>To define a reverse patch transpiler, put a transpiler <strong>into</strong> your stub:</p>
+Let's say the original is a long method and somewhere in it, it calculates a checksum. You want that calculation and nothing else. Instead of copying decompiled code into your mod, you reverse patch the method into a stub called <code>Checksum(...)</code>. A transpiler removes everything that has nothing to do with the checksum.</p>
+<p>To do this, you need to know how IL works, because the code that remains must fit your stub. Look at what the remaining code takes from the stack and what it leaves there. That defines your signature. If it takes a string and leaves an integer, your stub could be <code>static int Checksum(string txt)</code>.</p>
+<p>To define a reverse patch transpiler, you put a transpiler <strong>into</strong> your stub:</p>
 <pre><code class="lang-csharp" name="example">private class OriginalClass
 {
     private string SpecialCalculation(string original, int n)
@@ -192,6 +193,8 @@ public class Patch
     }
 }
 </code></pre>
+<p>In this example, the original first joins the parts of a string and then appends more to it. The transpiler in the stub keeps the code up to the <code>Join()</code> and removes the rest. It also changes <code>ldarg.1</code> into <code>ldarg.0</code>. The original is an instance method, so its string is argument 1. The stub is static, so there the string is argument 0.</p>
+
 </article>
 
         <div class="contribution d-print-none">

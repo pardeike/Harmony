@@ -245,7 +245,7 @@ public class HarmonyArgument : Attribute</code></pre>
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/Attributes.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Binds an argument using the selected name handling</p>
+  <div class="markdown level1 summary"><p>An annotation to declare an injected argument using the selected name handling</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -271,8 +271,8 @@ public class HarmonyArgument : Attribute</code></pre>
 
 
   <h4 class="section" id="HarmonyLib_HarmonyArgument__ctor_System_String_HarmonyLib_ArgumentMode__remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>For a mode other than <a class="xref" href="HarmonyLib.ArgumentMode.html#HarmonyLib_ArgumentMode_Default">Default</a>, <a class="xref" href="HarmonyLib.HarmonyArgument.html#HarmonyLib_HarmonyArgument_NewName">NewName</a> holds the name.
-<a class="xref" href="HarmonyLib.HarmonyArgument.html#HarmonyLib_HarmonyArgument_OriginalName">OriginalName</a> then holds a marker that older Harmony versions reject.</p>
+  <div class="markdown level1 remarks"><p>For every mode except <a class="xref" href="HarmonyLib.ArgumentMode.html#HarmonyLib_ArgumentMode_Default">Default</a>, the name is in <a class="xref" href="HarmonyLib.HarmonyArgument.html#HarmonyLib_HarmonyArgument_NewName">NewName</a>.
+<a class="xref" href="HarmonyLib.HarmonyArgument.html#HarmonyLib_HarmonyArgument_OriginalName">OriginalName</a> then contains a marker that makes older Harmony versions reject the annotation</p>
 </div>
 
 

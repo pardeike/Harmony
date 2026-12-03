@@ -95,16 +95,17 @@
 
 <div id="patching"></div>
 <p>A finalizer is a method that makes Harmony wrap the original and all other patches in a try/catch block. It can receive a thrown exception and even suppress it or return a different one.</p>
-<p>Unlike a postfix, it also runs when a prefix, the original, or a postfix throws.</p>
+<p>This is what sets it apart from a postfix. A postfix does not run after an exception. A finalizer always runs, also when a prefix, the original or a postfix throws. That makes it a very good candidate for code that has to run regardless of what happens.</p>
 <p>Finalizers are commonly used to:</p>
 <ul>
 <li>suppress exceptions</li>
 <li>remap exceptions</li>
-<li>run cleanup on success or failure</li>
+<li>run cleanup code on success and on failure</li>
 </ul>
 <p>See the <a href="patching.html#runtime-flow">runtime flow</a> for how prefixes, postfixes, and finalizers fit together.</p>
+<p>Two things decide what your finalizer does. The first is the special parameter <code>Exception __exception</code>. It gives you the exception that was thrown, or <code>null</code> if everything went well. The second is the return type. A <code>void</code> finalizer only observes. A finalizer that returns <code>Exception</code> tells Harmony which exception to throw instead. The following sections show each combination.</p>
 <h2 id="suppressing-any-exceptions">Suppressing any exceptions</h2>
-<p>To suppress all exceptions, return <code>null</code> from a finalizer with return type <code>Exception</code>. This prevents any exception from being rethrown.</p>
+<p>To suppress an exception, give your finalizer the return type <code>Exception</code> and return <code>null</code>. If no other finalizer supplies an exception of its own, Harmony throws nothing, and the caller never learns that something went wrong.</p>
 <pre><code class="lang-csharp" name="example">public class OriginalCode
 {
     public void MightFail()
@@ -121,8 +122,10 @@ class Patch
         return null; // suppresses all exceptions
     }
 }
-</code></pre><h2 id="observing-exceptions">Observing exceptions</h2>
-<p>To observe an exception without altering it, use a <code>void</code> finalizer with <code>Exception __exception</code> as a parameter. The special <code>__exception</code> parameter will be <code>null</code> if no exception occurred.</p>
+</code></pre>
+<p>With this patch, a call to <code>MightFail()</code> returns normally, although the original throws.</p>
+<h2 id="observing-exceptions">Observing exceptions</h2>
+<p>If you only want to know about an exception without altering it, write a <code>void</code> finalizer with the parameter <code>Exception __exception</code>. That parameter is <code>null</code> if no exception occurred. Your finalizer returns nothing, so it does not change the exception.</p>
 <pre><code class="lang-csharp" name="example">public class OriginalCode
 {
     public void MightFail()
@@ -140,8 +143,10 @@ class Patch
             FileLog.Log(&quot;caught exception: &quot; + __exception);
     }
 }
-</code></pre><h2 id="changing-and-rethrowing-exceptions">Changing and rethrowing exceptions</h2>
-<p>To remap exceptions, return a new exception from the finalizer. This replaces the original exception with a new one.</p>
+</code></pre>
+<p>With this patch, the exception is written to the log, and the caller of <code>MightFail()</code> still gets it.</p>
+<h2 id="changing-and-rethrowing-exceptions">Changing and rethrowing exceptions</h2>
+<p>To remap an exception, return a new exception from your finalizer. It replaces the original one. The example wraps the original exception, so its information is not lost:</p>
 <pre><code class="lang-csharp" name="example">public class MyException : Exception
 {
     public MyException(string message, Exception innerException) : base(message, innerException) { }
@@ -163,8 +168,11 @@ class Patch
         return __exception is not null ? new MyException(&quot;wrapped&quot;, __exception) : null;
     }
 }
-</code></pre><h2 id="running-cleanup-code">Running cleanup code</h2>
-<p>Use a finalizer for cleanup that must run on success or failure. A finalizer can run again if one of the finalizers throws, so account for that when releasing resources. See <a href="execution.html#with-finalizer-patches">finalizer execution</a>.</p>
+</code></pre>
+<p>With this patch, the caller of <code>MightFail()</code> gets a <code>MyException</code>. Its <code>InnerException</code> is the <code>InvalidOperationException</code> from the original.</p>
+<h2 id="running-cleanup-code">Running cleanup code</h2>
+<p>A finalizer is the right place for cleanup that must run on success and on failure. Think of it as the <code>finally</code> block that the original method does not have.</p>
+<p>Keep one thing in mind. Your finalizer can run twice for the same call. That happens when the original succeeds and one of the finalizers then throws. Harmony calls all finalizers again, this time with that exception. So code that releases a resource has to cope with a second call. See <a href="execution.html#with-finalizer-patches">finalizer execution</a> for the reason.</p>
 <pre><code class="lang-csharp" name="example">public class OriginalCode
 {
     public static StreamWriter sharedWriter;
@@ -185,7 +193,8 @@ class Patch
     }
 }
 </code></pre>
-<p>Finalizers can receive the same injected arguments as postfixes, plus <code>__exception</code>.</p>
+<p>The finalizer flushes the writer after each call to <code>WriteData</code>, whether the call failed or not. It returns <code>__exception</code> unchanged, so a failure still reaches the caller.</p>
+<p>Besides <code>__exception</code>, a finalizer can receive the same injected values as a postfix.</p>
 
 </article>
 

@@ -94,9 +94,10 @@
 <h1 id="annotations-and-targets">Annotations and targets</h1>
 
 <div id="annotations"></div>
-<p>Annotations describe the original method, your patch methods, and settings such as priority. Usually, each original gets a &quot;patch class&quot; marked with <code>[HarmonyPatch]</code>.</p>
-<p><code>PatchAll(assembly)</code> finds and applies every annotated patch class in that assembly. To apply selected groups, mark classes with <code>[HarmonyPatchCategory]</code> and call <code>PatchCategory(assembly, category)</code>. <code>PatchAllUncategorized(assembly)</code> applies classes without a category. <code>PatchAll(assembly)</code> ignores categories.</p>
-<p>Pass the assembly explicitly. The assembly-inference overloads are deprecated because inlining and tail calls can select the wrong assembly. See <a href="basics.html#patching-using-annotations">assembly selection</a>.</p>
+<p>Instead of writing a lot of reflection code, you can describe your patches with annotations. They tell Harmony which original method you want to patch, which of your methods are the patches and which settings apply, for example a priority.</p>
+<p>To keep things simple, each original method you want to patch usually gets its own &quot;patch class&quot;. That is a class with at least one <code>[HarmonyPatch]</code> annotation.</p>
+<p>When you call harmony.<strong>PatchAll(assembly)</strong>, Harmony searches through all classes in that assembly and applies every patch class it finds. If you want to apply only some of them, mark those classes with <code>[HarmonyPatchCategory]</code> and call harmony.<strong>PatchCategory(assembly, category)</strong>. To apply the classes that have no category, call harmony.<strong>PatchAllUncategorized(assembly)</strong>. Note that harmony.<strong>PatchAll(assembly)</strong> ignores categories.</p>
+<p>Always pass the assembly yourself. The overloads that guess the assembly are deprecated, because inlining and tail calls can make Harmony select the wrong one. See <a href="basics.html#patching-using-annotations">assembly selection</a>.</p>
 <p>A typical patch consists of a class with annotations that looks like this:</p>
 <pre><code class="lang-csharp" name="example">using HarmonyLib;
 
@@ -110,15 +111,16 @@ class MyPatches
     }
 }
 </code></pre>
-<p>The class annotations identify the original. Inside it, define <strong>Prefix</strong>, <strong>Postfix</strong>, <strong>Finalizer</strong>, or <strong>Transpiler</strong> methods. Harmony recognizes these names; use method annotations if you prefer other names.</p>
+<p>The annotations on the class give Harmony enough information to find the original method. Inside the class, you define any combination of <strong>Prefix</strong>, <strong>Postfix</strong>, <strong>Finalizer</strong> or <strong>Transpiler</strong> methods. Harmony finds them by their names. If you annotate those methods, you can give them other names.</p>
 <h3 id="patch-classes">Patch classes</h3>
-<p><strong>Patch classes</strong> can be public, private, static or not. <strong>Patch methods</strong> can be public or private but <strong>must be static</strong>. Ordinary patches can also use a static <a href="patching.html#patch-methods">factory method</a> that returns a <code>DynamicMethod</code>; Infix patches cannot.</p>
+<p><strong>Patch classes</strong> can be public, private, static or not. <strong>Patch methods</strong> can be public or private but <strong>must be static</strong>, because the patched original has no reference to an instance of your patch class. An ordinary patch can also come from a static <a href="patching.html#patch-methods">factory method</a> that returns a <code>DynamicMethod</code>. Infix patches cannot use a factory.</p>
 <h5 id="limitations">Limitations</h5>
-<p>Declaration order is not execution order. Do not rely on the order of methods or annotations, or on conflicting annotations overwriting each other. Use <a href="priorities.html">priorities</a> to order patches.</p>
+<p>There is one thing to watch out for. Annotations are not ordered, even if they look like it in your source code. At runtime, the order of the methods in a class is undefined, and so is the order of several annotations on the same thing. So do not rely on that order. Also do not expect one annotation to overwrite another one that conflicts with it.</p>
+<p>Normally this is not a problem. It becomes one when you put several prefixes into one class and expect them to run in the order of the source code. Use <a href="priorities.html">priorities</a> in that case.</p>
 <h3 id="annotation-alternatives">Annotation alternatives</h3>
-<p>Mark a patch class with at least one <code>[HarmonyPatch]</code> annotation.</p>
+<p>A class needs at least one <code>[HarmonyPatch]</code> annotation, or Harmony does not treat it as a patch class. How you describe the original is up to you. You can combine several small annotations, or use one annotation that says everything at once.</p>
 <h4 id="basic-annotations">Basic annotations</h4>
-<p>Basic annotations need to be combined to define all aspects of your original method:</p>
+<p>Each basic annotation defines one aspect of your original method. You combine them until the method is fully defined:</p>
 <p><strong>Empty annotation</strong></p>
 <pre><code class="lang-csharp">// The empty annotation marks the class as a patch class. Harmony will consider the class and its methods.
 [HarmonyPatch]
@@ -152,7 +154,7 @@ class MyPatches
 [HarmonyPatchCategory(string category)]
 </code></pre>
 <h4 id="combination-annotations">Combination annotations</h4>
-<p>These overloads combine the basic annotations more compactly:</p>
+<p>Besides combining the basic annotations, you can pick one of the combination annotations to say the same thing in a more compact way:</p>
 <pre><code class="lang-csharp">[HarmonyPatch(Type, string)]
 [HarmonyPatch(Type declaringType, Type[] argumentTypes)]
 [HarmonyPatch(Type declaringType, string methodName)]
@@ -167,9 +169,9 @@ class MyPatches
 [HarmonyPatch(MethodType methodType, Type[] argumentTypes, ArgumentType[] argumentVariations)]
 </code></pre>
 <h4 id="examples">Examples</h4>
-<p>To patch method <strong>String.ToUpper()</strong>:</p>
+<p>To patch method <strong>String.ToUpper()</strong>, you have to say which overload you mean, because <code>ToUpper</code> has more than one. An empty array of argument types selects the overload without arguments:</p>
 <pre><code class="lang-csharp">[HarmonyPatch(typeof(String))]
-[HarmonyPatch(&quot;ToUpper&quot;)]
+[HarmonyPatch(&quot;ToUpper&quot;, new Type[] { })]
 </code></pre>
 <p>To patch the setter for a property <strong>Account</strong> in class <strong>MyClass</strong>:</p>
 <pre><code class="lang-csharp">[HarmonyPatch(typeof(MyClass))]
@@ -204,11 +206,11 @@ class MyPatches
 [HarmonyPatch(&quot;GameInstance&quot;, MethodType.Getter)]
 </code></pre>
 <h4 id="generic-methods">Generic Methods</h4>
-<p>Ordinary patches need a constructed generic target, not an open definition. For example, target <code>TestClass&lt;string&gt;.AddItem</code> rather than <code>TestClass&lt;T&gt;.AddItem</code>. See <a href="patching-edgecases.html#generics">generic sharing limits</a>.</p>
+<p>To patch a method with a generic signature, you have to patch a specific version of it. An ordinary patch cannot target the open definition. For example, you cannot patch <code>TestClass&lt;T&gt;.AddItem</code>, but you can patch <code>TestClass&lt;string&gt;.AddItem</code>. Generics have more surprises, so also read about the <a href="patching-edgecases.html#generics">generic sharing limits</a>.</p>
 <pre><code class="lang-csharp">[HarmonyPatch(typeof(TestClass&lt;string&gt;), &quot;AddItem&quot;)]
 </code></pre>
 <h4 id="patching-multiple-methods">Patching multiple methods</h4>
-<p>To simplify multiple patches while still using annotations, you can combine annotations with <code>TargetMethod()</code> and <code>TargetMethods()</code>:</p>
+<p>If you want to apply one patch to many methods and still use annotations, combine them with <code>TargetMethod()</code> or <code>TargetMethods()</code>. The following patch class adds a prefix to every method that matches. The prefix uses <code>__args</code> and <code>__originalMethod</code> to handle all of them with the same code:</p>
 <pre><code class="lang-csharp" name="example">[HarmonyPatch] // make sure Harmony inspects the class
 class MyPatches
 {
@@ -231,7 +233,7 @@ class MyPatches
     }
 }
 </code></pre><h3 id="combining-annotations">Combining annotations</h3>
-<p>Harmony combines the class and method annotations to identify the target. For example, put <code>[HarmonyPatch(Type)]</code> on the class and <code>[HarmonyPatch(string)]</code> on a patch method to supply the declaring type and method name separately.</p>
+<p>Harmony combines the annotations on the class with the annotations on each patch method to find the target. So you can put <code>[HarmonyPatch(Type)]</code> on the class and <code>[HarmonyPatch(string)]</code> on a patch method. The class then supplies the declaring type and each method supplies its own method name. This way, one class can patch several originals:</p>
 <pre><code class="lang-csharp" name="example">using HarmonyLib;
 
 [HarmonyPatch(typeof(SomeType))]

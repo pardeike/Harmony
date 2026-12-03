@@ -94,9 +94,9 @@
 <h1 id="codeinstruction">CodeInstruction</h1>
 
 <div id="patching"></div>
-<p>A <a href="../api/HarmonyLib.CodeInstruction.html">CodeInstruction</a> represents one IL instruction, including its opcode, operand, labels, and exception boundaries.</p>
-<p><code>CodeInstruction</code> wraps the .NET <a href="https://docs.microsoft.com/en-us/dotnet/api/system.reflection.emit">Emit API</a> so transpilers can share and edit instructions. Some details differ: jumps use labels, for example, not numeric offsets such as &quot;four instructions forward&quot;.</p>
-<p>A transpiler receives and returns <code>IEnumerable&lt;CodeInstruction&gt;</code>. An optional <a href="https://docs.microsoft.com/en-us/dotnet/api/system.reflection.emit.ilgenerator">ILGenerator</a> lets you define labels and local variables.</p>
+<p>The workhorse of a transpiler is the type <a href="../api/HarmonyLib.CodeInstruction.html">CodeInstruction</a>. One <code>CodeInstruction</code> represents one IL instruction. It holds the opcode, the operand, the labels that point to the instruction and the exception boundaries that begin or end at it.</p>
+<p><code>CodeInstruction</code> is an abstraction around the .NET <a href="https://docs.microsoft.com/en-us/dotnet/api/system.reflection.emit">Emit API</a>. The idea is that several mods can change the same method and still coexist. That is why some things work differently than with plain Emit. For example, you cannot say &quot;jump four instructions forward&quot;. Another transpiler could insert instructions in between, and then that number would be wrong. Instead, a jump uses a label.</p>
+<p>Every transpiler receives an <code>IEnumerable&lt;CodeInstruction&gt;</code> and returns the changed sequence. In addition, you can inject an <a href="https://docs.microsoft.com/en-us/dotnet/api/system.reflection.emit.ilgenerator">ILGenerator</a> into your transpiler. You use it to define labels and local variables.</p>
 <p>Most arguments from <a href="https://docs.microsoft.com/en-us/dotnet/api/system.reflection.emit.ilgenerator.emit">Emit()</a> are used in the same way:</p>
 <ul>
 <li>Emit takes an <a href="https://docs.microsoft.com/en-us/dotnet/api/system.reflection.emit.opcode">OpCode</a> and so does CodeInstruction</li>
@@ -110,43 +110,50 @@
 </ul>
 </li>
 </ul>
-<p>The main restrictions are:</p>
+<p>Some things are restricted:</p>
 <ul>
 <li>Operands of jumps cannot be numeric, use <code>Label</code> instead</li>
 <li><code>SignatureHelper</code> support is experimental at best</li>
 <li>You should avoid using indices when referring to local variables</li>
 </ul>
-<p>Do <strong>not</strong> call <code>ILGenerator.Emit()</code>: return instructions and let Harmony emit them. Use the generator to declare locals and labels; describe <a href="#trycatch-boundaries">exception boundaries</a> on the instructions themselves.</p>
-<p>Prefer reusing existing operands for labels and locals. Find a distinctive instruction and take its operand instead of hard-coding an index.</p>
+<p>Do <strong>not</strong> call <code>ILGenerator.Emit()</code>. It does create IL code, but that part is Harmony's job. Harmony takes the instructions that your transpiler returns and emits them itself. Use the generator only to declare local variables and to define labels. You describe <a href="#trycatch-boundaries">exception boundaries</a> on the instructions themselves.</p>
+<p>In general, it is best to reuse existing operands for labels and local variables. Search for a distinctive instruction in the existing code and take its operand from there. That way, you refer to a label or a local variable without a hard-coded index, and your transpiler survives changes to the method.</p>
+<h2 id="local-variables">Local variables</h2>
+<p>The instructions that your transpiler receives contain the local variables of the original, and Harmony does not change these operands. So be prepared for two forms. An instruction can refer to a local variable with a number (like &quot;the 2nd local variable&quot;) or with a <code>LocalBuilder</code> object. Handle both. If you need a new local variable, call <a href="https://docs.microsoft.com/en-us/dotnet/api/system.reflection.emit.ilgenerator.declarelocal">ILGenerator.DeclareLocal</a>. If you want to use an existing one, copy the operand of an instruction that uses it.</p>
+<h2 id="labels">Labels</h2>
+<p>A jump has a <a href="https://docs.microsoft.com/en-us/dotnet/api/system.reflection.emit.ilgenerator.definelabel">Label</a> object as its operand. The instruction that the jump goes to holds the same label in its <code>labels</code> list. The label connects the two.</p>
+<p>To add a jump, call <code>ILGenerator.DefineLabel()</code>. Add the new label to the <code>labels</code> of the destination instruction, and use it as the operand of your jump.</p>
+<p>Every label that a jump uses must be on one of the instructions that you return. If it is not, patching throws an <code>InvalidProgramException</code> that names the transpilers. This happens, for example, when the game's IL changed and your transpiler never finds the instruction that should receive the label.</p>
+<h2 id="stack-depth">Stack depth</h2>
+<p>Every path that reaches an instruction must arrive there with the same number of items on the evaluation stack. On .NET Core and .NET 5 or later, Harmony checks this when it writes the patched method. If the depths differ, or if an instruction takes more from the stack than the stack holds, patching throws an <code>InvalidProgramException</code>. The message names the instruction, the depths and the transpilers. A common cause is a jump after a <code>dup</code> that leaves the copy on the stack on one path only.</p>
+<p>Some runtimes accept such IL. Mono accepts a depth difference at a <code>leave</code>, because <code>leave</code> empties the stack. If you want to leave the decision to the runtime, set <code>Harmony.ValidateStack = false</code> or the environment variable <code>HARMONY_VALIDATE_STACK=0</code>. When the environment variable is set, it overrides the property. Harmony then sizes the stack for the deepest path, and a runtime that rejects the IL throws its own <code>InvalidProgramException</code>.</p>
+<h2 id="trycatch-boundaries">Try/catch boundaries</h2>
+<p>In IL, a <code>try</code> or a <code>catch</code> is not an instruction. It is a region of instructions. The <code>blocks</code> list of an instruction marks where such a region begins or ends, and that includes filters. Harmony creates the exception metadata from these markers. When you move or insert code, keep the boundaries in their order. Also keep the labels of a handler entry on the handler instruction.</p>
+<h2 id="convenience-methods">Convenience methods</h2>
+<p>To create, find and compare instructions, Harmony defines a number of <a href="../api/HarmonyLib.CodeInstructionExtensions.html">extension methods on CodeInstruction</a>. An operand has the type <code>object</code>. These methods make it easier to compare it with a specific value and to find a specific instruction.</p>
+<h2 id="pitfalls">Pitfalls</h2>
+<p>A common error is to remove an instruction that carries labels or exception boundaries. The jump that used the label then has no destination. The opposite error is to copy an instruction. The copy carries the same labels and boundaries, so they now exist twice. Both can produce invalid IL.</p>
+<p>So keep an eye on the <code>labels</code> and <code>blocks</code> of the instructions you touch. A typical case is that you insert a new instruction in front of an existing one. Decide whether the jumps to that place should reach your new code or the old instruction, and move the labels accordingly. Treat exception boundaries separately. If you move one, you change which code is inside the protected region or the handler.</p>
+<p>In general, it is useful to turn on the Harmony debug log (set <code>Harmony.DEBUG = true</code> or use <code>[HarmonyDebug]</code>). The log contains the generated instructions, labels and exception boundaries, so you can see what went wrong.</p>
 <h2 id="indirect-calls">Indirect calls</h2>
-<p>For a <code>calli</code> instruction read from a method body, Harmony supplies an <a href="../api/HarmonyLib.InlineSignature.html">InlineSignature</a> operand. Transpilers can inspect its parameter types, return type, calling convention, and instance flags without accessing Harmony internals.</p>
-<p>Use its <code>PopCount</code> and <code>PushCount</code> properties when calculating evaluation-stack depth:</p>
+<p>Most transpilers never meet a <code>calli</code> instruction. It calls a method through a function pointer, and its operand describes the signature of that call. For a <code>calli</code> that Harmony reads from a method body, the operand is an <a href="../api/HarmonyLib.InlineSignature.html">InlineSignature</a>. Your transpiler can inspect its parameter types, return type, calling convention and instance flags.</p>
+<p>If you calculate the depth of the evaluation stack, use its <code>PopCount</code> and <code>PushCount</code> properties:</p>
 <pre><code class="lang-csharp">if (instruction.opcode == OpCodes.Calli &amp;&amp; instruction.operand is InlineSignature signature)
 {
     stackDepth -= signature.PopCount;
     stackDepth += signature.PushCount;
 }
 </code></pre>
-<p><code>PopCount</code> includes the function pointer, every listed parameter, and an implicit instance when <code>HasThis</code> is true. When <code>ExplicitThis</code> is also true, the first listed parameter already represents that instance, so it is not counted twice. <code>PushCount</code> is zero for <code>void</code> and one for any returned value. These are counts of evaluation-stack values, not bytes or native calling-convention registers. See the <a href="https://learn.microsoft.com/en-us/dotnet/api/system.reflection.emit.opcodes.calli">calli stack behavior</a> and <a href="https://learn.microsoft.com/en-us/dotnet/api/system.reflection.callingconventions">instance-signature flags</a>.</p>
-<p>Parameter and return entries are <code>Type</code> objects, nested <code>InlineSignature</code> objects for function pointers, or <code>InlineSignature.ModifierType</code> objects for optional/required type modifiers. Modifiers do not change the stack count; returning a function pointer pushes one value even if that function itself returns <code>void</code>. The counts follow changes to the mutable signature.</p>
-<p>The existing calling-convention representation uses <code>CallingConvention.Winapi</code> for the default managed convention; its other named values denote their corresponding unmanaged conventions. Stack counting does not depend on this encoding. The computed counts describe a valid signature; they do not validate whether the runtime can emit an arbitrary signature assembled by a transpiler.</p>
-<p>Making this model public does not expand the reader's existing signature support. Generic type/method parameter entries, varargs sentinels, and pointer/by-reference/array wrappers around a nested function-pointer signature are not currently supported by the reader.</p>
-<h2 id="local-variables">Local variables</h2>
-<p>Existing local operands can be numeric indices or <code>LocalBuilder</code> objects. Handle both. To add a local, call <a href="https://docs.microsoft.com/en-us/dotnet/api/system.reflection.emit.ilgenerator.declarelocal">ILGenerator.DeclareLocal</a>; to reuse one, copy its existing operand.</p>
-<h2 id="labels">Labels</h2>
-<p>Jumps use a <a href="https://docs.microsoft.com/en-us/dotnet/api/system.reflection.emit.ilgenerator.definelabel">Label</a> operand. The destination instruction holds that label in its <code>labels</code> list. To add a jump, call <code>ILGenerator.DefineLabel()</code>, attach the label to the destination, and use it as the jump's operand.</p>
-<p>If a jump uses a label that no returned instruction carries, patching throws <code>InvalidProgramException</code> and names the transpilers. This happens, for example, when the instruction meant to receive the label is never found because the game's IL changed.</p>
-<h2 id="stack-depth">Stack depth</h2>
-<p>Every path that reaches an instruction must arrive with the same number of items on the evaluation stack. On .NET Core and .NET 5 or later, Harmony checks this when it writes the patched method. If the depths differ, or an instruction pops more than the stack holds, patching throws <code>InvalidProgramException</code>. The message names the instruction, the depths and the transpilers. A common cause is a jump after a <code>dup</code> that leaves the copy on the stack on one path only.</p>
-<p>Some runtimes accept such IL. Mono accepts a depth difference at a <code>leave</code>, because <code>leave</code> empties the stack. To leave the decision to the runtime, set <code>Harmony.ValidateStack = false</code> or the environment variable <code>HARMONY_VALIDATE_STACK=0</code>. When set, the environment variable overrides the property. Harmony then sizes the stack for the deepest path, and a runtime that rejects the IL throws its own <code>InvalidProgramException</code>.</p>
-<h2 id="trycatch-boundaries">Try/catch boundaries</h2>
-<p>An instruction's <code>blocks</code> list marks exception boundaries, including filters. Harmony builds the exception metadata from these markers. When moving or inserting code, preserve boundary order and keep handler-entry labels on their handler instructions.</p>
-<h2 id="convenience-methods">Convenience methods</h2>
-<p><a href="../api/HarmonyLib.CodeInstructionExtensions.html">CodeInstruction extension methods</a> help create, find, and compare instructions and their operands.</p>
-<h2 id="pitfalls">Pitfalls</h2>
-<p>Removing an instruction can orphan its labels or exception boundaries. Copying one can duplicate them. Both can produce invalid IL.</p>
-<p>When inserting before an instruction, decide whether jumps should reach your new code or the old instruction. Move labels accordingly. Treat exception boundaries separately: moving one changes which code is inside the handler or protected region.</p>
-<p>Set <code>Harmony.DEBUG = true</code> or use <code>[HarmonyDebug]</code> to inspect generated instructions, labels, and exception boundaries in the log.</p>
+<p><code>PopCount</code> includes the function pointer, every listed parameter and an implicit instance when <code>HasThis</code> is true. When <code>ExplicitThis</code> is also true, the first listed parameter already represents that instance, so it is not counted twice. <code>PushCount</code> is zero for <code>void</code> and one for any returned value. Both count values on the evaluation stack, not bytes and not the registers of a native calling convention. See the <a href="https://learn.microsoft.com/en-us/dotnet/api/system.reflection.emit.opcodes.calli">calli stack behavior</a> and the <a href="https://learn.microsoft.com/en-us/dotnet/api/system.reflection.callingconventions">instance-signature flags</a>.</p>
+<p>Some details:</p>
+<ul>
+<li>A parameter or return entry is a <code>Type</code> object, a nested <code>InlineSignature</code> object for a function pointer, or an <code>InlineSignature.ModifierType</code> object for an optional or required type modifier.</li>
+<li>Modifiers do not change the stack count. A returned function pointer pushes one value, even if that function itself returns <code>void</code>.</li>
+<li>The signature is mutable, and the counts follow your changes.</li>
+<li>The calling convention uses <code>CallingConvention.Winapi</code> for the default managed convention. Its other named values stand for the corresponding unmanaged conventions. Stack counting does not depend on this encoding.</li>
+<li>The counts describe a valid signature. They do not tell you whether the runtime can emit a signature that your transpiler assembled.</li>
+<li>The public model does not extend what Harmony can read. The reader currently does not support generic type or method parameter entries, varargs sentinels, and pointer, by-reference or array wrappers around a nested function-pointer signature.</li>
+</ul>
 
 </article>
 

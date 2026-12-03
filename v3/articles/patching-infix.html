@@ -94,8 +94,16 @@
 <h1 id="patch-an-operation">Patch an operation</h1>
 
 <div id="infix"></div>
-<p>An Infix patches an operation <strong>inside</strong> a method: a call, property access, field read/write, constructor, or literal load. It uses the familiar prefixes, postfixes, and finalizers. Other calls to the same member are unchanged.</p>
-<p>The containing method is the <strong>outer method</strong>. For calls, the method being called is the <strong>inner method</strong>. For less common cases, see <a href="patching-infix-limits.html">Limits</a> and <a href="patching-infix-authoring.html">recipes and instruction edits</a>.</p>
+<p>A prefix or a postfix works on a whole method. Sometimes that is too much. You only want to change one thing that happens <strong>inside</strong> a method: one call that it makes, one field that it reads or one object that it creates. In Harmony 2, that was a job for a transpiler.</p>
+<p>An Infix is a prefix, postfix or finalizer that you apply to such an operation instead of to a whole method. You write it like the patches you already know, and Harmony places it around the operation you select. It is commonly used to:</p>
+<ul>
+<li>change the arguments or the result of one call inside a method</li>
+<li>skip one call without skipping the rest of the method</li>
+<li>replace a value that a method reads from a field, a property or a constant</li>
+<li>handle an exception from one call and let the method continue</li>
+</ul>
+<p>An Infix applies only inside the method you patch. Other methods that use the same member are not affected. That is the difference to a patch on the called method itself, which changes it for every caller.</p>
+<p>These pages use two terms. The method that contains the operation is the <strong>outer method</strong>. For a call, the method that is called is the <strong>inner method</strong>.</p>
 <figure class="patch-figure">
   <figcaption>Infix · a patch around a selected operation</figcaption>
   <div class="patch-scope">
@@ -108,14 +116,14 @@
         <li><div class="patch-step"><strong>Operation</strong><small>Call, read, write, create, or load</small></div></li>
         <li><div class="patch-step patch-postfix"><strong>Inner postfix</strong><small>After this operation</small></div></li>
       </ol>
-      <div class="patch-recovery"><div class="patch-step patch-finalizer"><strong>Inner finalizer</strong><small>Handles this selected operation's patch sequence.</small></div></div>
+      <div class="patch-recovery"><div class="patch-step patch-finalizer"><strong>Inner finalizer</strong><small>Handles the outcome of the three steps above.</small></div></div>
     </div>
     <div class="patch-context">Later instructions</div>
   </div>
-  <p class="diagram-note">The orange border marks the selection. Calls from other methods are unaffected by this Infix. If an exception escapes the selection, normal exception handling in the outer method decides what happens next.</p>
+  <p class="diagram-note">The orange border marks the operation that the Infix selects. Calls from other methods are not affected by this Infix. If an exception leaves the selection, the normal exception handling of the outer method decides what happens next.</p>
 </figure>
 <h2 id="a-working-example">A working example</h2>
-<p>This patch changes calls to <code>Helper.Decide</code> inside <code>Outer.Run</code>. <code>value</code> is the inner argument; <code>[HarmonyOuter] int mode</code> reads the outer argument.</p>
+<p>Here is a method <code>Outer.Run</code> that calls <code>Helper.Decide</code>. The patch class <code>DecidePatch</code> changes that one call:</p>
 <pre><code class="lang-csharp" name="example">public static class Helper
 {
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -160,52 +168,44 @@ public static class DecidePatch
     static void After(bool __result, bool __runOriginal) =&gt; Events.Add(&quot;postfix: &quot; + __result + &quot;, &quot; + __runOriginal);
 }
 </code></pre>
-<p>Install it with your Harmony instance:</p>
+<p>A few things are new here:</p>
+<ul>
+<li><code>[HarmonyPatch]</code> on the class names the outer method, as it does for an ordinary patch class.</li>
+<li><code>[HarmonyInfix]</code> on each patch method names the operation inside the outer method. Here it is the call to <code>Helper.Decide(string)</code>.</li>
+<li><code>[HarmonyPrefix]</code> and <code>[HarmonyPostfix]</code> say what kind of patch each method is.</li>
+<li><code>value</code> and <code>__result</code> belong to the call to <code>Decide</code>. <code>[HarmonyOuter] int mode</code> reads the argument <code>mode</code> of the outer method <code>Run</code>.</li>
+</ul>
+<p>You apply the patch class with your Harmony instance:</p>
 <pre><code class="lang-csharp" name="install">public static void Install(Harmony harmony) =&gt; harmony.CreateClassProcessor(typeof(DecidePatch)).Patch();
 </code></pre>
-<p><code>Outer.Run(&quot;hello&quot;, 1)</code> produces:</p>
+<p>After that, <code>Outer.Run(&quot;hello&quot;, 1)</code> adds these lines to <code>Events</code>:</p>
 <pre><code class="lang-text">high priority
 low priority: True
 call: hello.
 postfix: True, True
 </code></pre>
-<p>For <code>Outer.Run(&quot;hello&quot;, 0)</code>, the first prefix returns false. The call is skipped, but the observation-only prefix and postfix still run:</p>
+<p>The prefix <code>Before</code> runs first because it has the higher priority. It adds a dot to the argument. Then the prefix <code>Observe</code> runs. After that, <code>Decide</code> runs and receives <code>&quot;hello.&quot;</code>. The postfix <code>After</code> runs last and sees the result.</p>
+<p>For <code>Outer.Run(&quot;hello&quot;, 0)</code>, the prefix <code>Before</code> sets the result itself and returns <code>false</code>. That skips the call to <code>Decide</code>, but not the rest of <code>Run</code>. <code>Observe</code> and <code>After</code> still run, because they only observe:</p>
 <pre><code class="lang-text">high priority
 low priority: False
 postfix: False, False
 </code></pre>
 <h2 id="selecting-calls">Selecting calls</h2>
-<p>Select the outer method on the patch class with <code>[HarmonyPatch]</code>, <code>TargetMethod</code>, or <code>TargetMethods</code>. Give each Infix callback a <code>[HarmonyInfix]</code> and its role, such as <code>[HarmonyPrefix]</code>. Do not also put <code>[HarmonyPatch]</code> on that callback.</p>
-<p>For calls, supply the declaring type, method name, and argument types needed to identify an overload. The usual <code>ArgumentType[]</code> variations handle <code>ref</code>, <code>out</code>, and pointer parameters.</p>
-<p><code>Positions</code> chooses which matches to patch:</p>
+<p>An Infix needs two targets. The first target is the outer method. You select it on the patch class as you do for any other patch, with <code>[HarmonyPatch]</code>, <code>TargetMethod</code> or <code>TargetMethods</code>. The second target is the operation inside the outer method. You select it with <code>[HarmonyInfix]</code> on each patch method. Harmony also has to know whether that method is a prefix, a postfix or a finalizer. As always, you tell it with the name of the method or with an attribute such as <code>[HarmonyPrefix]</code>. Do not put <code>[HarmonyPatch]</code> on that patch method too.</p>
+<p>For a call, <code>[HarmonyInfix]</code> takes the declaring type and the name of the inner method. Add the argument types that are needed to identify an overload. For <code>ref</code>, <code>out</code> and pointer parameters, use the usual <code>ArgumentType[]</code> variations.</p>
+<p>An Infix patch method must be static and non-generic, and its class must be non-generic too. Dynamic patch methods and patch factories are not supported.</p>
+<h3 id="choosing-between-several-matches">Choosing between several matches</h3>
+<p>A method can contain the same call several times. Each of them is a match. Without <code>Positions</code>, your patch applies to all matches. With <code>Positions</code>, you choose:</p>
 <ul>
 <li>Omitted or empty: all matches.</li>
 <li><code>Positions = new[] { 2 }</code>: the second match.</li>
 <li><code>Positions = new[] { -1 }</code>: the last match.</li>
-<li>Repeated positions: that match once per registration.</li>
+<li>A position that you repeat still selects its match only once.</li>
 </ul>
-<p>Positions are one-based, so <code>0</code> is invalid. Explicitly setting <code>Positions = null</code> is also invalid. Installation fails if a requested position is outside the matches, or if the target has no matches at all. All Infixes count from the <strong>same instructions after ordinary transpilers, before any Infixes are inserted</strong>. Another Infix cannot shift these positions. A game update or transpiler can. See <a href="patching-infix-limits.html#be-careful-with-indices">Be careful with indices</a>.</p>
-<h3 id="exact-targets-and-generic-families">Exact targets and generic families</h3>
-<p><code>Container&lt;int&gt;.Use</code> selects only that construction, not <code>Container&lt;string&gt;.Use</code>.</p>
-<p>To select every <code>Container&lt;T&gt;.Use</code>, use the member from <code>Container&lt;&gt;</code>. Likewise, a generic method definition selects all its constructions. Opening the declaring type does not also open the method's generic arguments, or vice versa.</p>
-<p>The patch must work at every selected call: <code>object value</code> can observe an <code>int</code> or a <code>string</code>, but <code>ref int value</code> cannot edit both. Positions count all family matches together. Other partially open targets with free parameters are rejected.</p>
-<p>If the attribute cannot identify a generic overload, pass its <code>MethodInfo</code> manually.</p>
-<h3 id="manual-registration">Manual registration</h3>
-<p>Use <code>AddInnerPrefix</code>, <code>AddInnerPostfix</code>, or <code>AddInnerFinalizer</code>:</p>
-<pre><code class="lang-csharp" name="manual">public static void InstallManual(Harmony harmony)
-{
-    var prefix = new HarmonyMethod(typeof(DecidePatch), nameof(DecidePatch.Before))
-    {
-        innerMethod = new InnerMethod(AccessTools.Method(typeof(Helper), nameof(Helper.Decide)))
-    };
-    harmony.CreateProcessor(AccessTools.Method(typeof(Outer), nameof(Outer.Run))).AddInnerPrefix(prefix).Patch();
-}
-</code></pre>
-<p>Every <code>AddInner...</code> call <strong>adds</strong> a registration, including repeated methods. It does not replace existing patches. A processor retains its configuration, so calling <code>Patch()</code> again adds those registrations again. Unpatching by method or owner removes all matching registrations.</p>
-<p>The <code>MethodInfo</code> overload reads <code>[HarmonyInfix]</code> from the callback. Alternatively, supply <code>HarmonyMethod.innerMethod</code> or <code>innerTarget</code>. If both forms are present, their targets and positions must agree. Registered inputs are copied; editing them later has no effect.</p>
-<p>Patch callbacks must be static, non-generic methods on non-generic types. Dynamic patch methods and patch factories are not supported.</p>
+<p>Positions start at one, so <code>0</code> is invalid. Setting <code>Positions = null</code> explicitly is invalid too. Patching fails if a position is outside the matches, or if the outer method contains no match at all.</p>
+<p>Harmony counts the matches in the instructions that the ordinary transpilers have produced, before it inserts any Infix. All Infixes count in those same instructions, so another Infix cannot shift your positions. A game update or a transpiler can. See <a href="patching-infix-limits.html#be-careful-with-indices">Be careful with indices</a>.</p>
 <h3 id="properties-fields-constructors-and-literals">Properties, fields, constructors, and literals</h3>
-<p>Use one of these selectors on each callback, together with its prefix, postfix, or finalizer attribute:</p>
+<p>So far, the operation was a call. An Infix can also select a property access, a field read, a field write, the creation of an object and the loading of a constant. Use one of these forms of <code>[HarmonyInfix]</code> on your prefix, postfix or finalizer:</p>
 <pre><code class="lang-csharp">[HarmonyInfix(typeof(Thing), &quot;Value&quot;, InnerTargetKind.Getter)]
 [HarmonyInfix(typeof(Thing), &quot;Value&quot;, InnerTargetKind.Setter)]
 [HarmonyInfix(typeof(Thing), &quot;count&quot;, InnerTargetKind.FieldRead)]
@@ -213,7 +213,8 @@ postfix: False, False
 [HarmonyInfix(typeof(Thing), InnerTargetKind.Constructor)]
 [HarmonyInfix(&quot;Missing value&quot;, Positions = new[] { -1 })]
 </code></pre>
-<p>For indexers, argument types describe the index parameters, not the setter's value. For constructors, omitted argument types mean the parameterless constructor.</p>
+<p>For an indexer, the argument types describe the index parameters and not the value of the setter. For a constructor, no argument types mean the parameterless constructor.</p>
+<p>Each kind of operation has different things that you can inject:</p>
 <table>
 <thead>
 <tr>
@@ -250,84 +251,17 @@ postfix: False, False
 </tr>
 </tbody>
 </table>
-<p>For example, <code>ref int value</code> changes a field write, and <code>ref int __result</code> changes a field read. A constructor postfix receives the new value through <code>__result</code>. Skipping construction also skips allocation, but its arguments have already been evaluated.</p>
-<p>For manual registration, create an <code>InnerTarget</code> from the method, property, field, or constructor. Use <code>InnerTarget.Constant(value)</code> for literals.</p>
-<p>Literal selectors accept non-null <code>string</code>, <code>int</code>, <code>long</code>, <code>float</code>, or <code>double</code>. Types must match; floating-point values match by their exact bits. Choose distinctive values: <code>0</code> may occur in many unrelated expressions, and compiler folding can remove a source constant entirely.</p>
-<h3 id="capture-at-one-operation-use-at-another">Capture at one operation, use at another</h3>
-<p>A value often appears early in a method and is needed later, where it is no longer on the stack. Use <code>[HarmonyOuter] __var_name</code> to save it for another Infix in the same patch class. You do not need to know the original's local variables.</p>
-<p>Here, <code>Format</code> receives only the total. The patch remembers the unit price when <code>Lookup</code> returns and adds it to the formatted line:</p>
-<pre><code class="lang-csharp" name="capture">public static class Prices
-{
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    public static int Lookup(string item) =&gt; item == &quot;apple&quot; ? 2 : 5;
-}
-
-public static class Receipt
-{
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    public static string Line(string item, int quantity) =&gt; Format(item, Prices.Lookup(item) * quantity);
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    public static string Format(string item, int total) =&gt; item + &quot;: &quot; + total;
-}
-
-[HarmonyPatch(typeof(Receipt), nameof(Receipt.Line))]
-public static class UnitPricePatch
-{
-    [HarmonyPostfix, HarmonyInfix(typeof(Prices), nameof(Prices.Lookup), typeof(string))]
-    static void RememberPrice(int __result, [HarmonyOuter] out int __var_unitPrice)
-        =&gt; __var_unitPrice = __result;
-
-    [HarmonyPostfix, HarmonyInfix(typeof(Receipt), nameof(Receipt.Format), typeof(string), typeof(int))]
-    static void ShowUnitPrice(ref string __result, [HarmonyOuter] int quantity, [HarmonyOuter] int __var_unitPrice)
-    {
-        if (quantity &gt; 1)
-            __result += &quot; (&quot; + quantity + &quot; x &quot; + __var_unitPrice + &quot;)&quot;;
-    }
-}
-</code></pre>
-<p><code>Receipt.Line(&quot;apple&quot;, 3)</code> returns <code>apple: 6 (3 x 2)</code>. <code>Receipt.Line(&quot;pear&quot;, 1)</code> still returns <code>pear: 5</code>.</p>
-<p>Each outer invocation gets its own default-initialized slots. Handle the default if the reader can run without the writer. Use more names for more values. A later postfix can replace a result you captured; see <a href="patching-infix-limits.html#a-captured-result-can-later-be-replaced">captured results</a>.</p>
-<p>Ordinary patches cannot use these named slots. To share state with an ordinary patch, use its <code>__state</code> and request <code>[HarmonyOuter] __state</code> in the Infix.</p>
-<h2 id="ordering-skipping-and-exceptions">Ordering, skipping, and exceptions</h2>
-<p>Infix follows ordinary Harmony ordering, including priority and before/after rules. Prefixes and postfixes are ordered independently, so postfix order does not automatically reverse prefix order. Exact and generic-family patches join the same lists at each selected operation.</p>
-<p>Without dependency overrides, high- and low-priority prefixes and void postfixes run like this:</p>
-<pre><code class="lang-text">high prefix → low prefix → call → high postfix → low postfix
-</code></pre>
-<p>Returning postfixes run after void postfixes. As with ordinary <a href="patching-postfix.html#pass-through-postfixes">pass-through postfixes</a>, their first parameter receives the previous result. For Infix, that parameter and the return type must exactly match the operation's result type. Method-valued results such as <code>MethodInfo</code> are valid too.</p>
-<p>A prefix returning false skips the operation and later prefixes that can affect it. Observation-only prefixes still run, following the <a href="patching-prefix.html">ordinary prefix rules</a>. Postfixes run after a completed or skipped operation, but an exception stops the remaining prefixes/postfixes.</p>
-<p>By-value <code>bool __runOriginal</code> reports whether this operation runs. It does not report whether patches on the called method skip that method's body.</p>
-<h3 id="inner-finalizers">Inner finalizers</h3>
-<p>Finalizers run after success or failure. Observe <code>__exception</code> with a void finalizer, or return an exception to preserve/replace it. Return null to suppress it.</p>
-<pre><code class="lang-csharp" name="finalizer">public static class Parser
-{
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    public static int Parse(string text) =&gt; int.Parse(text);
-}
-
-public static class RecoveringOuter
-{
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    public static int Total(string text) =&gt; 5 + Parser.Parse(text);
-}
-
-[HarmonyPatch(typeof(RecoveringOuter), nameof(RecoveringOuter.Total))]
-public static class RecoverPatch
-{
-    [HarmonyFinalizer, HarmonyInfix(typeof(Parser), nameof(Parser.Parse), typeof(string))]
-    static Exception Recover(Exception __exception, ref int __result)
-    {
-        if (__exception is not FormatException) return __exception;
-        __result = 0;
-        return null;
-    }
-}
-</code></pre>
-<p>Install <code>RecoverPatch</code> with <code>CreateClassProcessor(...).Patch()</code>. <code>Total(&quot;3&quot;)</code> returns <code>8</code>; <code>Total(&quot;invalid&quot;)</code> returns <code>5</code>. Recovery covers this operation's prefixes, call, and postfixes, not earlier argument evaluation or later outer code. An exception left afterward reaches the outer handlers.</p>
-<p>Ordinary finalizer subtleties still apply, including re-entry after a finalizer throws and which result is visible after a postfix fails. See <a href="patching-infix-limits.html">Limits</a>.</p>
+<p>For example, <code>ref int value</code> changes the value of a field write, and <code>ref int __result</code> changes the value of a field read. A postfix on a construction receives the new object through <code>__result</code>. If you skip a construction, the object is never allocated. Its arguments have already been evaluated at that point.</p>
+<p>A literal selector accepts a non-null <code>string</code>, <code>int</code>, <code>long</code>, <code>float</code> or <code>double</code>. The type must match, and floating-point values match by their exact bits. Choose a value that is distinctive. A <code>0</code> can occur in many unrelated expressions. Also, the compiler can fold a constant from the source code into another value, and then it does not exist in the IL.</p>
 <h2 id="arguments-and-scope">Arguments and scope</h2>
-<p>Arguments are evaluated once, before the first Infix. All patches at that operation share them.</p>
-<p>If the call takes <code>int value</code>, an Infix's <code>ref int value</code> changes what the call receives, not the variable that supplied it. If the call itself takes <code>ref int value</code>, writes reach that original storage. Use <code>[HarmonyOuter] ref int value</code> to change the outer argument explicitly.</p>
+<p>An operation has its own arguments, its own instance and its own result. So does the outer method. An Infix can inject from both. Without an attribute, an injection belongs to the operation. With <code>[HarmonyOuter]</code>, it belongs to the outer method. In the example above, <code>ref string value</code> is the argument of <code>Decide</code> and <code>[HarmonyOuter] int mode</code> is the argument of <code>Run</code>.</p>
+<p>Harmony evaluates the arguments of the operation once, before the first Infix prefix runs. All patches at that operation share those values. This has a consequence that is easy to miss:</p>
+<ul>
+<li>If the call takes <code>int value</code>, a <code>ref int value</code> in your patch changes what the call receives. It does not change the variable that the value came from.</li>
+<li>If the call itself takes <code>ref int value</code>, your write reaches that original storage.</li>
+<li>To change an argument of the outer method, say so with <code>[HarmonyOuter] ref int value</code>.</li>
+</ul>
+<p>Here is what each injection means in both scopes:</p>
 <table>
 <thead>
 <tr>
@@ -379,8 +313,8 @@ public static class RecoverPatch
 </tr>
 <tr>
 <td><code>__state</code></td>
-<td>This patch type's state for this call execution</td>
-<td>Shared with this patch type's ordinary outer state</td>
+<td>The state of this patch class for this execution of the operation</td>
+<td>Shared with the <code>__state</code> of the ordinary patches in this patch class</td>
 </tr>
 <tr>
 <td><code>__var_N</code></td>
@@ -390,7 +324,7 @@ public static class RecoverPatch
 <tr>
 <td><code>__var_name</code></td>
 <td>Unavailable</td>
-<td>This patch type's named local for the outer invocation</td>
+<td>A named local of this patch class for this call of the outer method</td>
 </tr>
 <tr>
 <td>Harmony delegate</td>
@@ -404,78 +338,139 @@ public static class RecoverPatch
 </tr>
 </tbody>
 </table>
-<p>Inner <code>__state</code> resets for each execution, including loop iterations. Prefixes, postfixes, and finalizers from the same patch type share it at that site. Shared state and named locals must agree on their type.</p>
-<p>For a real argument named <code>__result</code>, use <code>[HarmonyArgument(&quot;__result&quot;, ArgumentMode.Original)]</code>. This performs exact, case-sensitive argument lookup in the selected scope, bypassing all special names.</p>
-<p><code>[HarmonyOuter]</code> is Infix-only. Harmony never falls back to the other scope.</p>
-<h2 id="mutable-argument-arrays">Mutable argument arrays</h2>
-<p><code>object[] __args</code> writes back changed elements <strong>even without <code>ref</code></strong>. Replacing the whole array with <code>ref object[]</code> is not supported. The receiver is not part of either array.</p>
-<p>You can request both inner and outer arrays when the inner call has no <code>ref</code>, <code>out</code>, or <code>in</code> parameters, or the outer method has no arguments. Otherwise their write-backs might disagree about the same storage, so Harmony rejects the combination. An array combined with a typed writer or boxed copy-back can cause the same conflict.</p>
-<p>Use typed by-value parameters to observe one scope, or direct typed refs to edit both. Distinct slots and typed observations remain valid. Do not retain <code>__args</code> for future calls. Values that cannot be boxed, such as pointers and <code>Span&lt;T&gt;</code>, need typed parameters.</p>
-<h2 id="supported-calls-and-failures">Supported calls and failures</h2>
-<p>Normal <code>call</code> and <code>callvirt</code> instructions keep their dispatch behavior and any patches on the callee. Concrete struct calls, including <code>constrained.</code> instance calls, are supported too.</p>
-<p>Some operations cannot be targets: indirect calls (<code>calli</code>), constructor initialization via <code>call</code>, tail calls, varargs, field-address loads, readonly field writes, and instance fields on structs. Static fields on structs and readonly field reads are supported. Typed pointers and byref-like values work without boxing; C# <code>delegate*</code> signatures do not. See <a href="patching-infix-limits.html">Limits</a> for details.</p>
-<p>A failed installation leaves the previous wrapper intact, rather than installing part of the new patch set. Inspection and unpatching include all three inner roles.</p>
-<p>An older Harmony that cannot read installed Infix state refuses to rebuild it. Removing the last Infix restores ordinary-patch state. This does not let a binary requiring new API types run against old-only Harmony. For duplicate assembly identities and recovery, see <a href="patching-infix-limits.html#assemblies-that-look-identical-to-the-loader">loader limits</a>.</p>
-<p>When multiple Harmony assemblies update the same method, apply those updates one at a time. Do not update it from its own prepare or transpiler callbacks.</p>
-<h2 id="generated-bodies-and-captured-variables">Generated bodies and captured variables</h2>
-<p>Iterator and async bodies usually run in a generated <code>MoveNext</code> method. Opt in with <code>OuterBody = InfixOuterBody.Auto</code> on <code>[HarmonyInfix]</code>, or <code>infixOuterBody = InfixOuterBody.Auto</code> on <code>HarmonyMethod</code>. The default patches the declared method. <code>Auto</code> searches the declared body of a .NET 11 runtime-async method, including operations after an await.</p>
-<p>This selects one body, not its helper methods or whole call graph. A finalizer on a call returning a task handles that call's synchronous exception, not a later task failure.</p>
-<p>Use <code>ArgumentMode.Captured</code> to access a live source variable stored in a compiler-generated field:</p>
-<pre><code class="lang-csharp" name="generated">public static class Sequence
+<p><code>[HarmonyOuter]</code> works only in an Infix. Harmony never falls back to the other scope when it does not find a name in the scope you selected.</p>
+<p>The inner <code>__state</code> starts fresh each time the operation executes, also in each iteration of a loop. The prefixes, postfixes and finalizers of the same patch class share it at that operation. State and named locals that are shared must have the same type everywhere.</p>
+<p>Sometimes a real argument has the name of an injection, for example <code>__result</code>. To inject that argument, use <code>[HarmonyArgument(&quot;__result&quot;, ArgumentMode.Original)]</code>. Harmony then looks for an argument with exactly that name in the selected scope. The lookup is case-sensitive and ignores all special names.</p>
+<h3 id="capture-at-one-operation-use-at-another">Capture at one operation, use at another</h3>
+<p>Often a value appears early in a method and you need it later, at a place where it is no longer available. With <code>[HarmonyOuter] __var_name</code>, one Infix saves a value and another Infix in the same patch class reads it. Think of it as a local variable that you add to the outer method. You choose the name after <code>__var_</code>, and you do not need to know the local variables of the original.</p>
+<p>In the following example, <code>Receipt.Line</code> looks up a unit price and passes only the total on to <code>Format</code>. The patch remembers the unit price when <code>Lookup</code> returns. Later, it adds that price to the formatted line:</p>
+<pre><code class="lang-csharp" name="capture">public static class Prices
 {
-    public static IEnumerable&lt;int&gt; Count(int limit)
-    {
-        while (limit &gt; 0) yield return Visit(limit--);
-    }
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static int Lookup(string item) =&gt; item == &quot;apple&quot; ? 2 : 5;
+}
+
+public static class Receipt
+{
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static string Line(string item, int quantity) =&gt; Format(item, Prices.Lookup(item) * quantity);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    public static int Visit(int value) =&gt; value;
+    public static string Format(string item, int total) =&gt; item + &quot;: &quot; + total;
 }
 
-[HarmonyPatch(typeof(Sequence), nameof(Sequence.Count))]
-public static class SequencePatch
+[HarmonyPatch(typeof(Receipt), nameof(Receipt.Line))]
+public static class UnitPricePatch
 {
-    [HarmonyPrefix, HarmonyInfix(typeof(Sequence), nameof(Sequence.Visit), typeof(int), OuterBody = InfixOuterBody.Auto)]
-    static void LimitRemaining(
-        [HarmonyOuter, HarmonyArgument(&quot;limit&quot;, ArgumentMode.Captured)] ref int remaining)
-        =&gt; remaining = Math.Min(remaining, 1);
-}
-</code></pre>
-<p><code>Sequence.Count(5)</code> now yields <code>5, 1</code>: the first call's argument was already evaluated, but changing the live <code>limit</code> affects the next iteration. Captured fields survive yields; Harmony's ordinary <code>__state</code> and <code>__var_name</code> locals reset on each <code>MoveNext</code> invocation.</p>
-<p>Captured lookup is Infix-only, explicit, and case-sensitive. It uses the inner generated receiver or closure arguments; add <code>[HarmonyOuter]</code> for variables in the outer generated body. Missing, ambiguous, or optimized-away variables cannot be recovered.</p>
-<p>For explicit targets, use <code>AccessTools.StateMachineMoveNext</code>, <code>AccessTools.LocalFunction</code>, or <code>AccessTools.Lambdas</code>. Lambda order is not a stable identity across builds. Direct inspection and unpatching use the resolved generated method; processor and owner-wide unpatching find it automatically.</p>
-<h2 id="keep-patch-owned-values-across-await-and-yield">Keep patch-owned values across await and yield</h2>
-<p>Use <code>[HarmonyOuter, HarmonyArgument(&quot;name&quot;, ArgumentMode.Persistent)]</code> for a value that belongs to the whole async call or enumeration. It starts at <code>default</code>, survives suspensions, and is separate for concurrent calls and separate enumerators. The name is scoped to the actual patch declaring type. Prefixes, postfixes, and finalizers in that type can share it; all bindings must agree on its type and lifetime.</p>
-<figure class="patch-figure">
-  <figcaption>Persistent state · one async call or enumeration</figcaption>
-  <div class="patch-scope">
-    <span class="scope-label">One generated execution</span>
-    <ol class="patch-flow">
-      <li><div class="patch-step"><strong>Run</strong><small>A selected patch reads or updates its named value.</small></div></li>
-      <li><div class="patch-step"><strong>Suspend</strong><small>At a yield or an await that suspends execution.</small></div></li>
-      <li><div class="patch-step"><strong>Resume</strong><small>A later patch in the same type sees the saved value.</small></div></li>
-    </ol>
-    <div class="state-track"><code>ArgumentMode.Persistent</code> · the same named slot across suspensions</div>
-  </div>
-  <p class="diagram-note">Each separate call or enumerator gets its own value, starting at <code>default</code>. Ordinary outer <code>__state</code> and named locals start again on each <code>MoveNext</code> invocation. The persistent-state limits describe supported compiler protocols and cleanup.</p>
-</figure>
+    [HarmonyPostfix, HarmonyInfix(typeof(Prices), nameof(Prices.Lookup), typeof(string))]
+    static void RememberPrice(int __result, [HarmonyOuter] out int __var_unitPrice)
+        =&gt; __var_unitPrice = __result;
 
-<p>This patch makes <code>Sequence.Count(3)</code> yield <code>1, 2, 3</code>. Enumerating again starts at <code>1</code>:</p>
-<pre><code class="lang-csharp" name="persistent">[HarmonyPatch(typeof(Sequence), nameof(Sequence.Count))]
-public static class SequencePersistentPatch
-{
-    [HarmonyPrefix, HarmonyInfix(typeof(Sequence), nameof(Sequence.Visit), typeof(int), OuterBody = InfixOuterBody.Auto)]
-    static void NumberVisit(ref int value,
-        [HarmonyOuter, HarmonyArgument(&quot;visits&quot;, ArgumentMode.Persistent)] ref int visits)
-        =&gt; value = ++visits;
+    [HarmonyPostfix, HarmonyInfix(typeof(Receipt), nameof(Receipt.Format), typeof(string), typeof(int))]
+    static void ShowUnitPrice(ref string __result, [HarmonyOuter] int quantity, [HarmonyOuter] int __var_unitPrice)
+    {
+        if (quantity &gt; 1)
+            __result += &quot; (&quot; + quantity + &quot; x &quot; + __var_unitPrice + &quot;)&quot;;
+    }
 }
 </code></pre>
-<p>The same binding works in an async method selected with <code>OuterBody = InfixOuterBody.Auto</code>, including calls on either side of an <code>await</code>. Use <code>ref</code> or <code>out</code> to replace a slot's value and a value parameter to read it. Use several names for several values. Ordinary synchronous methods keep the value for one invocation.</p>
-<p>Harmony releases its stored references when the execution completes, faults, finishes cancellation, or the iterator is disposed. Removing the last persistent patch from a body also releases its saved state. This does not call <code>Dispose</code> on objects you store. See <a href="patching-infix-limits.html#persistent-state-follows-one-generated-execution">persistent-state limits</a> for supported compiler protocols, cleanup, and live-update behavior.</p>
+<p>With this patch, <code>Receipt.Line(&quot;apple&quot;, 3)</code> returns <code>apple: 6 (3 x 2)</code>. <code>Receipt.Line(&quot;pear&quot;, 1)</code> still returns <code>pear: 5</code>, because the patch only changes lines with a quantity above one.</p>
+<p>Each call of the outer method gets its own named locals, and they start with their default value. If the reading patch can run without the writing patch, handle that default. For more values, use more names.</p>
+<p>There are two limits. A postfix that runs later can replace a result that you captured, see <a href="patching-infix-limits.html#a-captured-result-can-later-be-replaced">captured results</a>. And an ordinary patch cannot use these named locals. To share state with an ordinary patch, use its <code>__state</code> and inject <code>[HarmonyOuter] __state</code> in the Infix. This works when both patches run in the same method body. A <a href="patching-edgecases.html#runtime-async-in-net-11">runtime-async method</a> in .NET 11 keeps the state of the call and the state of the body apart.</p>
+<h2 id="ordering-skipping-and-exceptions">Ordering, skipping, and exceptions</h2>
+<p>At an operation, several Infix patches can come together, from your mod and from others. Harmony orders them like ordinary patches, with priorities and with before/after. It orders prefixes and postfixes independently. So the order of the postfixes is not automatically the reverse of the order of the prefixes.</p>
+<p>Without before/after rules, prefixes and void postfixes with a high and a low priority run like this:</p>
+<pre><code class="lang-text">high prefix → low prefix → call → high postfix → low postfix
+</code></pre>
+<p>Postfixes that return a value run after the void postfixes. As with ordinary <a href="patching-postfix.html#pass-through-postfixes">pass-through postfixes</a>, their first parameter receives the previous result. For an Infix, that parameter and the return type must exactly match the result type of the operation. A result type such as <code>MethodInfo</code> is valid too.</p>
+<p>Skipping works like it does for a whole method. If a prefix returns <code>false</code>, Harmony skips the operation and the later prefixes that can affect it. Prefixes that only observe still run, following the <a href="patching-prefix.html#what-a-skip-does-to-other-patches">ordinary prefix rules</a>. Postfixes run after the operation, whether it ran or was skipped. An exception stops the remaining prefixes and postfixes.</p>
+<p>If you inject <code>bool __runOriginal</code> by value, it tells you whether this operation runs. It does not tell you whether a patch on the called method skips the body of that method.</p>
+<h3 id="inner-finalizers">Inner finalizers</h3>
+<p>A finalizer on an operation runs after the operation, whether it succeeded or failed. If you only want to observe, write a void finalizer that takes <code>__exception</code>. A finalizer that returns an <code>Exception</code> decides what happens next. Return the same exception to keep it, another one to replace it, or <code>null</code> to suppress it.</p>
+<pre><code class="lang-csharp" name="finalizer">public static class Parser
+{
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static int Parse(string text) =&gt; int.Parse(text);
+}
+
+public static class RecoveringOuter
+{
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static int Total(string text) =&gt; 5 + Parser.Parse(text);
+}
+
+[HarmonyPatch(typeof(RecoveringOuter), nameof(RecoveringOuter.Total))]
+public static class RecoverPatch
+{
+    [HarmonyFinalizer, HarmonyInfix(typeof(Parser), nameof(Parser.Parse), typeof(string))]
+    static Exception Recover(Exception __exception, ref int __result)
+    {
+        if (__exception is not FormatException) return __exception;
+        __result = 0;
+        return null;
+    }
+}
+</code></pre>
+<p>Apply <code>RecoverPatch</code> with <code>CreateClassProcessor(...).Patch()</code>. After that, <code>Total(&quot;3&quot;)</code> returns <code>8</code> as before. <code>Total(&quot;invalid&quot;)</code> returns <code>5</code>, because the finalizer suppresses the <code>FormatException</code> and sets the result of <code>Parse</code> to <code>0</code>.</p>
+<p>The finalizer covers the prefixes, the call and the postfixes of this one operation. It does not cover the evaluation of the arguments before it, and it does not cover the code of the outer method after it. An exception that is still there after the finalizer reaches the exception handlers of the outer method.</p>
+<p>The fine print of ordinary finalizers applies here too. A finalizer can run again when a finalizer throws, and a failed postfix decides which result is visible. See <a href="patching-infix-limits.html#virtual-dispatch-and-exceptions-still-matter">Limits</a>.</p>
+<div id="manual-registration"></div>
+<h2 id="manual-patching">Manual patching</h2>
+<p>You can also add an Infix without annotations. Create a processor for the outer method and use <code>AddInnerPrefix</code>, <code>AddInnerPostfix</code> or <code>AddInnerFinalizer</code>:</p>
+<pre><code class="lang-csharp" name="manual">public static void InstallManual(Harmony harmony)
+{
+    var prefix = new HarmonyMethod(typeof(DecidePatch), nameof(DecidePatch.Before))
+    {
+        innerMethod = new InnerMethod(AccessTools.Method(typeof(Helper), nameof(Helper.Decide)))
+    };
+    harmony.CreateProcessor(AccessTools.Method(typeof(Outer), nameof(Outer.Run))).AddInnerPrefix(prefix).Patch();
+}
+</code></pre>
+<p>There are two ways to tell Harmony the operation. If you pass a <code>MethodInfo</code>, Harmony reads the <code>[HarmonyInfix]</code> from that patch method. If you pass a <code>HarmonyMethod</code>, you can set its <code>innerMethod</code> or <code>innerTarget</code>. If you describe the operation in more than one of these places, all of them must select the same operation and the same positions. For a property, a field or a constructor, create an <code>InnerTarget</code> from it. For a literal, use <code>InnerTarget.Constant(value)</code>.</p>
+<p>Harmony copies what you pass. If you change these objects later, it has no effect on the patch.</p>
+<p><img src="../images/note.png" alt="note"> Every <code>AddInner...</code> call <strong>adds</strong> a patch, also when you pass the same method again. It does not replace an existing one. A processor keeps its configuration. So if you call <code>Patch()</code> on it again, it adds all its patches a second time. Unpatching by method or by owner removes all matching patches.</p>
+<h2 id="special-cases">Special cases</h2>
+<h3 id="exact-targets-and-generic-families">Exact targets and generic families</h3>
+<p>A generic inner method needs a decision. Do you mean one construction of it or all of them?</p>
+<ul>
+<li><code>Container&lt;int&gt;.Use</code> selects only that construction. It does not select <code>Container&lt;string&gt;.Use</code>.</li>
+<li>The member from <code>Container&lt;&gt;</code> selects every <code>Container&lt;T&gt;.Use</code>. In the same way, a generic method definition selects all constructions of that method.</li>
+</ul>
+<p>The declaring type and the method are separate here. If you open the declaring type, you do not open the generic arguments of the method, and the other way around. Harmony rejects other partially open targets that have free parameters.</p>
+<p>If you select a whole family, your patch must work at every selected call. <code>object value</code> can observe an <code>int</code> and a <code>string</code>. <code>ref int value</code> cannot edit both. <code>Positions</code> counts all matches of the family together. At each selected call, the patches for the exact construction and the patches for the family are ordered together. And if the attribute cannot identify a generic overload, pass its <code>MethodInfo</code> with manual patching.</p>
+<h3 id="mutable-argument-arrays">Mutable argument arrays</h3>
+<p><code>object[] __args</code> gives you all arguments at once. In an Infix, Harmony writes changed elements back <strong>even without <code>ref</code></strong>. You cannot replace the whole array with <code>ref object[]</code>. The receiver of the call is not part of the array.</p>
+<p>You can inject the inner array and the outer array together in two cases: the inner call has no <code>ref</code>, <code>out</code> or <code>in</code> parameters, or the outer method has no arguments. In all other cases, the two write-backs could disagree about the same storage, so Harmony rejects the combination. An array together with a typed writer, or with a boxed value that Harmony copies back, can cause the same conflict.</p>
+<p>If you only want to observe one scope, use typed parameters by value. If you want to edit both scopes, use typed <code>ref</code> parameters. Injections that only observe, or that write to different storage, stay valid. Do not keep <code>__args</code> for later calls. Values that cannot be boxed, such as pointers and <code>Span&lt;T&gt;</code>, need typed parameters.</p>
+<h3 id="supported-calls-and-failures">Supported calls and failures</h3>
+<p>An Infix leaves the call as it is. Normal <code>call</code> and <code>callvirt</code> instructions keep their dispatch behavior, and patches on the called method still run. Calls on concrete structs work too, including <code>constrained.</code> instance calls.</p>
+<p>Some operations cannot be selected:</p>
+<ul>
+<li>indirect calls (<code>calli</code>)</li>
+<li>constructor initialization via <code>call</code>, such as a <code>base(...)</code> call</li>
+<li>tail calls and varargs calls</li>
+<li>loading the address of a field</li>
+<li>writes to a readonly field</li>
+<li>instance fields of structs</li>
+</ul>
+<p>Static fields of structs and reads of readonly fields are supported. Typed pointers and byref-like values work without boxing. C# <code>delegate*</code> signatures do not work. See <a href="patching-infix-limits.html">Limits</a> for the details.</p>
+<p>If patching fails, the previous state of the method stays in place. Harmony does not apply a part of your patches. And when you inspect or unpatch a method, that includes all three kinds of Infix patches.</p>
+<p>Some rules concern several copies of Harmony in one process:</p>
+<ul>
+<li>An older Harmony that cannot read the Infix patches of a method refuses to rebuild that method. When the last Infix is removed, the method only has ordinary patches again. This does not make a mod that needs the new API types run with an old Harmony only.</li>
+<li>If several Harmony assemblies update the same method, apply those updates one at a time. Do not update a method from its own <code>Prepare</code> method or its own transpiler.</li>
+<li>For assemblies with the same name and version, see <a href="patching-infix-limits.html#assemblies-that-look-identical-to-the-loader">loader limits</a>.</li>
+</ul>
+<h2 id="iterators-and-async-methods">Iterators and async methods</h2>
+<p>The code of an iterator or an async method usually does not run in the method you see. The compiler moves it into a generated method. This has its own page: <a href="patching-infix-async.html">Infix in iterators and async methods</a>.</p>
+<div id="generated-bodies-and-captured-variables"></div>
+<p>An Infix can follow the code into the generated method and read the variables that the compiler captured. See <a href="patching-infix-async.html#select-the-generated-body">select the generated body</a> and <a href="patching-infix-async.html#read-and-change-captured-variables">read and change captured variables</a>.</p>
+<div id="keep-patch-owned-values-across-await-and-yield"></div>
+<p>An Infix can also keep its own values across <code>yield</code> and <code>await</code>. See <a href="patching-infix-async.html#keep-your-own-values-across-await-and-yield">keep your own values across await and yield</a>.</p>
 <h2 id="optional-patch-body-inlining-and-authoring-recipes">Optional patch-body inlining and authoring recipes</h2>
-<p><code>[HarmonyInline]</code> asks Harmony to copy a small patch body into the Infix wrapper. Unsupported bodies keep a normal call. Enable patch debugging or <code>Harmony.DEBUG</code> to see why it falls back.</p>
-<p>Inlining can change stack traces and is not a promise of faster code. Measure it. If you later change Harmony patches on the callback itself, rebuild the outer method to refresh it.</p>
-<p>See <a href="patching-infix-authoring.html">recipes and instruction edits</a> for owner groups and <code>CodeMatcher</code> examples. Public <code>InlineSignature</code> helps transpilers inspect <code>calli</code> signatures; it does not make function pointers Infix targets.</p>
+<p>With <code>[HarmonyInline]</code>, you ask Harmony to copy the body of a small patch method into the patched method instead of calling it. If Harmony cannot inline a body, it keeps the normal call. To see the reason, turn on patch debugging or <code>Harmony.DEBUG</code>.</p>
+<p>Inlining can change stack traces, and it is not a promise of faster code. Measure it. If you later change the Harmony patches on the patch method itself, rebuild the outer method so that it gets the new body.</p>
+<p>For groups of patches that you add and remove together, and for <code>CodeMatcher</code> examples, see <a href="patching-infix-authoring.html">recipes and instruction edits</a>. The public <code>InlineSignature</code> helps a transpiler to inspect a <code>calli</code> signature. It does not make function pointers targets for an Infix.</p>
 
 </article>
 

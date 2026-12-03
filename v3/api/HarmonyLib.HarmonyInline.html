@@ -6,7 +6,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="Class HarmonyInline | Harmony 3 ">
       
-      <meta name="description" content="Allows inlining an inner patch body; unsupported bodies keep a normal call">
+      <meta name="description" content="Annotation to allow Harmony to copy the body of an inner patch method into the patched method (a body that cannot be inlined keeps its normal call)">
       <link rel="icon" href="../images/harmony-logo.png">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -103,7 +103,7 @@ Class HarmonyInline  <a class="header-action link-secondary" title="View source"
   <dl><dt>Assembly</dt><dd>0Harmony.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>Allows inlining an inner patch body; unsupported bodies keep a normal call</p>
+  <div class="markdown summary"><p>Annotation to allow Harmony to copy the body of an inner patch method into the patched method (a body that cannot be inlined keeps its normal call)</p>
 </div>
   <div class="markdown conceptual"></div>
 
@@ -143,7 +143,7 @@ public sealed class HarmonyInline : Attribute</code></pre>
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/Attributes.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Sets the optional inner patch inlining hint</p>
+  <div class="markdown level1 summary"><p>An annotation that allows or forbids the inlining of an inner patch method</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -154,7 +154,7 @@ public sealed class HarmonyInline : Attribute</code></pre>
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>enabled</code> <span class="xref">bool</span></dt>
-    <dd><p>True permits inlining; false keeps the normal call</p>
+    <dd><p>True allows inlining, false keeps the normal call</p>
 </dd>
   </dl>
 
@@ -180,7 +180,7 @@ public sealed class HarmonyInline : Attribute</code></pre>
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/Attributes.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Whether eligible inner patch bodies may be copied</p>
+  <div class="markdown level1 summary"><p>True if Harmony may inline the body of the inner patch method</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 

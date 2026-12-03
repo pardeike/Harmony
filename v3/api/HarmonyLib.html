@@ -6,7 +6,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="Namespace HarmonyLib | Harmony 3 ">
       
-      <meta name="description" content="Harmony patches existing .NET methods at runtime. Create a Harmony instance with your own owner ID, then use patch attributes or a PatchProcessor to install patches. Prefixes, postfixes and finalizers apply to a whole method. HarmonyInfix applies those same roles to selected operations inside a method; InnerMethod and InnerTarget describe targets for manual registration. Transpilers edit instructions directly, with CodeMatcher for matching and editing instruction sequences and InlineSignature for inspecting indirect calls. The types below form the API reference. For working examples and the rules shared by these APIs, start with the patching guide or the Infix guide.">
+      <meta name="description" content="Harmony changes existing .NET methods at runtime. To start, create a Harmony instance with an id that is unique to your mod. Then apply your patches, either with annotations or with a PatchProcessor. A prefix, a postfix or a finalizer applies to a whole method. With HarmonyInfix, you apply the same patch types to one operation inside a method. InnerMethod and InnerTarget describe such an operation when you patch manually. A transpiler changes the IL instructions of a method directly. CodeMatcher helps you to find and edit a sequence of instructions, and InlineSignature describes an indirect call. The types below are the API reference. For working examples and explanations, start with Choose a patch type or with the Infix guide.">
       <link rel="icon" href="../images/harmony-logo.png">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -94,9 +94,9 @@
 
   <h1 id="HarmonyLib" data-uid="HarmonyLib" class="text-break">Namespace HarmonyLib</h1>
   <div class="markdown level0 summary">
-<p>Harmony patches existing .NET methods at runtime. Create a <a class="xref" href="HarmonyLib.Harmony.html">Harmony</a> instance with your own owner ID, then use patch attributes or a <a class="xref" href="HarmonyLib.PatchProcessor.html">PatchProcessor</a> to install patches.</p>
-<p>Prefixes, postfixes and finalizers apply to a whole method. <a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a> applies those same roles to selected operations inside a method; <a class="xref" href="HarmonyLib.InnerMethod.html">InnerMethod</a> and <a class="xref" href="HarmonyLib.InnerTarget.html">InnerTarget</a> describe targets for manual registration. Transpilers edit instructions directly, with <a class="xref" href="HarmonyLib.CodeMatcher.html">CodeMatcher</a> for matching and editing instruction sequences and <a class="xref" href="HarmonyLib.InlineSignature.html">InlineSignature</a> for inspecting indirect calls.</p>
-<p>The types below form the API reference. For working examples and the rules shared by these APIs, start with the <a href="../articles/patching.html">patching guide</a> or the <a href="../articles/patching-infix.html">Infix guide</a>.</p>
+<p>Harmony changes existing .NET methods at runtime. To start, create a <a class="xref" href="HarmonyLib.Harmony.html">Harmony</a> instance with an id that is unique to your mod. Then apply your patches, either with annotations or with a <a class="xref" href="HarmonyLib.PatchProcessor.html">PatchProcessor</a>.</p>
+<p>A prefix, a postfix or a finalizer applies to a whole method. With <a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a>, you apply the same patch types to one operation inside a method. <a class="xref" href="HarmonyLib.InnerMethod.html">InnerMethod</a> and <a class="xref" href="HarmonyLib.InnerTarget.html">InnerTarget</a> describe such an operation when you patch manually. A transpiler changes the IL instructions of a method directly. <a class="xref" href="HarmonyLib.CodeMatcher.html">CodeMatcher</a> helps you to find and edit a sequence of instructions, and <a class="xref" href="HarmonyLib.InlineSignature.html">InlineSignature</a> describes an indirect call.</p>
+<p>The types below are the API reference. For working examples and explanations, start with <a href="../articles/patching.html">Choose a patch type</a> or with the <a href="../articles/patching-infix.html">Infix guide</a>.</p>
 </div>
   <div class="markdown level0 conceptual"></div>
   <div class="markdown level0 remarks"></div>
@@ -228,12 +228,12 @@ and then you can use array notation to add an operand and/or a name: <code>Call[
     </dl>
     <dl class="jumplist">
       <dt><a class="xref" href="HarmonyLib.HarmonyInfix.html">HarmonyInfix</a></dt>
-      <dd><p>Selects operations inside the outer patched method for an inner prefix, postfix, or finalizer</p>
+      <dd><p>Annotation to define the operation inside the outer method that an inner prefix, postfix or finalizer patches</p>
 </dd>
     </dl>
     <dl class="jumplist">
       <dt><a class="xref" href="HarmonyLib.HarmonyInline.html">HarmonyInline</a></dt>
-      <dd><p>Allows inlining an inner patch body; unsupported bodies keep a normal call</p>
+      <dd><p>Annotation to allow Harmony to copy the body of an inner patch method into the patched method (a body that cannot be inlined keeps its normal call)</p>
 </dd>
     </dl>
     <dl class="jumplist">
@@ -248,7 +248,7 @@ and then you can use array notation to add an operand and/or a name: <code>Call[
     </dl>
     <dl class="jumplist">
       <dt><a class="xref" href="HarmonyLib.HarmonyOuter.html">HarmonyOuter</a></dt>
-      <dd><p>Binds an Infix parameter to the containing outer method</p>
+      <dd><p>Annotation to make an injection of an inner patch method refer to the outer method instead of the inner operation</p>
 </dd>
     </dl>
     <dl class="jumplist">
@@ -308,28 +308,30 @@ and then you can use array notation to add an operand and/or a name: <code>Call[
     </dl>
     <dl class="jumplist">
       <dt><a class="xref" href="HarmonyLib.HarmonyUncheckedReferenceBinding.html">HarmonyUncheckedReferenceBinding</a></dt>
-      <dd><p>Skip reference-type compatibility checks for one patch callback, including references produced by boxing.</p>
+      <dd><p>Annotation to turn off the type checks of reference types for the injections of one patch method (including values that get boxed)</p>
 </dd>
     </dl>
     <dl class="jumplist">
       <dt><a class="xref" href="HarmonyLib.InlineSignature.html">InlineSignature</a></dt>
-      <dd><p>A mutable signature used as the operand of a <code>calli</code> instruction.
-Parameter and return entries are <span class="xref">System.Type</span>, nested <a class="xref" href="HarmonyLib.InlineSignature.html">InlineSignature</a>, or <a class="xref" href="HarmonyLib.InlineSignature.ModifierType.html">InlineSignature.ModifierType</a> objects.</p>
+      <dd><p>A mutable representation of an inline signature, similar to Mono.Cecil's CallSite.
+It is the operand of a <code>calli</code> instruction and can be used by transpilers.
+A parameter or return entry is a <span class="xref">System.Type</span>, a nested <a class="xref" href="HarmonyLib.InlineSignature.html">InlineSignature</a> or a <a class="xref" href="HarmonyLib.InlineSignature.ModifierType.html">InlineSignature.ModifierType</a></p>
 </dd>
     </dl>
     <dl class="jumplist">
       <dt><a class="xref" href="HarmonyLib.InlineSignature.ModifierType.html">InlineSignature.ModifierType</a></dt>
-      <dd><p>A mutable type with an optional <code>modopt</code> or required <code>modreq</code> modifier.</p>
+      <dd><p>A mutable representation of a parameter type with an attached type modifier,
+similar to Mono.Cecil's OptionalModifierType / RequiredModifierType and C#'s modopt / modreq</p>
 </dd>
     </dl>
     <dl class="jumplist">
       <dt><a class="xref" href="HarmonyLib.InnerMethod.html">InnerMethod</a></dt>
-      <dd><p>Selects call occurrences of an exact method or explicit generic family inside an outer method</p>
+      <dd><p>Occurrences of a method that is called inside some outer method</p>
 </dd>
     </dl>
     <dl class="jumplist">
       <dt><a class="xref" href="HarmonyLib.InnerTarget.html">InnerTarget</a></dt>
-      <dd><p>Selects occurrences of a member operation or literal load inside an outer method</p>
+      <dd><p>Occurrences of an operation (a call, a property or field access, a construction or a literal) inside some outer method</p>
 </dd>
     </dl>
     <dl class="jumplist">
@@ -339,7 +341,7 @@ Parameter and return entries are <span class="xref">System.Type</span>, nested <
     </dl>
     <dl class="jumplist">
       <dt><a class="xref" href="HarmonyLib.MethodBodyPatching.html">MethodBodyPatching</a></dt>
-      <dd><p>Connects Harmony's existing patch construction to an optional method-body source and installer.</p>
+      <dd><p>Lets a runtime host install patched methods itself, instead of Harmony's detour</p>
 </dd>
     </dl>
     <dl class="jumplist">
@@ -432,12 +434,12 @@ Enums
     </dl>
     <dl class="jumplist">
       <dt><a class="xref" href="HarmonyLib.InfixOuterBody.html">InfixOuterBody</a></dt>
-      <dd><p>Selects the containing method body searched by an Infix</p>
+      <dd><p>Specifies the method body in which an Infix searches for its target</p>
 </dd>
     </dl>
     <dl class="jumplist">
       <dt><a class="xref" href="HarmonyLib.InnerTargetKind.html">InnerTargetKind</a></dt>
-      <dd><p>The operation selected by an Infix declaration</p>
+      <dd><p>Specifies the type of operation that an Infix patches</p>
 </dd>
     </dl>
     <dl class="jumplist">

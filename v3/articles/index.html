@@ -93,51 +93,53 @@
           
 <h1 id="guides">Guides</h1>
 
-<p>Install Harmony and choose a patch type, or jump to the feature you need.</p>
+<p>If you are new to Harmony, read the first three pages in order. After that, pick the page for the patch type or the topic you need.</p>
 <h2 id="start-here">Start here</h2>
 <ul>
-<li><a href="intro.html">Introduction</a>: how Harmony works and what your runtime needs to support.</li>
-<li><a href="basics.html">Install and apply patches</a>: add the library, register patches, and remove them.</li>
-<li><a href="patching.html">Choose a patch type</a>: find the right API for the change you want to make.</li>
-<li><a href="new.html">What's new in v3</a>: Infix, generated bodies, state across await and yield, and runtime hosts.</li>
+<li><a href="intro.html">Introduction</a>: what Harmony does and what your runtime must support.</li>
+<li><a href="basics.html">Install and apply patches</a>: add the library, apply your patches and remove them again.</li>
+<li><a href="patching.html">Choose a patch type</a>: find the patch type that fits the change you want to make.</li>
+<li><a href="new.html">What's new in v3</a>: Infix, iterators and async methods, .NET 11 and runtime hosts.</li>
 </ul>
 <h2 id="patch-methods">Patch methods</h2>
 <ul>
-<li><a href="patching-prefix.html">Prefix</a>: change arguments, supply a result, or skip the original.</li>
-<li><a href="patching-postfix.html">Postfix</a>: read or change the result after completion or a skip.</li>
-<li><a href="patching-finalizer.html">Finalizer</a>: run cleanup on success or failure and handle exceptions.</li>
-<li><a href="reverse-patching.html">Reverse patch</a>: call a frozen copy of an implementation from your own stub.</li>
+<li><a href="patching-prefix.html">Prefix</a>: run code before the original, change its arguments or skip it.</li>
+<li><a href="patching-postfix.html">Postfix</a>: run code after the original and read or change its result.</li>
+<li><a href="patching-finalizer.html">Finalizer</a>: run cleanup code after success or failure and handle exceptions.</li>
+<li><a href="reverse-patching.html">Reverse patch</a>: call a copy of an original method through your own stub.</li>
 </ul>
 <h2 id="infix">Infix</h2>
 <ul>
-<li><a href="patching-infix.html">Patch an operation</a>: apply prefixes, postfixes, and finalizers inside a method.</li>
-<li><a href="patching-infix-authoring.html">Recipes and instruction edits</a>: insert, replace, or remove operations and manage groups of patches.</li>
-<li><a href="patching-infix-limits.html">Limits and unusual cases</a>: understand selection, argument scope, and state lifetime.</li>
+<li><a href="patching-infix.html">Patch an operation</a>: apply a prefix, postfix or finalizer to one operation inside a method.</li>
+<li><a href="patching-infix-async.html">Iterators and async methods</a>: patch code that the compiler moved, and keep values across <code>yield</code> and <code>await</code>.</li>
+<li><a href="patching-infix-authoring.html">Recipes and instruction edits</a>: insert, replace or remove instructions and manage groups of patches.</li>
+<li><a href="patching-infix-limits.html">Limits and unusual cases</a>: what an Infix cannot select and where it can surprise you.</li>
 </ul>
 <h2 id="transpilers">Transpilers</h2>
 <ul>
-<li><a href="patching-transpiler.html">Rewrite instructions</a>: edit a method's compiled instructions.</li>
-<li><a href="patching-transpiler-codes.html">CodeInstruction</a>: work with operands, labels, and exception boundaries.</li>
-<li><a href="patching-transpiler-matcher.html">CodeMatcher</a>: find instruction patterns and edit them.</li>
+<li><a href="patching-transpiler.html">Rewrite instructions</a>: change the IL code of a method, with a tutorial.</li>
+<li><a href="patching-transpiler-codes.html">CodeInstruction</a>: work with operands, labels and exception boundaries.</li>
+<li><a href="patching-transpiler-matcher.html">CodeMatcher</a>: find a sequence of instructions and edit it.</li>
 </ul>
 <h2 id="coordinate-your-patches">Coordinate your patches</h2>
 <ul>
-<li><a href="annotations.html">Annotations and targets</a>: declare target methods and organize patch classes.</li>
-<li><a href="patching-injections.html">Injected values</a>: access arguments, results, instances, and shared state.</li>
-<li><a href="priorities.html">Ordering and priorities</a>: control the order of patches from different authors.</li>
-<li><a href="execution.html">Execution flow</a>: see how Harmony combines the patches on a method.</li>
-<li><a href="patching-auxiliary.html">Prepare, target, and clean up</a>: control patch installation with helper methods.</li>
+<li><a href="annotations.html">Annotations and targets</a>: tell Harmony which methods you patch and organize your patch classes.</li>
+<li><a href="patching-injections.html">Injected values</a>: get arguments, results, instances and state into your patch methods.</li>
+<li><a href="patching-injection-checks.html">Injection checks</a>: what Harmony checks when you patch, and how you turn a check off.</li>
+<li><a href="priorities.html">Ordering and priorities</a>: control the order of your patches and the patches of other mods.</li>
+<li><a href="execution.html">Execution flow</a>: see how Harmony combines all patches of a method.</li>
+<li><a href="patching-auxiliary.html">Prepare, target, and clean up</a>: take part in the patching with helper methods.</li>
 </ul>
 <h2 id="extend-harmony">Extend Harmony</h2>
 <ul>
-<li><a href="hosting.html">Host Harmony in a runtime</a>: let a runtime that replaces method bodies install patches instead of the detour.</li>
+<li><a href="hosting.html">Host Harmony in a runtime</a>: for runtimes that replace method bodies themselves and want to install the patches without the detour.</li>
 </ul>
 <h2 id="reference-guides">Reference guides</h2>
 <ul>
-<li><a href="utilities.html">Reflection and logging</a>: find members, read private values, and write diagnostic logs.</li>
-<li><a href="patching-edgecases.html">Runtime edge cases</a>: account for inlining, generics, and native methods.</li>
+<li><a href="utilities.html">Reflection and logging</a>: find members, read private values and write a log file.</li>
+<li><a href="patching-edgecases.html">Runtime edge cases</a>: inlining, generics, native methods and other things that can get in your way.</li>
 </ul>
-<p>For public types, signatures, and parameters, use the <a href="../api/index.html">API reference</a>.</p>
+<p>For types, signatures and parameters, use the <a href="../api/index.html">API reference</a>.</p>
 
 </article>
 

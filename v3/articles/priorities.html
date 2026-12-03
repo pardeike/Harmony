@@ -94,18 +94,20 @@
 <h1 id="ordering-and-priorities">Ordering and priorities</h1>
 
 <div id="priorities"></div>
-<p>Load order is not execution order. A mod loaded last can add a patch that runs first. Use these annotations to control ordering:</p>
+<p>Many mods can patch the same method, so the order of their patches matters. With Harmony, that order is not the order in which the mods were loaded. A mod that comes last can still add a patch that runs first. You control this with annotations on your patch methods:</p>
 <ul>
 <li><p><strong>[HarmonyPriority(int)]</strong>
-Sets this patch's priority. Defaults to <code>Priority.Normal</code> (400).</p>
+Sets the priority of this patch. A patch with a higher priority runs earlier. Defaults to <code>Priority.Normal</code> (400).</p>
 </li>
 <li><p><strong>[HarmonyBefore(string[])]</strong>
-Runs this patch before patches owned by any of the given Harmony IDs.</p>
+Runs this patch before the patches that belong to any of the given Harmony ids.</p>
 </li>
 <li><p><strong>[HarmonyAfter(string[])]</strong>
-Runs this patch after patches owned by any of the given Harmony IDs.</p>
+Runs this patch after the patches that belong to any of the given Harmony ids.</p>
 </li>
 </ul>
+<p>Harmony orders each patch type on its own. So a priority compares a prefix only with other prefixes, a postfix only with other postfixes, and so on. <code>HarmonyBefore</code> and <code>HarmonyAfter</code> can override the order that the priorities give.</p>
+<p>There is one fixed rule for postfixes. Those that return <code>void</code> run before all <a href="patching-postfix.html#pass-through-postfixes">pass-through postfixes</a>, whatever their priorities are.</p>
 <p>Example:</p>
 <p>Given the following method:</p>
 <pre><code class="lang-csharp" name="example">class Foo
@@ -141,7 +143,8 @@ class MyPatch
     static void Postfix(ref string __result) =&gt; __result = &quot;new secret 2&quot;;
 }
 </code></pre>
-<p>a call to <code>Foo.Bar()</code> would return &quot;new secret 2&quot; because both plugins register their Postfix with the same priority and so the second Postfix overrides the result of the first one. As an author of Plugin 1, you could rewrite your code to</p>
+<p>a call to <code>Foo.Bar()</code> returns &quot;new secret 2&quot;, if Plugin 1 patches first. Both plugins use the same priority for their postfix. So the postfix of Plugin 2, which was added later, runs second and overrides the result of the first one.</p>
+<p>As the author of Plugin 1, you can change that. Rewrite your code to</p>
 <pre><code class="lang-csharp" name="example">void Main_Plugin1b()
 {
     var harmony = new Harmony(&quot;net.example.plugin1&quot;);
@@ -156,8 +159,8 @@ class MyPatch
     static void Postfix(ref string __result) =&gt; __result = &quot;new secret 1&quot;;
 }
 </code></pre>
-<p>This runs after <code>net.example.plugin2</code>, changing the result last. Alternatively, <code>[HarmonyPriority(Priority.Low)]</code> puts Plugin 1 after Plugin 2's normal-priority postfix.</p>
-<p>All priority annotations are also valid on the class. This will define the priorities for all contained patch methods at the same time.</p>
+<p>Now your postfix runs after the one from <code>net.example.plugin2</code>. For a postfix, running last means that you have the final say about the result. Alternatively, you could annotate your postfix with <code>[HarmonyPriority(Priority.Low)]</code>. That also puts it after the postfix of Plugin 2, which has normal priority.</p>
+<p>All priority annotations are also valid on the class. They then apply to all patch methods in that class at the same time.</p>
 
 </article>
 

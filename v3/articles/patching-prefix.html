@@ -101,9 +101,9 @@
 <li>skip the original method and prefixes that alter its input/result</li>
 <li>set custom state that can be recalled in the postfix</li>
 </ul>
-<p><img src="../images/note.png" alt="note"> Returning <code>false</code> skips the original and later prefixes that Harmony considers able to affect it. A prefix returning <code>bool</code>, or taking writable or reference-type arguments, normally falls in that group. The injections <code>__instance</code>, <code>__originalMethod</code>, and <code>__state</code> are exceptions to the argument check. Other prefixes still run, as do postfixes and finalizers. This is a signature check, not an analysis of what your code does.</p>
 <p>See the <a href="patching.html#runtime-flow">runtime flow</a> for how prefixes, postfixes, and finalizers fit together.</p>
 <h2 id="reading-and-changing-arguments">Reading and changing arguments</h2>
+<p>To read an argument of the original, repeat it in your prefix with the same name. If you also want to change it, add the <code>ref</code> keyword:</p>
 <pre><code class="lang-csharp" name="example">public class OriginalCode
 {
     public void Test(int counter, string name)
@@ -121,10 +121,13 @@ class Patch
         name = &quot;test&quot;; // write with ref keyword
     }
 }
-</code></pre><h2 id="changing-the-result-and-skipping-the-original">Changing the result and skipping the original</h2>
-<p>Use <code>ref __result</code> to supply a result, then skip the original so it does not overwrite your value. Its type must match the original return type or be assignable from it.</p>
-<p>Return <code>false</code> to skip the original. Return <code>true</code> to let later prefixes decide whether it runs.</p>
-<p><img src="../images/note.png" alt="note"> Skip the original when you mean to replace its behavior. For small changes, a postfix or transpiler often works better alongside other mods.</p>
+</code></pre>
+<p>With this patch, every call to <code>Test</code> logs its <code>counter</code>. The original then receives <code>&quot;test&quot;</code> as its <code>name</code>, whatever the caller passed.</p>
+<p>Arguments are not the only thing you can get this way. The page <a href="patching-injections.html">Injected values</a> lists everything Harmony can hand to your patch.</p>
+<h2 id="changing-the-result-and-skipping-the-original">Changing the result and skipping the original</h2>
+<p>A prefix runs before the original, so there is no result yet. But the prefix can supply one. Add <code>ref __result</code> to its parameters and assign your value. The type must match the return type of the original or be assignable from it.</p>
+<p>Setting the result is only half of the work. If the original still runs, it overwrites your value. So you have to skip the original too. To do that, give your prefix the return type <code>bool</code>. If it returns <code>false</code>, Harmony skips the original. If it returns <code>true</code>, the prefixes after yours decide whether the original runs.</p>
+<p><img src="../images/note.png" alt="note"> Skip the original only if you really want to replace what it does. For a small change or a side effect, a postfix or a transpiler is the better choice. They let several mods change the same original without a fight over how it should behave.</p>
 <pre><code class="lang-csharp" name="example">public class OriginalCode
 {
     public string GetName() =&gt; name; // ...
@@ -136,11 +139,12 @@ class Patch
     static bool Prefix(ref string __result)
     {
         __result = &quot;test&quot;;
-        return true; // make sure you only skip if really necessary
+        return false; // skip the original so that it cannot overwrite your result
     }
 }
 </code></pre>
-<p>The prefix's boolean return controls execution; it is not the original method's result:</p>
+<p>With this patch, <code>GetName()</code> always returns <code>&quot;test&quot;</code>, and the code of the original never runs.</p>
+<p>In the next example, it is easy to confuse two booleans. The original returns a <code>bool</code> and so does the prefix, but they mean different things. The return value of the prefix only decides whether the original runs. The result of the original travels through <code>__result</code>:</p>
 <pre><code class="lang-csharp" name="example">public class OriginalCode
 {
     public bool IsFullAfterTakingIn(int i) =&gt; DoSomeExpensiveCalculation() &gt; i;
@@ -159,9 +163,24 @@ class Patch
         return true; // make sure you only skip if really necessary
     }
 }
-</code></pre><h2 id="passing-state-between-prefix-and-postfix">Passing state between prefix and postfix</h2>
-<p>Set <code>__state</code> using <code>ref</code> or <code>out</code> in a prefix, then read it in a postfix. Use your own type to group several values.</p>
-<p><img src="../images/note.png" alt="note"> Both patches must be in the same class: Harmony uses that class to identify their shared state.</p>
+</code></pre>
+<p>As a result, <code>IsFullAfterTakingIn(7)</code> returns <code>true</code> right away, without the expensive calculation. <code>IsFullAfterTakingIn(3)</code> runs the original as before.</p>
+<h2 id="what-a-skip-does-to-other-patches">What a skip does to other patches</h2>
+<p>Your prefix is usually not the only one on a method. So what happens to the others when a prefix returns <code>false</code>?</p>
+<p>Harmony skips the original. It also skips those later prefixes that could affect the original. All other prefixes still run, and so do all postfixes and finalizers.</p>
+<p>Harmony cannot know what your code does, so it only looks at the signature of each prefix. This is a signature check, not an analysis of your code. A prefix counts as able to affect the original if</p>
+<ul>
+<li>it returns <code>bool</code>, or</li>
+<li>it has a parameter with <code>ref</code> or <code>out</code>, or</li>
+<li>it has a parameter of a reference type, like a class or <code>string</code></li>
+</ul>
+<p>The injections <code>__instance</code>, <code>__originalMethod</code> and <code>__state</code> are exceptions. They never count in this check. For an <a href="patching-infix.html">Infix</a>, the same is true for <code>__originalMember</code>.</p>
+<p>For example, <code>static void Prefix(int counter)</code> always runs. It returns nothing and only receives a copy of a number. <code>static void Prefix(string name)</code> does not run after a skip, because <code>string</code> is a reference type.</p>
+<p>This gives you a simple way to run code at the start of a method even when another mod skips the original. Write a prefix that returns <code>void</code> and only takes value types by value.</p>
+<h2 id="passing-state-between-prefix-and-postfix">Passing state between prefix and postfix</h2>
+<p>Sometimes your postfix needs something that only your prefix knows, for example the moment when the method started. For this, Harmony gives you <code>__state</code>. Declare it with <code>ref</code> or <code>out</code> in the prefix and assign your value. Then declare it in the postfix to read the value again. You choose the type. If you need more than one value, create a type of your own and pass that.</p>
+<p><img src="../images/note.png" alt="note"> This only works if the prefix and the postfix are in the same class. Harmony uses that class to find the state they share.</p>
+<p>The following example measures how long the original takes:</p>
 <pre><code class="lang-csharp" name="example">public class OriginalCode
 {
     public void Test(int counter, string name)
@@ -189,6 +208,8 @@ class Patch
     }
 }
 </code></pre>
+<p>The prefix creates a <code>Stopwatch</code> and starts it. The postfix receives the same <code>Stopwatch</code>, stops it and writes the elapsed time to the log.</p>
+
 </article>
 
         <div class="contribution d-print-none">
