@@ -196,7 +196,7 @@ var patches = Harmony.GetPatchInfo(original);
 if (patches is null) return; // not patched
 
 // get a summary of all different Harmony ids involved
-FileLog.Log(&quot;all owners: &quot; + string.Join(&quot;, &quot;, patches.Owners));
+FileLog.Log(&quot;all owners: &quot; + string.Join(&quot;, &quot;, [.. patches.Owners]));
 
 // get info about all Prefixes (same for Postfixes, Transpilers and Finalizers)
 foreach (var patch in patches.Prefixes)
