@@ -216,7 +216,6 @@ postfix: False, False
 [HarmonyInfix(&quot;Missing value&quot;, Positions = new[] { -1 })]
 </code></pre>
 <p>For an indexer, give the types of its index parameters. Leave out the type of the value that the setter receives. For a constructor, leave out the argument types to look for a parameterless constructor.</p>
-<p><img src="../images/note.png" alt="note"> If the type also has a static constructor, the annotation can fail with an ambiguous match. To select the parameterless instance constructor, use <a href="patching-infix-authoring.html#add-an-infix-without-annotations">manual patching</a> and create an <code>InnerTarget</code> from <code>AccessTools.DeclaredConstructor(typeof(Thing))</code>.</p>
 <p>Each kind of operation has different things that you can inject:</p>
 <table>
 <thead>
