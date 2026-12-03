@@ -101,9 +101,9 @@
 </div>
 <h2 id="prerequisites">Prerequisites</h2>
 <p>Harmony works with all languages that compile to <a href="https://wikipedia.org/wiki/Common_Intermediate_Language">CIL</a>, the intermediate byte code of .NET and <a href="https://wikipedia.org/wiki/Mono_(software)">Mono</a>. Most people write their patches in C#, but you don't have to.</p>
-<p>Harmony 3 supports .NET 11 in addition to the runtimes it supported before. .NET 11 has a new kind of async method. See <a href="patching-edgecases.html#runtime-async-in-net-11">runtime async</a> to learn which of those methods you can patch and when your patches run.</p>
+<p>Harmony 3 supports .NET 11 in addition to the runtimes it supported before.</p>
 <p>There is one hard requirement. Harmony builds new methods on the fly, so the runtime must allow it to generate and execute code. For a Unity game, this depends on the scripting backend and the target platform. A game that uses IL2CPP is compiled ahead of time and has no <code>System.Reflection.Emit</code>. The patching that this documentation describes needs a compatible managed runtime. See <a href="https://docs.unity3d.com/6000.0/Documentation/Manual/scripting-restrictions.html">Unity's scripting restrictions</a> for details.</p>
-<h3 id="bootstrapping-and-injection">Bootstrapping and Injection</h3>
+<h3 id="bootstrapping-and-injection">Bootstrapping and injection</h3>
 <p>Harmony does not bring your code into an application. If the application is not designed to run foreign code, you need a way to execute at least the few lines that start the patching. This is usually done with a loader. Here are some common loaders (the list is incomplete):</p>
 <ul>
 <li><a href="https://github.com/NeighTools/UnityDoorstop">Unity Doorstop</a></li>
@@ -117,7 +117,7 @@
 <p>Some games support user dlls directly. They usually call them mods. <a href="https://rimworldwiki.com/wiki/Modding_Tutorials">RimWorld</a> is such a game. It loads your assembly for you, so you need no loader.</p>
 <h3 id="dependencies">Dependencies</h3>
 <p>Harmony needs a few other libraries to do its work. The standard <code>Lib.Harmony</code> package merges them into one single dll, so you have only one file to care about. The <code>Lib.Harmony.Thin</code> package keeps them separate, in case you want to supply them yourself. In both cases, choose a target framework that your application supports. See <a href="../index.html#getting-started">Getting Started</a>.</p>
-<h2 id="altering-functionality-patching">Altering functionality (Patching)</h2>
+<h2 id="altering-functionality-patching">Altering functionality (patching)</h2>
 <p>In general, if you want to change an application that you have no source code for, you have two principles to choose from:</p>
 <ol>
 <li>Alter dll files on disk</li>
@@ -146,7 +146,7 @@
 <li>combine patches from multiple authors on the same method without conflicts</li>
 </ul>
 <p>If you want to see how these pieces fit together, read <a href="patching.html#runtime-flow">how a patched method runs</a> before you choose a patch type.</p>
-<h2 id="hello-world-example">Hello World Example</h2>
+<h2 id="hello-world-example">Hello world example</h2>
 <p>Let's look at a complete example. This is the original code of some game. <code>DoSomething</code> counts up while the game is running and returns ten times the counter:</p>
 <pre><code class="lang-csharp" name="example">public class SomeGameClass
 {
@@ -249,6 +249,8 @@ public class MyPatcher
 <li><p>You cannot add fields to classes and you cannot extend enums (they get compiled into numbers).</p>
 </li>
 <li><p>Patching generic methods or methods in generic classes is tricky and might not work as expected.</p>
+</li>
+<li><p>.NET 11 has a new kind of async method. See <a href="patching-edgecases.html#runtime-async-in-net-11">runtime async</a> to learn which of those methods you can patch and when your patches run.</p>
 </li>
 </ul>
 

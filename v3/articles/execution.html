@@ -247,7 +247,7 @@ public static void SimpleFinalizer(ref R result) { }
 public static Exception EditFinalizer(Exception ex, ref R result) =&gt; ex;
 </code></pre>
 <p>Look at the <code>catch</code> block. Harmony calls the finalizers there if an exception arrives before all of them have finished. That is how it guarantees that they run, also when the original throws. In the <code>catch</code> block, Harmony ignores an exception that a finalizer throws and continues with the next finalizer.</p>
-<p>This has one side effect. If no exception occurred so far and a finalizer then throws, the <code>catch</code> block starts the list of finalizers again from the beginning. Those that already ran now run a second time. So write your finalizer in a way that tolerates this.</p>
+<p><img src="../images/note.png" alt="note"> If a finalizer throws on the success path, Harmony starts the list of finalizers again from the beginning in the <code>catch</code> block. Write your finalizer so it can run twice in one call.</p>
 
 </article>
 

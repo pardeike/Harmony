@@ -108,15 +108,14 @@ Runs this patch after the patches that belong to any of the given Harmony ids.</
 </ul>
 <p>Harmony orders each patch type on its own. So a priority compares a prefix only with other prefixes, a postfix only with other postfixes, and so on. <code>HarmonyBefore</code> and <code>HarmonyAfter</code> can override the order that the priorities give.</p>
 <p>There is one fixed rule for postfixes. Those that return <code>void</code> run before all <a href="patching-postfix.html#pass-through-postfixes">pass-through postfixes</a>, whatever their priorities are.</p>
-<p>Example:</p>
-<p>Two plugins patch the same method of a game. Each plugin is its own assembly, and its <code>PatchAll</code> applies the patch classes of that assembly only.</p>
-<p>Given the following method in the code of the game. <code>Bar</code> is private, so only the game itself calls it. The patches still reach it, because Harmony finds it by its name:</p>
+<p>Suppose two plugins patch the same method of a game. Each plugin is its own assembly and passes that assembly to <code>PatchAll</code>.</p>
+<p>The game calls its private method <code>Foo.Bar()</code>. Harmony can patch it by name:</p>
 <pre><code class="lang-csharp" name="example">public class Foo
 {
     static string Bar() =&gt; &quot;secret&quot;;
 }
 </code></pre>
-<p>and <strong>Plugin 1</strong></p>
+<p>Plugin 1 adds a postfix that changes the result to &quot;new secret 1&quot;:</p>
 <pre><code class="lang-csharp" name="example">void Main_Plugin1()
 {
     var harmony = new Harmony(&quot;net.example.plugin1&quot;);
@@ -130,7 +129,7 @@ class MyPatch
     static void Postfix(ref string __result) =&gt; __result = &quot;new secret 1&quot;;
 }
 </code></pre>
-<p>and <strong>Plugin 2</strong></p>
+<p>Plugin 2 adds a postfix that changes the result to &quot;new secret 2&quot;:</p>
 <pre><code class="lang-csharp" name="example">void Main_Plugin2()
 {
     var harmony = new Harmony(&quot;net.example.plugin2&quot;);
@@ -144,8 +143,8 @@ class MyPatch
     static void Postfix(ref string __result) =&gt; __result = &quot;new secret 2&quot;;
 }
 </code></pre>
-<p>when the game calls <code>Foo.Bar()</code>, it gets &quot;new secret 2&quot;, if Plugin 1 patches first. Both plugins use the same priority for their postfix. So the postfix of Plugin 2, which was added later, runs second and overrides the result of the first one.</p>
-<p>As the author of Plugin 1, you can change that. Rewrite your code to</p>
+<p>If Plugin 1 patches first, the game gets &quot;new secret 2&quot;. Both postfixes have the same priority. Plugin 2 added its postfix later, so that postfix runs second and replaces the result of the first one.</p>
+<p>If you write Plugin 1, you can tell Harmony to run your postfix after Plugin 2's postfix:</p>
 <pre><code class="lang-csharp" name="example">void Main_Plugin1b()
 {
     var harmony = new Harmony(&quot;net.example.plugin1&quot;);
@@ -162,7 +161,7 @@ class MyPatch
 </code></pre>
 <p>Now your postfix runs after the one from <code>net.example.plugin2</code>. For a postfix, running last means that you have the final say about the result. Alternatively, you could annotate your postfix with <code>[HarmonyPriority(Priority.Low)]</code>. That also puts it after the postfix of Plugin 2, which has normal priority.</p>
 <p>All priority annotations are also valid on the class. They then apply to all patch methods in that class at the same time. A patch method can still have its own. Its <code>HarmonyBefore</code> or <code>HarmonyAfter</code> list then replaces the list of the class. For the priority, Harmony uses the higher value of the two.</p>
-<p>The <code>HarmonyBefore</code> and <code>HarmonyAfter</code> rules of several mods can form a circle, for example when two mods each want to run before the other. Harmony cannot satisfy all of them. It then ignores as many of these rules as necessary, so that it can still sort the patches.</p>
+<p>The <code>HarmonyBefore</code> and <code>HarmonyAfter</code> rules of several mods can form a circle. For example, two mods might each ask to run before the other. When the rules prevent Harmony from sorting the remaining patches, it drops an unresolved rule and tries again. It can also drop a rule for a patch that is waiting on the circle.</p>
 
 </article>
 

@@ -128,7 +128,7 @@
 <pre><code class="lang-csharp" name="example">var harmony = new Harmony(&quot;com.company.project.product&quot;);
 </code></pre>
 <p>The id must be unique and should be in reverse domain notation. Harmony attaches this id to all patches you apply. That way, everybody can find out who patched a method. It also lets other authors run their patches before or after yours by referring to your id.</p>
-<h3 id="debug-log">Debug Log</h3>
+<h3 id="debug-log">Debug log</h3>
 <p>If you want to know what Harmony does while it patches, or see the IL code it produces, you can turn on the debug log. Set Harmony's global <code>DEBUG</code> flag to true and Harmony logs many details that help you find mistakes in your patches:</p>
 <pre><code class="lang-csharp" name="example">Harmony.DEBUG = true;
 </code></pre>
@@ -154,34 +154,7 @@ harmony.PatchAll(assembly);
 <li><code>PatchAllUncategorized(assembly)</code> applies only the classes without a category</li>
 <li><code>PatchAll(assembly)</code> ignores categories and applies everything</li>
 </ul>
-<p>Older code calls these methods without an assembly and lets Harmony find it. Those overloads are deprecated. They still work, but the compiler gives you a warning that names the replacement:</p>
-<table>
-<thead>
-<tr>
-<th>Deprecated call</th>
-<th>Explicit assembly</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>harmony.PatchAll()</code></td>
-<td><code>harmony.PatchAll(assembly)</code></td>
-</tr>
-<tr>
-<td><code>harmony.PatchAllUncategorized()</code></td>
-<td><code>harmony.PatchAllUncategorized(assembly)</code></td>
-</tr>
-<tr>
-<td><code>harmony.PatchCategory(category)</code></td>
-<td><code>harmony.PatchCategory(assembly, category)</code></td>
-</tr>
-<tr>
-<td><code>harmony.UnpatchCategory(category)</code></td>
-<td><code>harmony.UnpatchCategory(assembly, category)</code></td>
-</tr>
-</tbody>
-</table>
-<p>Here is why. To find your assembly, Harmony has to look at the call stack and ask &quot;who called me?&quot;. The runtime is free to inline methods and to turn calls into tail calls. Both can remove your method from the stack. Harmony makes sure that its own entry points are not inlined, but it cannot keep your frames on the stack and it cannot reliably get them back afterward. If Harmony then picks the wrong assembly, it can miss your patches. So pass the assembly yourself and don't rely on stack inspection.</p>
+<p>If you are updating code that calls these methods without an assembly, see <a href="#deprecated-assembly-overloads">Deprecated assembly overloads</a>.</p>
 <h3 id="manual-patching">Manual patching</h3>
 <p>If you want more control, use <code>Patch()</code>. It takes the original method and any combination of prefix, postfix, transpiler and finalizer. Each of them is optional and comes wrapped in a <code>HarmonyMethod</code> object. In the example, <code>TheClass</code> and <code>TheMethod</code> stand for the game code, and the two patch classes with <code>SomeMethod</code> stand for your own prefix and postfix:</p>
 <pre><code class="lang-csharp" name="example">// add null checks to the following lines, they are omitted for clarity
@@ -276,7 +249,7 @@ harmony.Unpatch(original, HarmonyPatchType.Prefix, harmony.Id);
 
 // all prefixes on the original method, no matter who added them:
 // harmony.Unpatch(original, HarmonyPatchType.Prefix);
-</code></pre><h2 id="controlling-filelog-with-environment-variables">Controlling FileLog with Environment Variables</h2>
+</code></pre><h2 id="controlling-filelog-with-environment-variables">Controlling FileLog with environment variables</h2>
 <p>Sometimes you cannot change the code to turn on logging, or you want the log somewhere else. For this, Harmony reads the following environment variables. Set them before you start the application:</p>
 <table>
 <thead>
@@ -311,6 +284,35 @@ export HARMONY_LOG_FILE=/path/to/harmony.log.txt
 <p>To disable the default file output instead:</p>
 <pre><code class="lang-bash">export HARMONY_NO_LOG=1
 </code></pre>
+<h2 id="deprecated-assembly-overloads">Deprecated assembly overloads</h2>
+<p>Older code calls these methods without an assembly and lets Harmony find it. Those overloads are deprecated. They still work, but the compiler gives you a warning that names the replacement:</p>
+<table>
+<thead>
+<tr>
+<th>Deprecated call</th>
+<th>Explicit assembly</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>harmony.PatchAll()</code></td>
+<td><code>harmony.PatchAll(assembly)</code></td>
+</tr>
+<tr>
+<td><code>harmony.PatchAllUncategorized()</code></td>
+<td><code>harmony.PatchAllUncategorized(assembly)</code></td>
+</tr>
+<tr>
+<td><code>harmony.PatchCategory(category)</code></td>
+<td><code>harmony.PatchCategory(assembly, category)</code></td>
+</tr>
+<tr>
+<td><code>harmony.UnpatchCategory(category)</code></td>
+<td><code>harmony.UnpatchCategory(assembly, category)</code></td>
+</tr>
+</tbody>
+</table>
+<p>To find your assembly, Harmony asks the runtime which method called it. The runtime can inline methods or use tail calls, both of which can remove the expected caller from the stack. Harmony keeps its own methods from being inlined, but it cannot keep your caller on the stack. If Harmony picks the wrong assembly, it can miss your patches. Pass the assembly yourself so Harmony knows where to look.</p>
 
 </article>
 

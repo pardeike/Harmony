@@ -160,11 +160,8 @@
 <h4 id="patches-need-to-be-static">Patches need to be static</h4>
 <p>Patch methods must be static. The stub of a <a href="reverse-patching.html">reverse patch</a> is the only exception. The reason is that many mods can patch the same original. Whenever someone adds or removes a patch, Harmony builds the method again with the patches of everybody. To do that, it stores a reference to each static patch method. It does not create instances of your patch class and it does not keep any.</p>
 <p>So where do you keep your data? If a value belongs to one call of the patched method and has to travel between patches in the same class, use <code>__state</code>. A static field is shared by all calls. Use a static field when you want exactly that, not for a value that each call needs on its own.</p>
-<h4 id="commonly-unsupported-use-cases">Commonly unsupported use cases</h4>
-<p>Harmony only patches within the current AppDomain.</p>
-<p>Currently, support for generic types and methods is experimental and can give unexpected results. See <a href="patching-edgecases.html#generics">Edge Cases</a> for more information.</p>
-<p>If the runtime has already inlined a call into another method, that call can bypass your patch. See <a href="patching-edgecases.html#inlining">Inlining</a>.</p>
-<h2 id="patch-class">Patch Class</h2>
+<p>See <a href="#commonly-unsupported-use-cases">Commonly unsupported use cases</a> if you are unsure whether Harmony can patch your method.</p>
+<h2 id="patch-class">Patch class</h2>
 <p>With manual patching, your patch methods can live in any class you like, because you point Harmony to them yourself. With annotations, you group them in a patch class and Harmony finds them for you.</p>
 <p><strong>Layout</strong>
 The class can be static or not, public or private. It doesn't matter. To make Harmony find it, mark it with <code>[HarmonyPatch]</code>. You use annotations to describe the target as well, which is the original method you want to patch. Inside the class, you define your patches as static methods. Harmony recognizes them by a special name such as <code>Prefix</code>, or by an attribute such as <code>[HarmonyPrefix]</code>. It is common to have fields and helper methods in the class too.</p>
@@ -237,6 +234,10 @@ class Patch
 <li>handle exceptions and suppress them</li>
 <li>handle exceptions and alter them</li>
 </ul>
+<h2 id="commonly-unsupported-use-cases">Commonly unsupported use cases</h2>
+<p>Harmony only patches within the current AppDomain.</p>
+<p>Currently, support for generic types and methods is experimental and can give unexpected results. See <a href="patching-edgecases.html#generics">runtime edge cases</a> for more information.</p>
+<p>If the runtime has already inlined a call into another method, that call can bypass your patch. See <a href="patching-edgecases.html#inlining">Inlining</a>.</p>
 
 </article>
 

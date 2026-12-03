@@ -216,7 +216,7 @@ CodeMatch.GetsProperty(() =&gt; default(Character).Health)
 CodeMatch.SetsProperty(typeof(Character).Property(&quot;Health&quot;))
 </code></pre>
 <p>The lambda only names the member. It never runs, so an expression like <code>default(Character).health</code> is safe.</p>
-<p>There is one thing to know about overridden properties. C# compiles a call to an overridden property as a call to the accessor of the base declaration. To match such a call, pass the property of the base type or use a lambda.</p>
+<p>For an ordinary virtual property call, C# uses the accessor of the base declaration in the IL. To match that call, pass the base property or use a lambda. If the code calls an override directly, pass the property that declares the accessor named in the IL. For example, if <code>C</code> inherits <code>B</code> and <code>B</code> overrides <code>A.Health</code>, a call to <code>base.Health</code> in <code>C</code> names the accessor in <code>B</code>.</p>
 
 </article>
 

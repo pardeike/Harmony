@@ -109,9 +109,12 @@
 </code></pre>
 <p>Such bodies need more care. You have to keep the exception regions, the branch destinations and the instruction prefixes correct. It is not enough to move every exception marker onto an instruction that you insert. If Infix supports the operation, use an Infix and let Harmony handle this.</p>
 <h2 id="insert-before-and-after-a-match">Insert before and after a match</h2>
-<p>This recipe surrounds the first call to <code>Tick</code> with a call to <code>Before</code> and a call to <code>After</code>. Take the method <code>Probe.ThreeCalls</code>, which calls <code>Tick</code> three times. Without the transpiler, a call to it records <code>tick, tick, tick</code> in <code>Probe.Events</code>. To try the recipe, apply it to that method:</p>
-<pre><code class="lang-csharp">harmony.Patch(Recipes.Method(nameof(Probe.ThreeCalls)),
-	transpiler: new HarmonyMethod(typeof(Recipes), nameof(Recipes.AroundFirst)));
+<p>This recipe surrounds the first call to <code>Tick</code> with a call to <code>Before</code> and a call to <code>After</code>. Take the method <code>Probe.ThreeCalls</code>, which calls <code>Tick</code> three times. Without the transpiler, a call to it records <code>tick, tick, tick</code> in <code>Probe.Events</code>. To try the recipe, apply it to that method. The method <code>ApplyAroundFirst</code> in the example file does that:</p>
+<pre><code class="lang-csharp" name="apply">public static void ApplyAroundFirst(Harmony harmony)
+{
+    _ = harmony.Patch(Method(nameof(Probe.ThreeCalls)),
+        transpiler: new HarmonyMethod(typeof(Recipes), nameof(AroundFirst)));
+}
 </code></pre>
 <p>After that, a call records <code>before, tick, after, tick, tick</code>. This is the transpiler:</p>
 <pre><code class="lang-csharp" name="around">public static IEnumerable&lt;CodeInstruction&gt; AroundFirst(IEnumerable&lt;CodeInstruction&gt; instructions)

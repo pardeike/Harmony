@@ -118,6 +118,7 @@ public class Patch
 {
     [HarmonyReversePatch]
     [HarmonyPatch(typeof(OriginalCode), &quot;Test&quot;)]
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public static void MyTest(object instance, int counter, string name) =&gt;
         // its a stub so it has no initial content
         throw new NotImplementedException(&quot;It's a stub&quot;);
@@ -130,7 +131,7 @@ class Main
         Patch.MyTest(originalInstance, 100, &quot;hello&quot;);
 }
 </code></pre>
-<p>The body of the stub is not important, because Harmony replaces it. The example just throws an exception in it.</p>
+<p>Harmony replaces the body of the stub. In this example, the stub throws until you apply the reverse patch. Mark the stub with <code>MethodImplOptions.NoInlining</code> so that callers still call it after Harmony replaces its body.</p>
 <p>The reverse patch is applied like every other annotated patch, with <code>harmony.PatchAll(assembly)</code> for your whole assembly or with <code>harmony.CreateClassProcessor(typeof(Patch)).Patch()</code> for this class. If you call <code>MyTest</code> before that, you get the <code>NotImplementedException</code> of the stub. After that, the call runs the code of <code>OriginalCode.Test</code> on the instance that you pass as the first argument. In the example, <code>originalInstance</code> stands for an object of <code>OriginalCode</code> that you already have, for example from a field of the game. The class is private, so the stub declares it as <code>object</code>.</p>
 <h2 id="types-of-reverse-patches">Types of reverse patches</h2>
 <p>A reverse patch has one of two types.</p>
@@ -146,6 +147,7 @@ class Main
 
 public class Snapshot
 {
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public static int PriceSnapshot() =&gt;
         // its a stub so it has no initial content
         throw new NotImplementedException(&quot;It's a stub&quot;);
@@ -188,6 +190,7 @@ public class Patch
     //
     [HarmonyReversePatch]
     [HarmonyPatch(typeof(OriginalClass), &quot;SpecialCalculation&quot;)]
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public static string StringOperation(string original)
     {
         // This inner transpiler will be applied to the original and

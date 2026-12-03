@@ -95,7 +95,7 @@
 
 <div id="basic-transpiler-tutorial"></div>
 <p>This tutorial takes you through a complete transpiler, from the first look at the original method to the finished patch. It builds on the page <a href="patching-transpiler.html">Rewrite instructions</a>, which explains what a transpiler is and when Harmony runs it.</p>
-<p><em>Note: this tutorial uses a method from an older version of the game RimWorld. The techniques apply to any other game and to other .NET applications. The code and the paths of a current game version may differ.</em></p>
+<p><img src="../images/note.png" alt="note"> This tutorial uses a method from an older version of RimWorld. The techniques apply to other games and .NET applications. The code and paths may differ in your version.</p>
 <p>Writing a transpiler is harder than writing a prefix or a postfix. With a prefix, you write a method. With a transpiler, you write rules that rewrite the code of someone else. For that you need a good understanding of C#, and you need to know IL and its stack well enough to keep the result valid.</p>
 <p>In this tutorial, you first learn how to get to the IL code of an existing method and how to read the basics of it. After that, you write a transpiler that removes a section of that method. Chapter 6 lists references for the IL instructions. Take the time to read them. Without that knowledge, transpilers stay confusing.</p>
 <p><strong>Tutorial</strong></p>
@@ -107,7 +107,7 @@
 <code>C:\Program Files (x86)\Steam\steamapps\common\RimWorld\RimWorldWin_Data\Managed\Assembly-CSharp.dll</code></p>
 <p><strong>3) The original method</strong></p>
 <p>Search for <code>CheckForErrors</code> and select the one from <code>RimWorld.Dialog_FormCaravan</code>. The decompiler shows you its C# source.</p>
-<p><strong>4) Viewing IL Code</strong></p>
+<p><strong>4) View the IL code</strong></p>
 <p>So far, this is nothing new. Now switch the language of the decompiler from <code>C#</code> to <code>IL</code>. You should see something like this:</p>
 <pre><code>.method private hidebysig
 	instance bool CheckForErrors (
@@ -132,7 +132,7 @@
 	...
 </code></pre>
 <p>Switch between IL and C# a few times to get a feeling for how the two compare. Most of the time, the structure is similar. But sometimes the compiler moves things around. It can reverse the condition of an <code>if</code> statement, or place a block at the end of the method and jump to it. So the order of the source code is not always the order of the instructions.</p>
-<p><strong>5) IL Code Basics</strong></p>
+<p><strong>5) IL code basics</strong></p>
 <p>This looks scary, but it is actually simple. Ignore the header at the beginning. Each row that starts with <code>IL_</code> is one instruction, and an instruction has one or two parts. The first part is the <strong>opcode</strong>, which is the operation. The optional second part is the <strong>operand</strong>, which is the value that the operation works with. An operand can be many things: a number, a type, a field, a method, a label and more.</p>
 <p>The important thing to know is that IL works with a stack. Think of a deck of cards where you only deal with the top. You put a card on top, or you take one away from the top. Almost everything in IL happens this way, whether the code adds two numbers or calls a method. An instruction takes its inputs from the stack and puts its result back onto it.</p>
 <p>You don't need to know all the opcodes yet. Just look at this section of the method. It contains the words <code>reform</code>, <code>MassUsage</code> and <code>Message</code>, and that is how you can find it:</p>
@@ -179,7 +179,7 @@ IL_00ab: ret
 </ul>
 <p>That completes the <code>if</code> statement. The body of the block follows the same pattern. Instructions put values onto the stack, and calls and other operations consume them.</p>
 <p>At this point, you probably have two questions. Where can you look up all the IL opcodes and how they work? And how exactly does IL call a method?</p>
-<p><strong>6) IL Code reference</strong></p>
+<p><strong>6) IL code reference</strong></p>
 <p>Overview on Wikipedia:
 <a href="https://en.wikipedia.org/wiki/Common_Intermediate_Language">Common Intermediate Language</a> and <a href="https://en.wikipedia.org/wiki/List_of_CIL_instructions">List of CIL instructions</a></p>
 <p>Microsoft's <a href="https://learn.microsoft.com/en-us/dotnet/api/system.reflection.emit.opcodes">OpCodes reference</a> describes each instruction and what it does with the stack. Harmony's <code>CodeInstruction</code> uses these opcodes.</p>
@@ -208,7 +208,7 @@ call instance void Bar::Cool()
 <p><code>ldsfld</code> loads a static field, so it needs nothing from the stack. It puts <code>theFoo</code> onto the stack. <code>ldfld</code> takes that element and puts <code>theBar</code> there instead. The call then consumes <code>theBar</code> to call <code>Cool</code> on it, and it returns nothing. This leaves the stack in the same state as before.</p>
 <p>That leads to <strong>the single most important rule</strong> of IL code: keep the stack balanced. Each instruction needs the right number of elements on the stack, and they must have the right types. Never leave an element behind that nobody consumes. Never consume an element that is not there. And when two branches meet at the same instruction, both must arrive with compatible stacks. If you break this rule, you produce invalid IL.</p>
 <p>Now you can switch to Harmony. It looks complicated, but in essence it is simple data processing: instructions in, do something, instructions out. That is what Harmony calls a transpiler.</p>
-<p><strong>8) Harmony Transpiler</strong></p>
+<p><strong>8) The Harmony transpiler</strong></p>
 <p>The patch class for the example starts like this:</p>
 <pre><code class="lang-csharp">[HarmonyPatch(typeof(Dialog_FormCaravan))]
 [HarmonyPatch(&quot;CheckForErrors&quot;)]

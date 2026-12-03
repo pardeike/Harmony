@@ -96,7 +96,8 @@
 <div id="utilities"></div>
 <p>Harmony comes with a few helpers that make the daily work of a patch author easier. Two of them simplify reflection and one writes log files.</p>
 <h3 id="accesstools">AccessTools</h3>
-<p>To simplify reflection, Harmony has a helper class called <code>AccessTools</code>. Here are the most commonly used members:</p>
+<p>To simplify reflection, Harmony has a helper class called <code>AccessTools</code>. Suppose you need the private game method <code>Foo.Bar()</code> for a patch. <code>AccessTools.Method(typeof(Foo), &quot;Bar&quot;)</code> gives you the <code>MethodInfo</code> to pass to <code>harmony.Patch</code>. You can see this kind of lookup in <a href="patching-auxiliary.html#targetmethod">a patch that chooses its original in code</a>.</p>
+<p>Here are the most commonly used members:</p>
 <pre><code class="lang-csharp">public static readonly BindingFlags all
 public static Type TypeByName(string name)
 public static FieldInfo Field(Type type, string name)
@@ -176,7 +177,8 @@ void Test()
 </code></pre>
 <p>Most fields, properties and methods in that class hierarchy are private, but <code>Traverse</code> reaches all of them. It works with static members too and it caches its lookups. It also has built-in null protection. If one step in the chain meets <code>null</code>, <code>Traverse</code> passes <code>null</code> on, and <code>GetValue()</code> returns <code>null</code>. The typed <code>GetValue&lt;T&gt;()</code> then returns the default of <code>T</code>, for example <code>0</code> for an <code>int</code>. One more thing concerns structs. If a property returns a struct, <code>Traverse</code> works on a copy of it, and a value that you set in that copy does not reach the property.</p>
 <h3 id="filelog">FileLog</h3>
-<p>For quick and simple logging, Harmony has a class called <code>FileLog</code>. Here are its most commonly used methods:</p>
+<p>For quick logging, use <code>FileLog</code>. In the <a href="annotations.html#annotations">damage logging example</a>, the postfix calls <code>FileLog.Log</code> after the game changes a player's health. With the default log settings, calling <code>TakeDamage(30)</code> on a new player adds the line <code>damage 30, health is now 70</code> to <code>harmony.log.txt</code> on the desktop.</p>
+<p>Here are the most commonly used methods:</p>
 <pre><code class="lang-csharp">public static void Log(string str)
 // Appends str to the log, creating it if needed. The default is harmony.log.txt on the desktop.
 
@@ -186,7 +188,7 @@ public static void Reset()
 public static unsafe void LogBytes(long ptr, int len)
 // Same as Log(string str) but logs a hex dump and MD5 hash.
 </code></pre>
-<h4 id="environment-variables">Environment Variables</h4>
+<h4 id="environment-variables">Environment variables</h4>
 <p>See <a href="basics.html#controlling-filelog-with-environment-variables">Controlling FileLog with Environment Variables</a> for <code>HARMONY_DEBUG</code>, <code>HARMONY_NO_LOG</code> and <code>HARMONY_LOG_FILE</code>. <code>HARMONY_VALIDATE_STACK</code> is explained under <a href="patching-transpiler-codes.html#stack-depth">stack depth</a>.</p>
 
 </article>

@@ -98,7 +98,7 @@
 <ul>
 <li>access and edit the arguments of the original method</li>
 <li>set the result of the original method</li>
-<li>skip the original method and prefixes that alter its input/result</li>
+<li>skip the original method and later prefixes that could alter its input/result</li>
 <li>set custom state that can be recalled in the postfix</li>
 </ul>
 <p>See the <a href="patching.html#runtime-flow">runtime flow</a> for how prefixes, postfixes, and finalizers fit together.</p>
@@ -125,7 +125,7 @@ class Patch
 <p>With this patch, every call to <code>Test</code> logs its <code>counter</code>. The original then receives <code>&quot;test&quot;</code> as its <code>name</code>, whatever the caller passed.</p>
 <p>Arguments are not the only thing you can get this way. The page <a href="patching-injections.html">Injected values</a> lists everything Harmony can hand to your patch.</p>
 <h2 id="changing-the-result-and-skipping-the-original">Changing the result and skipping the original</h2>
-<p>A prefix runs before the original, so there is no result yet. But the prefix can supply one. Add <code>ref __result</code> to its parameters and assign your value. Give it the return type of the original, for example <code>ref string __result</code> if the original returns <code>string</code>.</p>
+<p>When a prefix runs, the original has not set a result. Your prefix can supply one. Add a parameter named <code>__result</code> with <code>ref</code> and give it the return type of the original. If the original returns <code>string</code>, declare that parameter as <code>ref string __result</code>. Assign your value to it.</p>
 <p>Setting the result is only half of the work. If the original still runs, it overwrites your value. So you have to skip the original too. To do that, give your prefix the return type <code>bool</code>. If it returns <code>false</code>, Harmony skips the original. If it returns <code>true</code>, the prefixes after yours decide whether the original runs.</p>
 <p><img src="../images/note.png" alt="note"> Skip the original only if you really want to replace what it does. For a small change or a side effect, a postfix or a transpiler is the better choice. They let several mods change the same original without a fight over how it should behave.</p>
 <pre><code class="lang-csharp" name="example">public class OriginalCode

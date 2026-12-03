@@ -128,7 +128,8 @@
 </tbody>
 </table>
 <h2 id="__result">__result</h2>
-<p>To access the return value of the original, add a parameter called <strong><code>__result</code></strong>. Give it the return type of the original. If that is a reference type, a type that it can be assigned to works too. A value type such as <code>int</code> can also be read as <code>object __result</code>, but not as an interface. If you want to <strong>change</strong> the result, declare it by reference, like <code>ref string __result</code>.</p>
+<p>To read the return value of the original, add a parameter called <strong><code>__result</code></strong>. Start with the return type of the original. If the original returns a reference type, you can also use a type it can be assigned to. For a value type such as <code>int</code>, you can read it as <code>object __result</code>. Harmony rejects an interface parameter for that value.</p>
+<p>To <strong>change</strong> the result, add <code>ref</code> and use the original's return type. For example, if the original returns a <code>string</code>, use <code>ref string __result</code>. If you use a wider reference type with <code>ref</code>, only write values that the original can return. For example, if the original returns a <code>string</code> and you use <code>ref object __result</code>, you can assign a string or <code>null</code> to it.</p>
 <p>Before the prefixes run, there is no result yet. <code>__result</code> then holds the default value of its type, which is <code>null</code> for a reference type.</p>
 <p>For an async method, <code>__result</code> is not the awaited value. It is the awaitable that the method declares, for example a <code>Task&lt;int&gt;</code>. A postfix runs as soon as the call returns, even if the task is still pending. It can replace the task with <code>ref Task&lt;int&gt; __result</code>. See <a href="patching-edgecases.html#runtime-async-in-net-11">Runtime async in .NET 11</a>.</p>
 <h2 id="__resultref">__resultRef</h2>
@@ -151,12 +152,12 @@
 <li>Each patch that receives <code>__args</code> sees the current values. That includes the changes that earlier patches and the original made.</li>
 <li>During one ordinary call, Harmony reuses the same array instance for all patches.</li>
 <li><code>ref object[] __args</code> is invalid.</li>
-<li>When you replace an element, use a value that the original argument can hold. For the <code>int</code> argument in the example, <code>2</code> works. <code>2L</code> is a <code>long</code> and fails when Harmony writes it back.</li>
-<li>Do not ask for <code>__args</code> and a <code>ref</code> parameter for the same argument in one patch. Harmony copies every element of the array back after the patch, and that can overwrite what you set through <code>ref</code>.</li>
-<li>Some arguments cannot go into an object array, for example pointers and byref-like values. For a method with such arguments, <code>__args</code> is invalid too. Use typed argument injection there.</li>
+<li>Some arguments cannot go into an object array, for example pointers and byref-like values. For a method with such arguments, use typed argument injection.</li>
 <li>An ordinary patch can also declare the array with a wider type by value, such as <code>object __args</code>.</li>
 </ul>
-<h2 id="method-arguments">method arguments</h2>
+<p><img src="../images/note.png" alt="note"> When you replace an element, use a value that the original argument can hold. For the <code>int</code> argument in the example, <code>2</code> works. <code>2L</code> is a <code>long</code> and fails when Harmony writes it back.</p>
+<p><img src="../images/note.png" alt="note"> If you use <code>__args</code>, avoid a <code>ref</code> parameter for the same argument in that patch. Harmony copies every element back after the patch returns. This can overwrite a value that you set through <code>ref</code>.</p>
+<h2 id="method-arguments">Method arguments</h2>
 <p>To access an argument of the original, repeat it in your patch with a matching parameter. To change it, add <code>ref</code>. Two rules apply:</p>
 <ul>
 <li>Start with the original argument's type. To read the argument, you can also use a type it can be assigned to, such as <code>object</code>. Harmony 3 also accepts reference types that might fit at runtime. If you use a wider reference type with <code>ref</code>, only write values that the original argument can hold. See <a href="#harmony-checks-injections-when-you-patch">the checks below</a>.</li>
