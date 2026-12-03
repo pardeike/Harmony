@@ -167,7 +167,7 @@ jobs:
           retention-days: 14
 
   coreclr:
-    name: ${{ matrix.old }} / ${{ matrix.framework }} ${{ matrix.backend }}
+    name: +v${{ matrix.old }} / ${{ matrix.framework }} ${{ matrix.backend }}
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     strategy:
@@ -221,7 +221,7 @@ jobs:
           retention-days: 14
 
   mono:
-    name: ${{ matrix.old }} / net472 Mono
+    name: +v${{ matrix.old }} / net472 Mono
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     strategy:
@@ -265,7 +265,7 @@ jobs:
           retention-days: 14
 
   framework:
-    name: 2.4.2 / net472 Fwk
+    name: +v2.4.2 / net472 Fwk
     runs-on: windows-2022
     timeout-minutes: 20
     steps:
