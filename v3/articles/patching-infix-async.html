@@ -94,7 +94,7 @@
 <h1 id="iterators-and-async-methods">Iterators and async methods</h1>
 
 <p>An iterator method with <code>yield</code> or an async method with <code>await</code> looks like one method in C#. For the runtime, it usually is not. The compiler moves your code into a hidden type, called a state machine, and its method <code>MoveNext</code>. The method you see creates the state machine. An async method without <code>yield</code> also starts it right away. An iterator, also an async one, starts when you ask for its first element. After that, <code>MoveNext</code> is called once for each step. A step runs up to the next <code>yield</code>, up to the next <code>await</code> that has to wait, or to the end of the method.</p>
-<p>For an <a href="patching-infix.html">Infix</a>, this changes three things:</p>
+<p>When the compiler creates a state machine, this changes three things for an <a href="patching-infix.html">Infix</a>:</p>
 <ul>
 <li>The operation you want to select is in <code>MoveNext</code> and not in the method you see.</li>
 <li>The arguments and local variables of that method can live in fields of the state machine.</li>

@@ -139,12 +139,9 @@
 <p>For example, a prefix with <code>out Stopwatch __state</code> starts a stopwatch. The postfix of the same class asks for <code>Stopwatch __state</code>, gets that same stopwatch and logs the elapsed time. The prefix page has the <a href="patching-prefix.html#passing-state-between-prefix-and-postfix">complete example</a>.</p>
 <h2 id="___fields">___fields</h2>
 <p>A parameter name that starts with <strong>three</strong> underscores gives you a field of the class that the original belongs to. <code>___someField</code> reads the field <code>someField</code>, even if it is private. For an instance field, Harmony reads it from the instance. A static field works too and needs no instance. To write to the field, use the <code>ref</code> keyword, like <code>ref string ___name</code>.</p>
-<p>A static original has no instance, but you can still ask for an instance field. Harmony then takes the first argument of the original as the instance. The same goes for an injected <a class="xref" href="../api/HarmonyLib.HarmonyDelegate.html">delegate</a> to an instance method. This only works if the first argument can hold the instance:</p>
-<ul>
-<li>a reference type argument that is declared as the declaring type, a related type or <code>object</code></li>
-<li>a value type argument of exactly the declaring type, by value or by <code>ref</code></li>
-</ul>
-<p>In all other cases, Harmony rejects the patch. Harmony 2 used the first argument without this check.</p>
+<p>For a static original, Harmony uses the first argument as the instance when you ask for an instance field. The same rule applies to an injected <a class="xref" href="../api/HarmonyLib.HarmonyDelegate.html">delegate</a> to an instance method. The first argument can be passed by value or by <code>ref</code>.</p>
+<p>If the declaring type or the first argument's type is a value type, the two types must match. If both are reference types, the argument must hold an instance that the field or delegate can use when the patch runs. For example, an argument declared as <code>object</code> can hold that instance.</p>
+<p>Harmony rejects the patch if there is no first argument. With the default checks, it also rejects a definite mismatch between reference types. Harmony 2 used the first argument without checking its type.</p>
 <h2 id="__args">__args</h2>
 <p>To access all arguments at once, add <strong><code>object[] __args</code></strong>. The array contains all arguments in the order of their declaration. The instance is not part of it. If you change an element of the array, Harmony updates the argument that belongs to it after your patch returns. You don't need <code>ref</code> for that.</p>
 <p>For example, suppose the original is <code>Move(int steps, string direction)</code>. Then <code>__args[0]</code> is <code>steps</code> and <code>__args[1]</code> is <code>direction</code>. If your prefix sets <code>__args[0] = 2</code>, a call of <code>Move(5, &quot;north&quot;)</code> moves two steps north.</p>
@@ -162,7 +159,7 @@
 <h2 id="method-arguments">method arguments</h2>
 <p>To access an argument of the original, repeat it in your patch with a matching parameter. To change it, add <code>ref</code>. Two rules apply:</p>
 <ul>
-<li>The type must be the type of the original argument or a type it can be assigned to, such as <code>object</code>. Harmony 3 also accepts a reference type that only might fit at runtime. See <a href="#harmony-checks-injections-when-you-patch">the checks below</a>.</li>
+<li>Start with the original argument's type. To read the argument, you can also use a type it can be assigned to, such as <code>object</code>. Harmony 3 also accepts reference types that might fit at runtime. If you use a wider reference type with <code>ref</code>, only write values that the original argument can hold. See <a href="#harmony-checks-injections-when-you-patch">the checks below</a>.</li>
 <li>The name must be the name of the original argument, or have the form <strong><code>__n</code></strong>, where <code>n</code> is the zero-based index of the argument. With argument annotations, you can also map an argument to a name of your choice.</li>
 </ul>
 <p>Sometimes an original argument has a name that Harmony uses for something else, like <code>__result</code>. In that case, use <code>ArgumentMode.Original</code>. It matches the exact, case-sensitive name of the argument and does not interpret it:</p>

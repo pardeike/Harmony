@@ -205,7 +205,7 @@ harmony.Patch(original, new HarmonyMethod(prefix), new HarmonyMethod(postfix));
 </code></pre>
 <p>A common mistake is a failed lookup. If reflection does not find the original or one of your patch methods, you get <code>null</code>. <code>Patch()</code> throws for an original that is <code>null</code>, and <code>new HarmonyMethod(patchMethod)</code> throws for a patch method that is <code>null</code>. So check what you get back. If you do not need one of the patch types, leave that argument out. The <code>GetMethod</code> calls in the example only find public methods. <a href="utilities.html#accesstools">AccessTools</a> finds private ones too and makes these lookups easier.</p>
 <h3 id="checking-for-existing-patches">Checking for existing patches</h3>
-<p>Harmony knows about every patch in the current AppDomain, yours and those of others. You can ask it in several ways.</p>
+<p>You can look up the patches on original methods in the current AppDomain, including patches from other mods. Harmony installs reverse patches on stubs and leaves them out of these results.</p>
 <p>To get all patched methods, call <code>GetAllPatchedMethods()</code>. A method stays in this list after you removed its last patch:</p>
 <pre><code class="lang-csharp" name="example">var originalMethods = Harmony.GetAllPatchedMethods();
 foreach (var method in originalMethods) { }

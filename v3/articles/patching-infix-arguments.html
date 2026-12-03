@@ -155,7 +155,7 @@
 <tr>
 <td><code>__state</code></td>
 <td>The state of this patch class for this execution of the operation</td>
-<td>Shared with the <code>__state</code> of the ordinary patches in this patch class</td>
+<td>Outer state for this patch class. See <a href="#capture-at-one-operation-use-at-another">sharing state</a></td>
 </tr>
 <tr>
 <td><code>__var_N</code></td>
@@ -218,7 +218,9 @@ public static class UnitPricePatch
 </code></pre>
 <p>Apply the patch with <code>harmony.CreateClassProcessor(typeof(UnitPricePatch)).Patch()</code>. After that, <code>Receipt.Line(&quot;apple&quot;, 3)</code> returns <code>apple: 6 (3 x 2)</code>. <code>Receipt.Line(&quot;pear&quot;, 1)</code> still returns <code>pear: 5</code>, because the patch only changes lines with a quantity above one.</p>
 <p>Each call of the outer method gets its own named locals, and they start with their default value. If the reading patch can run without the writing patch, handle that default. For more values, use more names.</p>
-<p>There are two limits. A postfix that runs later can replace a result that you captured, see <a href="patching-infix-limits.html#a-captured-result-can-later-be-replaced">captured results</a>. And an ordinary patch cannot use these named locals. To share state with an ordinary patch, use its <code>__state</code> and inject <code>[HarmonyOuter] __state</code> in the Infix. This works when both patches run in the same method body. A <a href="patching-edgecases.html#runtime-async-in-net-11">runtime-async method</a> in .NET 11 keeps the state of the call and the state of the body apart.</p>
+<p>A postfix that runs later can replace a result that you captured. See <a href="patching-infix-limits.html#a-captured-result-can-later-be-replaced">captured results</a>.</p>
+<p>An ordinary patch cannot use these named locals. To share state with an ordinary patch, use its <code>__state</code> and inject <code>[HarmonyOuter] __state</code> in the Infix. Both patches must run in the same method body and belong to the same patch class.</p>
+<p>A <a href="patching-edgecases.html#runtime-async-in-net-11">runtime-async method</a> in .NET 11 keeps the state of the call and the state of the body apart. If a <a href="hosting-generics.html">host installs a closed generic instantiation through its definition</a>, the ordinary patches on that instantiation use a separate <code>__state</code>, even when they run in the same body as the Infix.</p>
 <h2 id="mutable-argument-arrays">Mutable argument arrays</h2>
 <p><code>object[] __args</code> gives you all arguments at once. In an Infix, Harmony copies the elements back to the arguments after your patch returns, <strong>even without <code>ref</code></strong>. You cannot replace the whole array with <code>ref object[]</code>. The receiver of the call is not part of the array.</p>
 <p>You can inject the inner array and the outer array together in two cases: the inner call has no <code>ref</code>, <code>out</code> or <code>in</code> parameters, or the outer method has no arguments. Two parameters cannot both be called <code>__args</code>, so give the outer one another name: <code>object[] __args, [HarmonyOuter, HarmonyArgument(&quot;__args&quot;)] object[] outerArgs</code>. In all other cases, the two write-backs could disagree about the same storage, so Harmony rejects the combination. An array together with a typed writer, or with a boxed value that Harmony copies back, can cause the same conflict.</p>
