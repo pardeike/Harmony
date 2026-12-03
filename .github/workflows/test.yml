@@ -133,6 +133,24 @@ jobs:
       build_configuration: ${{matrix.build_configuration}}
       manual_build: ${{needs.variables.outputs.PREBUILD != 'true'}}
 
+  windows-mono:
+    name: Win Mono ${{matrix.architecture}}${{matrix.build_configuration && ''}}
+    needs: [variables, build-binaries]
+    strategy:
+      fail-fast: false
+      matrix:
+        # x86 Mono is left out. A detour does not fit into its smallest methods and damages the code behind them. See TODO.md.
+        architecture: ['x64']
+        target_framework: ${{fromJson((needs.variables.outputs.PARALLEL == 'true' && needs.variables.outputs.FRAMEWORK_TARGET_FRAMEWORKS) || '[""]')}}
+        build_configuration: ${{fromJson(needs.variables.outputs.BUILD_CONFIGURATIONS)}}
+    uses: ./.github/workflows/test-windows-mono.yml
+    with:
+      architecture: ${{matrix.architecture}}
+      target_framework: ${{matrix.target_framework}}
+      target_framework_array: ${{needs.variables.outputs.FRAMEWORK_TARGET_FRAMEWORKS}}
+      build_configuration: ${{matrix.build_configuration}}
+      manual_build: ${{needs.variables.outputs.PREBUILD != 'true'}}
+
   ubuntu-macos-x64-dotnet:
     name: ${{ matrix.image.os == 'ubuntu' && 'Ubuntu' || 'macOS' }} .NET ${{ matrix.architecture }}${{ matrix.build_configuration && '' }}
     needs: [variables, build-binaries]
@@ -235,7 +253,7 @@ jobs:
 
   test-results:
     name: Test Results
-    needs: [variables, windows-dotnet, windows-framework, ubuntu-macos-x64-dotnet, ubuntu-macos-arm64-dotnet, ubuntu-macos-x64-mono, ubuntu-macos-arm64-mono, ubuntu-hot-reload, compatibility]
+    needs: [variables, windows-dotnet, windows-framework, windows-mono, ubuntu-macos-x64-dotnet, ubuntu-macos-arm64-dotnet, ubuntu-macos-x64-mono, ubuntu-macos-arm64-mono, ubuntu-hot-reload, compatibility]
     if: always()
     uses: ./.github/workflows/test-result-upload.yml
     with:
@@ -243,7 +261,7 @@ jobs:
 
   cleanup-build-output:
     name: Cleanup Build Output
-    needs: [test-results, build-binaries, windows-dotnet, windows-framework, ubuntu-macos-x64-dotnet, ubuntu-macos-arm64-dotnet, ubuntu-macos-x64-mono, ubuntu-macos-arm64-mono, ubuntu-hot-reload, compatibility]
+    needs: [test-results, build-binaries, windows-dotnet, windows-framework, windows-mono, ubuntu-macos-x64-dotnet, ubuntu-macos-arm64-dotnet, ubuntu-macos-x64-mono, ubuntu-macos-arm64-mono, ubuntu-hot-reload, compatibility]
     runs-on: ubuntu-22.04
     if: always() && github.event_name != 'pull_request'
     permissions:

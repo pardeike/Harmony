@@ -31,7 +31,9 @@ jobs:
         if: always()
         with:
           check_name: Test Results ${{(inputs.experimental && '(Experimental)') || ''}}
-          files: "test-results/**/*.trx"
+          files: |
+            test-results/**/*.trx
+            test-results/**/*.xml
           fail_on: ${{(inputs.experimental && 'nothing') || 'test failures'}}
           action_fail: ${{!inputs.experimental}}
           check_run: ${{!inputs.experimental}}

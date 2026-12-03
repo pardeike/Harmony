@@ -83,6 +83,43 @@ try {
         $checks++
     }
 
+    # The Windows Mono lane reports in the NUnit 3 format.
+    $nunit = '<test-run total="2" passed="1" failed="0" inconclusive="0" skipped="1" end-time="2026-12-03 08:00:00Z"><test-suite><test-case result="Passed" /><test-case result="Skipped" /></test-suite></test-run>'
+    $nunitReports = [ordered]@{
+        'valid' = $nunit
+        'failed' = $nunit.Replace('passed="1" failed="0"', 'passed="0" failed="1"').Replace('result="Passed" />', 'result="Failed" />')
+        'hidden-failure' = $nunit.Replace('result="Skipped" />', 'result="Failed" />')
+        'unfinished' = $nunit.Replace(' end-time="2026-12-03 08:00:00Z"', '')
+        'missing-case' = $nunit.Replace('<test-case result="Skipped" />', '')
+        'zero-tests' = '<test-run total="0" passed="0" failed="0" inconclusive="0" skipped="0" end-time="2026-12-03 08:00:00Z" />'
+        'malformed' = '<test-run>'
+    }
+    foreach ($kind in $nunitReports.Keys) {
+        $report = Join-Path $temporary "nunit-$kind.xml"
+        [System.IO.File]::WriteAllText($report, $nunitReports[$kind])
+        if ((Test-NUnitSucceeded $report) -ne ($kind -eq 'valid')) { throw "Wrong NUnit verdict for $kind" }
+        $checks++
+    }
+    foreach ($kind in @('valid', 'failed')) {
+        $failed = $false
+        try {
+            Invoke-FrameworkChecks -Frameworks @('first') -ResultsDirectory $temporary -ResultPrefix 'nunit-check' -ResultExtension xml -Action {
+                param($currentFramework)
+                [System.IO.File]::WriteAllText((Join-Path $temporary "nunit-check-$currentFramework.xml"), $nunitReports[$kind])
+            }
+        } catch { $failed = $true }
+        if ($failed -ne ($kind -eq 'failed')) { throw "Wrong framework verdict for a $kind NUnit report" }
+        $checks++
+    }
+    $failed = $false
+    try { Invoke-TestProcess $pwsh ($pwshArguments + @('-NoProfile', '-Command', 'exit 3')) ([TimeSpan]::FromMinutes(1)) 'The exit probe' } catch { $failed = $true }
+    if (-not $failed) { throw 'A nonzero process exit passed' }
+    $failed = $false
+    try { Invoke-TestProcess $pwsh ($pwshArguments + @('-NoProfile', '-Command', 'Start-Sleep 60')) ([TimeSpan]::FromSeconds(2)) 'The timeout probe' } catch { $failed = $true }
+    if (-not $failed) { throw 'A hanging process passed' }
+    Invoke-TestProcess $pwsh ($pwshArguments + @('-NoProfile', '-Command', 'exit 0')) ([TimeSpan]::FromMinutes(1)) 'The success probe'
+    $checks++
+
     # Real native exits must survive PowerShell scriptblock/function boundaries and later successful invocations.
     foreach ($failureAt in @('', 'first', 'middle', 'last')) {
         foreach ($checkReports in @($false, $true)) {

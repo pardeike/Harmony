@@ -17,9 +17,10 @@ namespace HarmonyLibTests.Patching
 		static int Original() => 17;
 		static readonly MethodInfo original = AccessTools.DeclaredMethod(typeof(GeneratedAssemblyLoading), nameof(Original));
 
-		static Type EmitIdentity(AssemblyBuilder assembly, string name)
+		static Type EmitIdentity(AssemblyBuilder assembly)
 		{
-			var type = assembly.DefineDynamicModule(name).DefineType("Identity", TypeAttributes.Public);
+			// Mono on Windows checks a module name as a file name. The names under test contain characters that a file name cannot have.
+			var type = assembly.DefineDynamicModule("Identity").DefineType("Identity", TypeAttributes.Public);
 			var calls = type.DefineField("Calls", typeof(int), FieldAttributes.Public | FieldAttributes.Static);
 			var finalizer = type.DefineMethod("Finalizer", MethodAttributes.Public | MethodAttributes.Static, typeof(void), Type.EmptyTypes);
 			var il = finalizer.GetILGenerator();
@@ -35,7 +36,7 @@ namespace HarmonyLibTests.Patching
 		{
 #if NETFRAMEWORK
 			var assembly = AppDomain.CurrentDomain.DefineDynamicAssembly(new AssemblyName { Name = name }, AssemblyBuilderAccess.Run);
-			return EmitIdentity(assembly, name).GetMethod("Finalizer");
+			return EmitIdentity(assembly).GetMethod("Finalizer");
 #else
 			var bytes = SaveIdentity(name, out var source);
 			for (var attempt = 0; source.IsAlive && attempt < 10; attempt++)
@@ -56,7 +57,7 @@ namespace HarmonyLibTests.Patching
 		{
 			// ALC resolution cannot return a live Reflection.Emit assembly. Use a real plugin-shaped artifact.
 			var assembly = AssemblyBuilder.DefineDynamicAssembly(new AssemblyName { Name = name }, AssemblyBuilderAccess.RunAndCollect);
-			source = new WeakReference(EmitIdentity(assembly, name).Assembly);
+			source = new WeakReference(EmitIdentity(assembly).Assembly);
 			var directory = TestTools.GetAssemblyTempDirectory();
 			var path = Path.Combine(directory, "identity.dll");
 			try

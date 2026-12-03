@@ -29,6 +29,8 @@
     <PackageReference Condition="'$(TargetFramework)'=='net8.0' Or '$(TargetFramework)'=='net9.0' Or '$(TargetFramework)'=='net10.0' Or '$(TargetFramework)'=='net11.0'" Include="Microsoft.NET.Test.Sdk" Version="18.9.0" />
     
     <PackageReference Include="NUnit" Version="3.14.0" />
+    <!-- VSTest starts its test host on .NET Framework on Windows. NUnitLite lets .github/scripts/MonoRunner.cs run the tests under mono.exe. -->
+    <PackageReference Condition="'$(TargetFrameworkIdentifier)'=='.NETFramework'" Include="NUnitLite" Version="3.14.0" />
     <PackageReference Condition="'$(TargetFramework)'=='netcoreapp3.0'" Include="NUnit3TestAdapter" Version="4.3.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

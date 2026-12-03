@@ -9,7 +9,7 @@ inputs:
     description: 'The architecture to use'
     required: true
   runtime-type:
-    description: 'Values: "dotnet", "mono", "fx"'
+    description: 'Values: "dotnet", "mono", "fx", "fx-2025"'
     required: true
   target_framework:
     description: 'The target framework to use'
@@ -31,6 +31,7 @@ runs:
         name: ${{(inputs.experimental == 'true' && 'experimental-') || ''}}test-results-${{inputs.runtime-type}}-${{inputs.os}}-${{inputs.architecture}}${{inputs.target_framework && format('-{0}', inputs.target_framework) || ''}}-${{inputs.build_configuration}}
         path: |
           TestResults/*.trx
+          TestResults/*.xml
         if-no-files-found: warn
         retention-days: 1
         compression-level: 0

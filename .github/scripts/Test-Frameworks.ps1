@@ -42,23 +42,77 @@ function Test-TrxSucceeded([string]$Path) {
     }
 }
 
+# NUnitLite writes an NUnit 3 report. The same rules apply as for a TRX report.
+function Test-NUnitSucceeded([string]$Path) {
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $false }
+    try {
+        $document = [System.Xml.XmlDocument]::new()
+        $document.XmlResolver = $null
+        $document.Load((Resolve-Path -LiteralPath $Path).Path)
+        $run = $document.SelectSingleNode('/test-run')
+        if (-not $run -or -not $run.GetAttribute('end-time')) { return $false }
+        $counts = @{}
+        foreach ($name in @('total', 'passed', 'failed', 'inconclusive', 'skipped')) {
+            $value = 0L
+            if (-not [long]::TryParse($run.GetAttribute($name), [ref]$value) -or $value -lt 0) { return $false }
+            $counts[$name] = $value
+        }
+        if ($counts.passed -le 0 -or $counts.failed -ne 0) { return $false }
+        $cases = $run.SelectNodes('//test-case')
+        $passed = @($cases | Where-Object { $_.GetAttribute('result') -eq 'Passed' }).Count
+        $unexpected = @($cases | Where-Object { $_.GetAttribute('result') -notin @('Passed', 'Skipped', 'Inconclusive') }).Count
+        return $cases.Count -eq $counts.total -and $passed -eq $counts.passed `
+            -and ($counts.passed + $counts.inconclusive + $counts.skipped) -eq $counts.total -and $unexpected -eq 0
+    } catch {
+        return $false
+    }
+}
+
+# A test process that hangs must not hold the job until its timeout.
+function Invoke-TestProcess([string]$FileName, [string[]]$Arguments, [TimeSpan]$Timeout, [string]$Name, [string]$WorkingDirectory) {
+    $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+    $startInfo.FileName = $FileName
+    $startInfo.UseShellExecute = $false
+    if ($WorkingDirectory) { $startInfo.WorkingDirectory = $WorkingDirectory }
+    foreach ($argument in $Arguments) {
+        [void]$startInfo.ArgumentList.Add($argument)
+    }
+
+    $process = [System.Diagnostics.Process]::Start($startInfo)
+    if (-not $process.WaitForExit([int]$Timeout.TotalMilliseconds)) {
+        try {
+            $process.Kill($true)
+        } catch {
+            $process.Kill()
+        }
+        $process.WaitForExit()
+        throw "Timed out after $($Timeout.TotalMinutes) minutes waiting for $Name."
+    }
+
+    if ($process.ExitCode -ne 0) {
+        throw "$Name exited $($process.ExitCode)"
+    }
+}
+
 # Every framework runs even after an earlier failure. Test invocations must also produce their own completed report.
 function Invoke-FrameworkChecks(
     [string[]]$Frameworks,
     [scriptblock]$Action,
     [string]$Operation = 'Tests',
     [string]$ResultPrefix,
-    [string]$ResultsDirectory = 'TestResults'
+    [string]$ResultsDirectory = 'TestResults',
+    [ValidateSet('trx', 'xml')][string]$ResultExtension = 'trx'
 ) {
     if ($Frameworks.Count -eq 0) { throw "$Operation selected no target frameworks" }
     $failures = @()
     foreach ($framework in $Frameworks) {
         try {
-            $report = if ($ResultPrefix) { Join-Path $ResultsDirectory "$ResultPrefix-$framework.trx" }
+            $report = if ($ResultPrefix) { Join-Path $ResultsDirectory "$ResultPrefix-$framework.$ResultExtension" }
             # A previous attempt must not supply the success report for this invocation.
             if ($report -and (Test-Path -LiteralPath $report)) { Remove-Item -LiteralPath $report }
             & $Action $framework
-            if ($report -and -not (Test-TrxSucceeded $report)) {
+            $succeeded = if (-not $report) { $true } elseif ($ResultExtension -eq 'xml') { Test-NUnitSucceeded $report } else { Test-TrxSucceeded $report }
+            if (-not $succeeded) {
                 throw "Missing, incomplete or unsuccessful test results: $report"
             }
         } catch {

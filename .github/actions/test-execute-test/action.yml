@@ -11,7 +11,7 @@ inputs:
     description: 'The architecture to use'
     required: true
   runtime-type:
-    description: 'Values: "dotnet", "mono", "fx", "fx-2025". Windows runs "fx" and "fx-2025" on .NET Framework and has no Mono lane.'
+    description: 'Values: "dotnet", "mono", "fx", "fx-2025". Windows runs "fx" and "fx-2025" on .NET Framework.'
     required: true
   target_framework:
     description: 'The target framework to use'
@@ -81,7 +81,7 @@ runs:
       shell: pwsh
 
     - name: Perform Tests Windows FX
-      if: ${{inputs.os == 'windows' && inputs.runtime-type != 'dotnet'}}
+      if: ${{inputs.os == 'windows' && startsWith(inputs.runtime-type, 'fx')}}
       env:
         # Runtime detection tests compare against this.
         HARMONY_EXPECTED_RUNTIME: netframework
@@ -96,35 +96,9 @@ runs:
         )
         $testTimeout = [TimeSpan]::FromMinutes(5)
 
-        function Invoke-VSTest($fileName, [string[]]$arguments, $trxPath, $targetFramework) {
-          $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
-          $startInfo.FileName = $fileName
-          $startInfo.UseShellExecute = $false
-          foreach ($argument in $arguments) {
-            [void]$startInfo.ArgumentList.Add($argument)
-          }
-
-          $process = [System.Diagnostics.Process]::Start($startInfo)
-          if (-not $process.WaitForExit([int]$testTimeout.TotalMilliseconds)) {
-            try {
-              $process.Kill($true)
-            } catch {
-              $process.Kill()
-            }
-            $process.WaitForExit()
-            throw "Timed out after $($testTimeout.TotalMinutes) minutes waiting for $targetFramework tests."
-          }
-
-          if ($process.ExitCode -ne 0) {
-            throw "VSTest exited $($process.ExitCode) for $targetFramework"
-          }
-        }
-    
         Invoke-FrameworkChecks -Frameworks (ConvertFrom-Json '${{steps.test-args.outputs.target_frameworks}}') -ResultPrefix '${{inputs.os}}-${{inputs.architecture}}-${{inputs.runtime-type}}-${{inputs.build_configuration}}' -Action {
           param($target_framework)
           $trxFileName = "${{inputs.os}}-${{inputs.architecture}}-${{inputs.runtime-type}}-${{inputs.build_configuration}}-$target_framework.trx"
-          $trxPath = Join-Path "TestResults" $trxFileName
-          $testCommand = $vstest
           $testArguments = @(
             "HarmonyTests/bin/${{inputs.build_configuration}}/$target_framework/HarmonyTests.dll"
             "--framework:$target_framework"
@@ -134,7 +108,38 @@ runs:
           )
           $testArguments += "--"
           $testArguments += $runSettingsArgs
-          Invoke-VSTest -fileName $testCommand -arguments $testArguments -trxPath $trxPath -targetFramework $target_framework
+          Invoke-TestProcess $vstest $testArguments $testTimeout "VSTest for $target_framework"
+        }
+      shell: pwsh
+
+    - name: Get Program Files path for ${{inputs.architecture}}
+      if: ${{inputs.os == 'windows' && inputs.runtime-type == 'mono'}}
+      uses: ./.github/actions/get-program-files
+      id: get-program-files
+      with:
+        architecture: ${{inputs.architecture}}
+
+    - name: Perform Tests Windows Mono
+      if: ${{inputs.os == 'windows' && inputs.runtime-type == 'mono'}}
+      env:
+        # Runtime detection tests compare against this. A run on .NET Framework fails them.
+        HARMONY_EXPECTED_RUNTIME: mono
+      run: |
+        . ./.github/scripts/Test-Frameworks.ps1
+        # On Windows, VSTest starts its test host on .NET Framework, also when Mono runs VSTest. NUnitLite runs the tests inside mono.exe.
+        $monoRoot = "${{steps.get-program-files.outputs.path}}/Mono"
+        $mono = "$monoRoot/bin/mono.exe"
+        & $mono --version
+        $runnerSource = (Resolve-Path '.github/scripts/MonoRunner.cs').Path
+        $results = (Resolve-Path 'TestResults').Path
+        $prefix = '${{inputs.os}}-${{inputs.architecture}}-${{inputs.runtime-type}}-${{inputs.build_configuration}}'
+        Invoke-FrameworkChecks -Frameworks (ConvertFrom-Json '${{steps.test-args.outputs.target_frameworks}}') -ResultPrefix $prefix -ResultExtension xml -Action {
+          param($target_framework)
+          $bin = (Resolve-Path "HarmonyTests/bin/${{inputs.build_configuration}}/$target_framework").Path
+          $build = @("$monoRoot/lib/mono/4.5/mcs.exe", '-nologo', '-r:nunitlite.dll', '-r:nunit.framework.dll', '-out:MonoRunner.exe', $runnerSource)
+          Invoke-TestProcess $mono $build ([TimeSpan]::FromMinutes(2)) "The runner build for $target_framework" $bin
+          $test = @('--debug', 'MonoRunner.exe', 'HarmonyTests.dll', "--result=$(Join-Path $results "$prefix-$target_framework.xml")", '--noheader', '--nocolor')
+          Invoke-TestProcess $mono $test ([TimeSpan]::FromMinutes(5)) "Mono tests for $target_framework" $bin
         }
       shell: pwsh
       
