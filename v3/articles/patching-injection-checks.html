@@ -190,7 +190,7 @@ static void Prefix(A first, B second, MethodBase __originalMethod)
 <h2 id="mixed-harmony-versions">Mixed Harmony versions</h2>
 <p>Several copies of Harmony in one process share the information about all patches. That shared state has a format version:</p>
 <ul>
-<li>A method that has a patch with the unchecked option uses version 5.</li>
+<li>A method that has a patch with the unchecked option uses version 5. A runtime-async original uses version 6 instead.</li>
 <li>A second Harmony that knows the option keeps it when it rebuilds the method.</li>
 <li>An older Harmony rejects the state of such a method before it reads or updates its patches. That is intended. It cannot drop the option without anybody noticing.</li>
 <li>To get back to the format that the remaining patches need, remove the patches with the option. Use a Harmony that knows the option for that.</li>

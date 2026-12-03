@@ -136,6 +136,7 @@
 <p><code>RefResult&lt;T&gt;</code> is a delegate that returns a reference. Assign one that returns the storage you want the caller to get. If your patch class has a static field <code>string fallbackName</code>, a postfix can write <code>__resultRef = () =&gt; ref fallbackName;</code>. The caller then reads and writes <code>fallbackName</code> through the reference it receives.</p>
 <h2 id="__state">__state</h2>
 <p>To pass a value from your prefix to your postfix or finalizer, use <strong><code>__state</code></strong>. Think of it as a local variable that lives for one call of the original. It can be of any type. You set it in the prefix with <code>ref</code> or <code>out</code>. It only works if the patches that share it are in the same class.</p>
+<p>For example, a prefix with <code>out Stopwatch __state</code> starts a stopwatch. The postfix of the same class asks for <code>Stopwatch __state</code>, gets that same stopwatch and logs the elapsed time. The prefix page has the <a href="patching-prefix.html#passing-state-between-prefix-and-postfix">complete example</a>.</p>
 <h2 id="___fields">___fields</h2>
 <p>A parameter name that starts with <strong>three</strong> underscores gives you a field of the class that the original belongs to. <code>___someField</code> reads the field <code>someField</code>, even if it is private. For an instance field, Harmony reads it from the instance. A static field works too and needs no instance. To write to the field, use the <code>ref</code> keyword, like <code>ref string ___name</code>.</p>
 <p>A static original has no instance, but you can still ask for an instance field. Harmony then takes the first argument of the original as the instance. The same goes for an injected <a class="xref" href="../api/HarmonyLib.HarmonyDelegate.html">delegate</a> to an instance method. This only works if the first argument can hold the instance:</p>
@@ -146,6 +147,7 @@
 <p>In all other cases, Harmony rejects the patch. Harmony 2 used the first argument without this check.</p>
 <h2 id="__args">__args</h2>
 <p>To access all arguments at once, add <strong><code>object[] __args</code></strong>. The array contains all arguments in the order of their declaration. The instance is not part of it. If you change an element of the array, Harmony updates the argument that belongs to it. You don't need <code>ref</code> for that.</p>
+<p>For example, suppose the original is <code>Move(int steps, string direction)</code>. Then <code>__args[0]</code> is <code>steps</code> and <code>__args[1]</code> is <code>direction</code>. If your prefix sets <code>__args[0] = 2</code>, a call of <code>Move(5, &quot;north&quot;)</code> moves two steps north.</p>
 <p><strong>Note:</strong> This way of working with arguments has some overhead. If possible, use normal argument injection.</p>
 <p>A few more things are good to know:</p>
 <ul>

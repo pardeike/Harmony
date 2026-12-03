@@ -144,7 +144,7 @@ class Main
 <p>The real power of a reverse patch shows when you add a <strong>reverse patch transpiler</strong>. It changes the IL code that Harmony copies into your stub. With it, you can cut out just the part of a foreign method that you need.</p>
 <p><strong>Example</strong>
 Let's say the original is a long method and somewhere in it, it calculates a checksum. You want that calculation and nothing else. Instead of copying decompiled code into your mod, you reverse patch the method into a stub called <code>Checksum(...)</code>. A transpiler removes everything that has nothing to do with the checksum.</p>
-<p>To do this, you need to know how IL works, because the code that remains must fit your stub. Look at which arguments the remaining code loads and what it leaves on the stack when it returns. That defines your signature. If it loads a string argument and leaves an integer, your stub could be <code>static int Checksum(string txt)</code>.</p>
+<p>To do this, you need to know how IL works, because the code that remains must fit your stub. The <a href="patching-transpiler.html#basic-transpiler-tutorial">transpiler tutorial</a> explains IL and its stack. Look at which arguments the remaining code loads and what it leaves on the stack when it returns. That defines your signature. If it loads a string argument and leaves an integer, your stub could be <code>static int Checksum(string txt)</code>. If an argument has another position in your stub than in the original, change the instructions that load it.</p>
 <p>To define a reverse patch transpiler, you put a transpiler <strong>into</strong> your stub:</p>
 <pre><code class="lang-csharp" name="example">private class OriginalClass
 {

@@ -146,7 +146,7 @@
         .InstructionEnumeration();
 }
 </code></pre>
-<p>This works because <code>Tick()</code> takes no arguments and returns nothing. For any other call, the replacement must account for its arguments and its result. The <code>nop</code> stays in place, so the old branch destination still exists.</p>
+<p>This works because <code>Tick()</code> is static, takes no arguments and returns nothing. For any other call, the replacement must account for its arguments and its result. An instance call also takes its object from the stack. The <code>nop</code> stays in place, so the old branch destination still exists.</p>
 <h2 id="require-enough-matches">Require enough matches</h2>
 <p>This recipe fails if it finds fewer than two calls to <code>Tick</code>. If there are enough, it replaces every match:</p>
 <pre><code class="lang-csharp" name="minimum">public static IEnumerable&lt;CodeInstruction&gt; RequireTwoCalls(IEnumerable&lt;CodeInstruction&gt; instructions)

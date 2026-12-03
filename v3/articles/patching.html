@@ -208,7 +208,7 @@ class Patch
 }
 </code></pre>
 <h3 id="method-names">Method names</h3>
-<p>The names of the patch types are <strong>Prefix</strong>, <strong>Postfix</strong>, <strong>Transpiler</strong> and <strong>Finalizer</strong>. If you patch with annotations, you can also use the <a href="patching-auxiliary.html">helper methods</a> <strong>Prepare</strong>, <strong>TargetMethod</strong>, <strong>TargetMethods</strong> and <strong>Cleanup</strong>.</p>
+<p>The names of the patch types are <strong>Prefix</strong>, <strong>Postfix</strong>, <strong>Transpiler</strong> and <strong>Finalizer</strong>. A <a href="reverse-patching.html">reverse patch</a> and an <a href="patching-infix.html">Infix</a> are marked with their own annotations. If you patch with annotations, you can also use the <a href="patching-auxiliary.html">helper methods</a> <strong>Prepare</strong>, <strong>TargetMethod</strong>, <strong>TargetMethods</strong> and <strong>Cleanup</strong>.</p>
 <p>Each of those names has a matching attribute that starts with <code>[Harmony...]</code>. So you don't have to call one of your methods &quot;Prepare&quot;. You can call it anything and decorate it with <code>[HarmonyPrepare]</code>.</p>
 <h2 id="patch-method-types">Patch method types</h2>
 <p>Each patch type has its own rules. Prefixes, postfixes and finalizers have one thing in common. They can receive <a href="patching-injections.html">injected values</a> as parameters, for example the arguments of the original.</p>

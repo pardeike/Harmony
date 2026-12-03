@@ -301,7 +301,7 @@ public static class RecoverPatch
 <p>The fine print of ordinary finalizers applies here too. A finalizer can run again when a finalizer throws. See <a href="patching-infix-limits.html#finalizers-can-run-again-and-see-an-earlier-result">finalizers can run again and see an earlier result</a>. That section has an example, and it shows which result a finalizer sees when a postfix throws.</p>
 <div id="manual-registration"></div>
 <h2 id="manual-patching">Manual patching</h2>
-<p>You can also add an Infix without annotations. Create a processor for the outer method and use <code>AddInnerPrefix</code>, <code>AddInnerPostfix</code> or <code>AddInnerFinalizer</code>:</p>
+<p>You can also add an Infix without annotations. Create a processor for the outer method and use <code>AddInnerPrefix</code>, <code>AddInnerPostfix</code> or <code>AddInnerFinalizer</code>. This example adds only <code>DecidePatch.Before</code> from the first example:</p>
 <pre><code class="lang-csharp" name="manual">public static void InstallManual(Harmony harmony)
 {
     var prefix = new HarmonyMethod(typeof(DecidePatch), nameof(DecidePatch.Before))
@@ -329,7 +329,7 @@ public static class RecoverPatch
 <p>An Infix can also keep its own values across <code>yield</code> and <code>await</code>. See <a href="patching-infix-async.html#keep-your-own-values-across-await-and-yield">keep your own values across await and yield</a>.</p>
 <h2 id="optional-patch-body-inlining-and-authoring-recipes">Optional patch-body inlining and authoring recipes</h2>
 <p>With <code>[HarmonyInline]</code>, you ask Harmony to copy the body of a small patch method into the patched method instead of calling it. If Harmony cannot inline a body, it keeps the normal call. To see the reason, turn on patch debugging or <code>Harmony.DEBUG</code>.</p>
-<p>Inlining can change stack traces, and it is not a promise of faster code. Measure it. If you later change the Harmony patches on the patch method itself, rebuild the outer method so that it gets the new body.</p>
+<p>Inlining can change stack traces, and it is not a promise of faster code. Measure it. Harmony does not inline a patch method that has Harmony patches itself. If you patch it later, remove your Infix and apply it again. The outer method then calls the patched method.</p>
 <p>For groups of patches that you add and remove together, and for <code>CodeMatcher</code> examples, see <a href="patching-infix-authoring.html">recipes and instruction edits</a>. The public <code>InlineSignature</code> helps a transpiler to inspect a <code>calli</code> signature. It does not make function pointers targets for an Infix.</p>
 
 </article>

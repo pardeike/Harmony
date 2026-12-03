@@ -192,7 +192,7 @@ class Patch
     }
 }
 </code></pre>
-<p>The finalizer flushes the writer after each call to <code>WriteData</code>, whether the call failed or not. It returns <code>__exception</code> unchanged, so a failure still reaches the caller.</p>
+<p>The example assumes that the game has opened <code>sharedWriter</code> before. The finalizer flushes the writer after each call to <code>WriteData</code>, whether the call failed or not. It returns <code>__exception</code> unchanged, so a failure still reaches the caller.</p>
 <p><img src="../images/note.png" alt="note"> Your finalizer can run twice for the same call. That happens when the call had no exception so far, also after a skipped original, and one of the finalizers then throws. Harmony starts the list of finalizers again from the beginning, this time with that exception. Every finalizer that already ran now runs a second time. So code that releases a resource has to cope with a second call. See <a href="execution.html#with-finalizer-patches">finalizer execution</a> for the reason.</p>
 <p>Besides <code>__exception</code>, a finalizer can receive the same injected values as a postfix.</p>
 

@@ -127,7 +127,7 @@
 </ul>
 <p>Read <a href="patching-infix-async.html">Iterators and async methods</a> to see how this works. The <a href="patching-infix-async.html#rules-and-limits-for-persistent-values">limits</a> list the supported compiler protocols and the cleanup rules.</p>
 <h2 id="net-11-support">.NET 11 support</h2>
-<p>In .NET 11, the runtime can run an async method without a state machine from the compiler. Harmony 3 can <a href="patching-edgecases.html#runtime-async-in-net-11">patch such runtime-async methods</a>. An ordinary postfix sees the task that the method returns. A transpiler or an Infix can change the work that runs after an <code>await</code>.</p>
+<p>In .NET 11, the runtime can run an async method without a state machine from the compiler. Harmony 3 can <a href="patching-edgecases.html#runtime-async-in-net-11">patch such runtime-async methods</a>. An ordinary postfix sees the <code>Task</code> or <code>ValueTask</code> that the method returns. A transpiler or an Infix can change the work that runs after an <code>await</code>.</p>
 <h2 id="injections-are-checked-when-you-patch">Injections are checked when you patch</h2>
 <p>Harmony 3 looks at the parameters of your patch methods at the moment you apply them. If it can prove that an injection cannot work, it rejects the patch right away, and the error names the parameter and the reason. See <a href="patching-injections.html#patch-time-checks-in-harmony-3">Injected values</a>.</p>
 <h2 id="host-harmony-in-a-runtime">Host Harmony in a runtime</h2>
@@ -138,7 +138,7 @@
 <h2 id="match-property-access">Match property access</h2>
 <p><code>CodeMatch.GetsProperty</code> and <code>CodeMatch.SetsProperty</code> match a call to the getter or the setter of a property. They take a <code>PropertyInfo</code> or a lambda such as <code>() =&gt; default(MyClass).MyProperty</code>. If you need the property itself, <code>SymbolExtensions.GetPropertyInfo</code> returns it from such a lambda. See <a href="patching-transpiler-matcher.html#match-fields-and-properties">CodeMatcher</a>.</p>
 <h2 id="stack-validation">Stack validation</h2>
-<p>A transpiler can produce IL where two paths reach the same instruction with different stack depths. On .NET Core and .NET 5 or later, Harmony normally writes the method body itself. When it does, it now rejects such a patched method. Some runtimes accept such IL. For them, <code>Harmony.ValidateStack = false</code> or the environment variable <code>HARMONY_VALIDATE_STACK=0</code> turns this check off. See <a href="patching-transpiler-codes.html#stack-depth">stack depth</a>.</p>
+<p>A transpiler can produce IL where two paths reach the same instruction with different stack depths. On .NET Core and .NET 5 or later, Harmony normally writes the method body itself. When it does, it now rejects such a patched method. Some runtimes accept such IL. For them, <code>Harmony.ValidateStack = false</code> or the environment variable <code>HARMONY_VALIDATE_STACK=0</code> turns this check off. See <a href="patching-transpiler-codes.html#stack-validation">stack validation</a>.</p>
 <h2 id="earlier-harmony-2">Earlier: Harmony 2</h2>
 <p>The following is the original overview of changes from 1.2.0.1 to Harmony 2, retained for reference.</p>
 <h4 id="new">New</h4>

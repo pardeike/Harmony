@@ -124,7 +124,7 @@
 <p>The structure of the replacement method is best explained with pseudo code.</p>
 <h3 id="without-finalizer-patches">Without finalizer patches</h3>
 <p>The basic logic is simple. Harmony calls all prefixes first, then the original (which transpilers might have changed), and then all postfixes.</p>
-<p>A prefix that returns <code>false</code> skips the original. It also skips the prefixes that come after it, with one exception. A prefix still runs if its signature shows that it cannot change the arguments or the result. Harmony only looks at the signature of the prefix, not at its code. See <a href="patching-prefix.html#what-a-skip-does-to-other-patches">What a skip does to other patches</a> for the details. Postfixes run after a skip too.</p>
+<p>A prefix that returns <code>false</code> skips the original. It also skips the prefixes that come after it, with one exception. Harmony looks at the return type and the parameters of each later prefix, not at its code. For example, <code>static void Prefix(int count)</code> still runs, but <code>static void Prefix(string name)</code> does not. See <a href="patching-prefix.html#what-a-skip-does-to-other-patches">What a skip does to other patches</a> for the details. Postfixes run after a skip too.</p>
 <p>An exception stops this sequence and reaches the caller of the original, unless a finalizer handles it.</p>
 <p>In the following pseudo code, the prefixes that always run are called &quot;SimplePrefix&quot;. The word <code>arguments</code> stands for whatever each patch asks for. It is not an <code>object[]</code> parameter. The postfixes show one more rule. Harmony calls the postfixes that return <code>void</code> first. After them, it calls the <a href="patching-postfix.html#pass-through-postfixes">pass-through postfixes</a>. Each of them receives the current result and returns the new one:</p>
 <pre><code class="lang-csharp" name="example">
@@ -142,11 +142,10 @@ static R ReplacementMethod(T optionalThisArgument, params object[] arguments)
     R result = default;
     var run = true;
 
-    // Harmony separates all Prefix patches into those that can change the
-    // result or the execution of the original and those that cannot.
-    // Lets call the second group &quot;SimplePrefix&quot; and add a number to
-    // all prefixes that indicates their sort order after applying
-    // priorities to them:
+    // Some prefixes still run after an earlier prefix has skipped the
+    // original. Harmony decides that from their signature. Lets call
+    // them &quot;SimplePrefix&quot; and add a number to all prefixes that
+    // indicates their sort order after applying priorities to them:
 
     SimplePrefix1(arguments);
     if (run) run = Prefix2();

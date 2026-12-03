@@ -98,20 +98,32 @@
 <p>To keep things simple, each original method you want to patch usually gets its own &quot;patch class&quot;. That is a class with at least one <code>[HarmonyPatch]</code> annotation.</p>
 <p>When you call harmony.<strong>PatchAll(assembly)</strong>, Harmony searches through all classes in that assembly and applies every patch class it finds. If you want to apply only some of them, mark those classes with <code>[HarmonyPatchCategory]</code> and call harmony.<strong>PatchCategory(assembly, category)</strong>. To apply the classes that have no category, call harmony.<strong>PatchAllUncategorized(assembly)</strong>. Note that harmony.<strong>PatchAll(assembly)</strong> ignores categories.</p>
 <p>Always pass the assembly yourself. The overloads that guess the assembly are deprecated, because inlining and tail calls can make Harmony select the wrong one. See <a href="basics.html#patching-using-annotations">assembly selection</a>.</p>
-<p>A typical patch consists of a class with annotations that looks like this:</p>
+<p>A typical patch consists of a class with annotations. Suppose the game has a class <code>Player</code> and you want to log each call of its method <code>TakeDamage</code>:</p>
 <pre><code class="lang-csharp" name="example">using HarmonyLib;
 
-[HarmonyPatch(typeof(SomeTypeHere))]
-[HarmonyPatch(&quot;SomeMethodName&quot;)] // if possible use nameof() here
+// the original, somewhere in the game
+public class Player
+{
+    public int health = 100;
+
+    public void TakeDamage(int amount)
+    {
+        health -= amount;
+    }
+}
+
+[HarmonyPatch(typeof(Player))]
+[HarmonyPatch(&quot;TakeDamage&quot;)] // if possible use nameof() here
 class MyPatches
 {
-    static void Postfix(/*...*/)
+    static void Postfix(Player __instance, int amount)
     {
-        //...
+        FileLog.Log(&quot;damage &quot; + amount + &quot;, health is now &quot; + __instance.health);
     }
 }
 </code></pre>
-<p>The annotations on the class give Harmony enough information to find the original method. Inside the class, you define any combination of <strong>Prefix</strong>, <strong>Postfix</strong>, <strong>Finalizer</strong> or <strong>Transpiler</strong> methods. Harmony finds them by their names. If you want another name, annotate the method with its patch type. For example, <code>[HarmonyPostfix]</code> makes a method called <code>LogResult</code> a postfix.</p>
+<p>The annotations on the class give Harmony enough information to find the original method <code>Player.TakeDamage</code>. After <code>PatchAll</code>, a call of <code>TakeDamage(30)</code> on a new player writes <code>damage 30, health is now 70</code> to the log.</p>
+<p>Inside the class, you define any combination of <strong>Prefix</strong>, <strong>Postfix</strong>, <strong>Finalizer</strong> or <strong>Transpiler</strong> methods. Harmony finds them by their names. If you want another name, annotate the method with its patch type. For example, <code>[HarmonyPostfix]</code> makes a method called <code>LogResult</code> a postfix.</p>
 <h3 id="patch-classes">Patch classes</h3>
 <p><strong>Patch classes</strong> can be public, private, static or not. <strong>Patch methods</strong> can be public or private but <strong>must be static</strong>, because the patched original has no reference to an instance of your patch class. An ordinary patch can also come from a static <a href="patching.html#patch-methods">factory method</a> that returns a <code>DynamicMethod</code>. Infix patches cannot use a factory.</p>
 <h5 id="limitations">Limitations</h5>
@@ -210,15 +222,16 @@ class MyPatches
 <pre><code class="lang-csharp">[HarmonyPatch(typeof(TestClass&lt;string&gt;), &quot;AddItem&quot;)]
 </code></pre>
 <h4 id="patching-multiple-methods">Patching multiple methods</h4>
-<p>If you want to apply one patch to many methods and still use annotations, add <code>TargetMethods()</code> to your patch class and return the methods that you want to patch. The class then only has an empty <code>[HarmonyPatch]</code>, because the method names come from <code>TargetMethods()</code>. In the example, <code>someAssembly</code> stands for the assembly that you want to search. The following patch class adds a prefix to every method that matches. The prefix uses <code>__args</code> and <code>__originalMethod</code> to handle all of them with the same code:</p>
+<p>If you want to apply one patch to many methods and still use annotations, add <code>TargetMethods()</code> to your patch class and return the methods that you want to patch. The class then only has an empty <code>[HarmonyPatch]</code>, because the originals come from <code>TargetMethods()</code>. Remove all annotations that name a single original, on the class and on its patch methods. In the example, <code>someAssembly</code> stands for the assembly that you want to search. The following patch class adds a prefix to every method that matches. The second filter keeps the methods that Harmony can patch. They have a body and no open generic parameters. Make sure that your filter finds at least one method. With an empty list, Harmony looks for the original in the annotations, finds none there and throws. The prefix uses <code>__args</code> and <code>__originalMethod</code> to handle all of them with the same code:</p>
 <pre><code class="lang-csharp" name="example">[HarmonyPatch] // make sure Harmony inspects the class
 class MyPatches
 {
     static IEnumerable&lt;MethodBase&gt; TargetMethods()
     {
         return AccessTools.GetTypesFromAssembly(someAssembly)
-            .SelectMany(type =&gt; type.GetMethods())
-            .Where(method =&gt; method.ReturnType != typeof(void) &amp;&amp; method.Name.StartsWith(&quot;Player&quot;))
+            .SelectMany(type =&gt; AccessTools.GetDeclaredMethods(type))
+            .Where(method =&gt; method.IsPublic &amp;&amp; method.ReturnType != typeof(void) &amp;&amp; method.Name.StartsWith(&quot;Player&quot;))
+            .Where(method =&gt; method.HasMethodBody() &amp;&amp; !method.ContainsGenericParameters)
             .Cast&lt;MethodBase&gt;();
     }
 
