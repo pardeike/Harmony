@@ -40,6 +40,8 @@ Some methods return a reference, for example `ref string`. This is called a **re
 
 To pass a value from your prefix to your postfix or finalizer, use **`__state`**. Think of it as a local variable that lives for one call of the original. It can be of any type. You set it in the prefix with `ref` or `out`. It only works if the patches that share it are in the same class.
 
+For example, a prefix with `out Stopwatch __state` starts a stopwatch. The postfix of the same class asks for `Stopwatch __state`, gets that same stopwatch and logs the elapsed time. The prefix page has the [complete example](patching-prefix.md#passing-state-between-prefix-and-postfix).
+
 ## ___fields
 
 A parameter name that starts with **three** underscores gives you a field of the class that the original belongs to. `___someField` reads the field `someField`, even if it is private. For an instance field, Harmony reads it from the instance. A static field works too and needs no instance. To write to the field, use the `ref` keyword, like `ref string ___name`.
@@ -54,6 +56,8 @@ In all other cases, Harmony rejects the patch. Harmony 2 used the first argument
 ## __args
 
 To access all arguments at once, add **`object[] __args`**. The array contains all arguments in the order of their declaration. The instance is not part of it. If you change an element of the array, Harmony updates the argument that belongs to it. You don't need `ref` for that.
+
+For example, suppose the original is `Move(int steps, string direction)`. Then `__args[0]` is `steps` and `__args[1]` is `direction`. If your prefix sets `__args[0] = 2`, a call of `Move(5, "north")` moves two steps north.
 
 **Note:** This way of working with arguments has some overhead. If possible, use normal argument injection.
 

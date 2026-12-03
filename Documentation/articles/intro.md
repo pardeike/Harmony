@@ -29,7 +29,7 @@ Harmony does not bring your code into an application. If the application is not 
 - [net-core-injector](https://github.com/StackOverflowExcept1on/net-core-injector)
 - and more...
 
-Some games support user dlls directly. They usually call them mods. [RimWorld](https://rimworldwiki.com/wiki/Modding_Tutorials/) is such a game. It loads your assembly for you, so you need no loader.
+Some games support user dlls directly. They usually call them mods. [RimWorld](https://rimworldwiki.com/wiki/Modding_Tutorials) is such a game. It loads your assembly for you, so you need no loader.
 
 ### Dependencies
 
@@ -67,6 +67,26 @@ Many patch libraries only let you replace the original method with your own. Har
 
 If you want to see how these pieces fit together, read [how a patched method runs](patching.md#runtime-flow) before you choose a patch type.
 
+## Hello World Example
+
+Let's look at a complete example. This is the original code of some game. `DoSomething` counts up while the game is running and returns ten times the counter:
+
+[!code-csharp[example](../examples/intro_somegame.cs?name=example)]
+
+Now you patch it with Harmony annotations. The prefix runs before `DoSomething` and sets `isRunning` to true. If `counter` is above 100, the prefix returns false and that skips the original. Otherwise it sets `counter` back to zero. The postfix runs after `DoSomething` and doubles the result.
+
+The patch methods get what they need through parameters with special names. `__instance` is the object that `DoSomething` was called on. `___counter`, with three underscores, is the field `counter` of that object. `__result` is the return value. The `ref` keyword lets a patch change the value. For `isRunning`, the prefix shows another way. `AccessTools.FieldRefAccess` gives you access to a field by its name, also when the field is private:
+
+[!code-csharp[example](../examples/intro_annotations.cs?name=example)]
+
+With this patch, a call to `DoSomething` with a `counter` of 5 returns 20. The prefix sets `counter` to zero, the original counts up to 1 and returns 10, and the postfix doubles that. If `counter` is above 100, the original does not run and nobody sets a result. The postfix then doubles the default value, which is 0.
+
+If you prefer to write the reflection code yourself, you can patch manually instead. You look up the original and your patch methods and hand them to `Patch()`:
+
+[!code-csharp[example](../examples/intro_manual.cs?name=example)]
+
+Both ways apply a prefix and a postfix to `DoSomething`. The manual example only shows how you apply them, so its two patch methods are still empty. The next page, [Install and apply patches](basics.md), explains each step.
+
 ## Limits of runtime patching
 
 ![note] Harmony can't do everything. Make sure you understand the following:
@@ -80,25 +100,5 @@ If you want to see how these pieces fit together, read [how a patched method run
 - You cannot add fields to classes and you cannot extend enums (they get compiled into ints).
 
 - Patching generic methods or methods in generic classes is tricky and might not work as expected.
-
-## Hello World Example
-
-Let's look at a complete example. This is the original code of some game. `DoSomething` counts up while the game is running and returns ten times the counter:
-
-[!code-csharp[example](../examples/intro_somegame.cs?name=example)]
-
-Now you patch it with Harmony annotations. The prefix runs before `DoSomething` and sets `isRunning` to true. If `counter` is above 100, the prefix returns false and that skips the original. Otherwise it sets `counter` back to zero. The postfix runs after `DoSomething` and doubles the result.
-
-The patch methods get what they need through parameters with special names. `__instance` is the object that `DoSomething` was called on. `___counter`, with three underscores, is the private field `counter` of that object. `__result` is the return value. The `ref` keyword lets a patch change the value:
-
-[!code-csharp[example](../examples/intro_annotations.cs?name=example)]
-
-With this patch, a call to `DoSomething` with a `counter` of 5 returns 20. The prefix sets `counter` to zero, the original counts up to 1 and returns 10, and the postfix doubles that. If `counter` is above 100, the original does not run and nobody sets a result. The postfix then doubles the default value, which is 0.
-
-If you prefer to write the reflection code yourself, you can patch manually instead. You look up the original and your patch methods and hand them to `Patch()`:
-
-[!code-csharp[example](../examples/intro_manual.cs?name=example)]
-
-Both ways apply a prefix and a postfix to `DoSomething`. The manual example only shows how you apply them, so its two patch methods are still empty. The next page, [Install and apply patches](basics.md), explains each step.
 
 [note]: ../images/note.png

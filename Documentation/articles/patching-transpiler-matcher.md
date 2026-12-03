@@ -18,9 +18,9 @@ You cannot simply patch `Kill()`. Other methods call `Kill()` too, and those cal
 
 Two methods in the example are left for you to fill in. `TargetMethods()` returns the `Apply` methods that you want to change. To try the patch on one method first, add `AccessTools.DeclaredMethod(typeof(DamageHandler), nameof(DamageHandler.Apply), new[] { typeof(Player) })` to `result`. The argument types make the lookup work when `Apply` has overloads. `MyDeathHandler` contains your own code. Keep in mind that the original no longer calls `Kill()` at this place. So `MyDeathHandler` has to call `handler.Kill(player)` itself and raise the event before or after it.
 
-Apply the class with `PatchAll()` or with `harmony.CreateClassProcessor(typeof(DamageHandler_Apply_Patch)).Patch()`. From then on, each time `Apply` reaches that place, it calls `MyDeathHandler` instead of `Kill()`. Code that calls `Kill()` directly is not affected.
+Apply the class with `harmony.CreateClassProcessor(typeof(DamageHandler_Apply_Patch)).Patch()`, or apply all patch classes of your assembly with `harmony.PatchAll(assembly)`. From then on, each time `Apply` reaches that place, it calls `MyDeathHandler` instead of `Kill()`. Code that calls `Kill()` directly is not affected.
 
-The line in between is just as important. `ThrowIfInvalid()` throws an exception if the search found nothing. A game update can change `Apply()` so that your pattern no longer matches. With this check, you learn right away which patch needs a revision. If you do not want an exception, use `ReportFailure()`. It reports the failure to a logger that you pass, and it returns a boolean.
+The line in between is just as important. `ThrowIfInvalid()` throws an exception if the search found nothing. A game update can change `Apply()` so that your pattern no longer matches. With this check, you learn right away which patch needs a revision. If you do not want an exception, use `ReportFailure()`. It reports the failure to a logger that you pass. It returns `true` if the search failed. Then return the instructions unchanged.
 
 There is also `ThrowIfNotMatchForward()`. From a valid cursor position, it checks whether the pattern matches somewhere ahead. It does not move the cursor. In the following variant, `Start()` sets that position, and `MatchStartForward()` then moves to the match:
 

@@ -34,7 +34,7 @@ A typical transpiler looks like this:
 
 [!code-csharp[example](../examples/patching-transpiler.cs?name=typical)]
 
-This transpiler looks at each instruction of the original. In front of the instruction that stores a value into `someField`, it adds a call to `MyExtraMethod`. That method takes no arguments and returns nothing. So the call leaves the stack as it is, and the store still finds its values there. All other instructions pass through unchanged. If it never finds that instruction, it calls `ReportError`. That name stands for your own way to report the problem, for example a log entry or an exception. Without that check, you would not notice that your transpiler stopped working after a game update.
+This transpiler looks at each instruction of the original. In front of the instruction that stores a value into `someField`, it adds a call to `MyExtraMethod`. IL instructions pass values to each other on a stack. The store takes the object and the new value from there. `MyExtraMethod` takes no arguments and returns nothing. So the call leaves the stack as it is, and the store still finds its values there. All other instructions pass through unchanged. If it never finds that instruction, it calls `ReportError`. That name stands for your own way to report the problem, for example a log entry or an exception. Without that check, you would not notice that your transpiler stopped working after a game update.
 
 A transpiler runs while Harmony builds the method and not during a call. It is ordinary code, so it can read what exists at that moment, for example a setting of your mod. But the arguments and the local variables of a later call do not exist yet. What a transpiler can do is insert code that reads them later, when the method runs.
 
@@ -252,4 +252,4 @@ The strategy: _Search for a `ret`. From there, search until the next `ret` and l
 
 Look at the end of the transpiler. It does not remove the first instruction of the range, because a jump in the method targets that instruction. Instead of repairing that jump, the code turns the instruction into a `nop`, which is an instruction that does nothing.
 
-There it is. Apply this patch class with your Harmony instance, as shown in [Install and apply patches](basics.md#patching-using-annotations), and you have written your first transpiler.
+There it is. Apply this patch class with your Harmony instance, as shown in [Install and apply patches](basics.md#patching-using-annotations), and you have written your first transpiler. In the version of the game that this tutorial uses, a caravan that exceeds its mass capacity now gets no warning and is no longer refused for that reason. The other checks in `CheckForErrors` still apply.

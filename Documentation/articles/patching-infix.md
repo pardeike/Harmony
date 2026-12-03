@@ -153,7 +153,7 @@ The fine print of ordinary finalizers applies here too. A finalizer can run agai
 
 ## Manual patching
 
-You can also add an Infix without annotations. Create a processor for the outer method and use `AddInnerPrefix`, `AddInnerPostfix` or `AddInnerFinalizer`:
+You can also add an Infix without annotations. Create a processor for the outer method and use `AddInnerPrefix`, `AddInnerPostfix` or `AddInnerFinalizer`. This example adds only `DecidePatch.Before` from the first example:
 
 [!code-csharp[manual](../examples/patching-infix.cs?name=manual)]
 
@@ -193,7 +193,7 @@ An Infix can also keep its own values across `yield` and `await`. See [keep your
 
 With `[HarmonyInline]`, you ask Harmony to copy the body of a small patch method into the patched method instead of calling it. If Harmony cannot inline a body, it keeps the normal call. To see the reason, turn on patch debugging or `Harmony.DEBUG`.
 
-Inlining can change stack traces, and it is not a promise of faster code. Measure it. If you later change the Harmony patches on the patch method itself, rebuild the outer method so that it gets the new body.
+Inlining can change stack traces, and it is not a promise of faster code. Measure it. Harmony does not inline a patch method that has Harmony patches itself. If you patch it later, remove your Infix and apply it again. The outer method then calls the patched method.
 
 For groups of patches that you add and remove together, and for `CodeMatcher` examples, see [recipes and instruction edits](patching-infix-authoring.md). The public `InlineSignature` helps a transpiler to inspect a `calli` signature. It does not make function pointers targets for an Infix.
 

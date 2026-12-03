@@ -125,7 +125,7 @@ static void Observe(int value, bool __runOriginal)
 
 `Edit` changes the first argument, and Harmony writes it back although the array has no `ref`. If you only want to observe arguments, use typed value parameters as `Observe` does. Keep in mind that a mutable object stays mutable when you receive it by value.
 
-This matters for skipping too. After a prefix returns `false`, Harmony skips later prefixes according to their signatures. `Observe` still runs, because it returns `void` and only takes value types by value. A void return type alone is not enough for that. An argument array or a writable parameter makes a prefix count as one that can affect the operation, so `Edit` is skipped. Harmony decides this from the signature alone. It does not look at what the code of the prefix does.
+This matters for skipping too. After a prefix returns `false`, Harmony skips later prefixes according to their signatures. `Observe` still runs, because it returns `void` and only takes value types by value. A void return type alone is not enough for that. An argument array is a reference type, and that makes a prefix count as one that can affect the operation, so `Edit` is skipped. The [rules for a skip](patching-prefix.md#what-a-skip-does-to-other-patches) list the exceptions, such as `__state`. Harmony decides this from the signature alone. It does not look at what the code of the prefix does.
 
 ## Outer captures keep the last value in that invocation
 

@@ -21,7 +21,7 @@ With this patch, `GetName()` returns `"bar"` whenever the original result is `"f
 
 ## Pass-through postfixes
 
-There is a second way to change the result. It is called a **pass-through** postfix. Such a postfix does not return `void`. It returns a value, and the return type is the same as the type of its first parameter. Harmony passes the current result into that first parameter. Whatever the postfix returns becomes the new result. All other parameters follow the normal injection rules. Harmony runs the postfixes that return `void` first and the pass-through postfixes after them.
+There is a second way to change the result. It is called a **pass-through** postfix. Such a postfix does not return `void`. Its first parameter and its return value both have the return type of the original. For an original that returns `string`, that is `static string Postfix(string result)`. Harmony passes the current result into that first parameter. Whatever the postfix returns becomes the new result. All other parameters follow the normal injection rules. Harmony runs the postfixes that return `void` first and the pass-through postfixes after them.
 
 Why are there two ways? Because `ref` is not always possible. A C# iterator method, which is a method that uses `yield`, cannot have `ref` parameters. With a pass-through postfix, you can still take an `IEnumerable<T>` and change it with `yield`:
 

@@ -108,7 +108,7 @@ class Patch
 
 ### Method names
 
-The names of the patch types are **Prefix**, **Postfix**, **Transpiler** and **Finalizer**. If you patch with annotations, you can also use the [helper methods](patching-auxiliary.md) **Prepare**, **TargetMethod**, **TargetMethods** and **Cleanup**.
+The names of the patch types are **Prefix**, **Postfix**, **Transpiler** and **Finalizer**. A [reverse patch](reverse-patching.md) and an [Infix](patching-infix.md) are marked with their own annotations. If you patch with annotations, you can also use the [helper methods](patching-auxiliary.md) **Prepare**, **TargetMethod**, **TargetMethods** and **Cleanup**.
 
 Each of those names has a matching attribute that starts with `[Harmony...]`. So you don't have to call one of your methods "Prepare". You can call it anything and decorate it with `[HarmonyPrepare]`.
 

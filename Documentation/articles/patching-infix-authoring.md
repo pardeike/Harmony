@@ -41,7 +41,7 @@ This recipe replaces the first call with a call that has the same stack behavior
 
 [!code-csharp[delete](../examples/patching-infix-authoring.cs?name=delete)]
 
-This works because `Tick()` takes no arguments and returns nothing. For any other call, the replacement must account for its arguments and its result. The `nop` stays in place, so the old branch destination still exists.
+This works because `Tick()` is static, takes no arguments and returns nothing. For any other call, the replacement must account for its arguments and its result. An instance call also takes its object from the stack. The `nop` stays in place, so the old branch destination still exists.
 
 ## Require enough matches
 

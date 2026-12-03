@@ -14,8 +14,9 @@ namespace Annotations_Multiple
 			static IEnumerable<MethodBase> TargetMethods()
 			{
 				return AccessTools.GetTypesFromAssembly(someAssembly)
-					.SelectMany(type => type.GetMethods())
-					.Where(method => method.ReturnType != typeof(void) && method.Name.StartsWith("Player"))
+					.SelectMany(type => AccessTools.GetDeclaredMethods(type))
+					.Where(method => method.IsPublic && method.ReturnType != typeof(void) && method.Name.StartsWith("Player"))
+					.Where(method => method.HasMethodBody() && !method.ContainsGenericParameters)
 					.Cast<MethodBase>();
 			}
 

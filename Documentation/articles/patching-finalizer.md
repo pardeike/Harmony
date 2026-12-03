@@ -46,7 +46,7 @@ A finalizer is the right place for cleanup that must run on success and on failu
 
 [!code-csharp[example](../examples/patching-finalizer.cs?name=cleanup)]
 
-The finalizer flushes the writer after each call to `WriteData`, whether the call failed or not. It returns `__exception` unchanged, so a failure still reaches the caller.
+The example assumes that the game has opened `sharedWriter` before. The finalizer flushes the writer after each call to `WriteData`, whether the call failed or not. It returns `__exception` unchanged, so a failure still reaches the caller.
 
 ![note] Your finalizer can run twice for the same call. That happens when the call had no exception so far, also after a skipped original, and one of the finalizers then throws. Harmony starts the list of finalizers again from the beginning, this time with that exception. Every finalizer that already ran now runs a second time. So code that releases a resource has to cope with a second call. See [finalizer execution](execution.md#with-finalizer-patches) for the reason.
 

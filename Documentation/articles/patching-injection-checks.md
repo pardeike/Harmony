@@ -105,7 +105,7 @@ Under a host, the check is stricter. If a [runtime host](hosting.md) installs on
 
 Several copies of Harmony in one process share the information about all patches. That shared state has a format version:
 
-- A method that has a patch with the unchecked option uses version 5.
+- A method that has a patch with the unchecked option uses version 5. A runtime-async original uses version 6 instead.
 - A second Harmony that knows the option keeps it when it rebuilds the method.
 - An older Harmony rejects the state of such a method before it reads or updates its patches. That is intended. It cannot drop the option without anybody noticing.
 - To get back to the format that the remaining patches need, remove the patches with the option. Use a Harmony that knows the option for that.

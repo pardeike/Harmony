@@ -36,7 +36,9 @@ If you need a new local variable, call [ILGenerator.DeclareLocal](https://docs.m
 
 ## Labels
 
-A jump has a [Label](https://docs.microsoft.com/en-us/dotnet/api/system.reflection.emit.ilgenerator.definelabel) object as its operand. The instruction that the jump goes to holds the same label in its `labels` list. The label connects the two.
+A jump has a [Label](https://learn.microsoft.com/en-us/dotnet/api/system.reflection.emit.label) object as its operand. The instruction that the jump goes to holds the same label in its `labels` list. The label connects the two. A `switch` has an array of labels as its operand, one for each case.
+
+Take the store to `someField` in the [transpiler example](patching-transpiler.md#transpiler). Suppose a jump goes straight to that store. If you insert a call in front of the store and leave the label where it is, that jump skips your call. If the call should run on that path too, move the label from the store to your call. The jump then reaches the call, and the store runs after it.
 
 To add a jump, call `ILGenerator.DefineLabel()`. Add the new label to the `labels` of the destination instruction, and use it as the operand of your jump.
 
@@ -46,11 +48,9 @@ Every label that a jump uses must be on one of the instructions that you return.
 
 Every path that reaches an instruction must arrive there with the same number of items on the evaluation stack. A common mistake is a jump after a `dup` that leaves the copy on the stack on one path only.
 
-Harmony checks this when it writes the method body itself. On .NET Core and .NET 5 or later, that is the normal case. Harmony also checks a body that it exports for a [host](hosting.md), and a runtime-async method in .NET 11. If the depths differ, or if an instruction takes more from the stack than the stack holds, patching throws an `InvalidProgramException`. The message names the instruction and says what is wrong. It can also list the transpilers of the method. That list is a hint, not proof: it comes from the patches of the method that you patched, and it can be incomplete for a generic method under a host.
+Suppose two paths meet at an instruction, and each of them leaves a damage value on the stack for it. You want to log that value on one path. So you add a `dup` and a call to your logging method there. The `dup` makes a copy and the call takes it. Both paths still arrive with one value. Without the call, that path would arrive with two.
 
-Do not rely on the check in every situation. Harmony can use another writer that does not check, for example when patch debugging is on for the method. The `net35` and `netstandard2.0` builds of Harmony never check, also on a newer runtime. And if you apply a patch class, for example with `PatchAll`, the error arrives as the inner exception of a `HarmonyException`.
-
-Some runtimes accept such IL. Mono accepts a depth difference at a `leave`, because `leave` empties the stack. If you want to leave the decision to the runtime, set `Harmony.ValidateStack = false` or the environment variable `HARMONY_VALIDATE_STACK=0`. When the environment variable is set to `0`, `1`, `false` or `true`, it overrides the property. Harmony then sizes the stack for the deepest path, and a runtime that rejects the IL throws its own `InvalidProgramException`.
+Harmony finds most of these errors when you patch. See [stack validation](#stack-validation) for when it checks and what it reports.
 
 ## Try/catch boundaries
 
@@ -62,11 +62,19 @@ To create, find and compare instructions, Harmony defines a number of [extension
 
 ## Pitfalls
 
-A common error is to remove an instruction that carries labels or exception boundaries. The jump that used the label then has no destination. The opposite error is to copy an instruction with `new CodeInstruction(instruction)`. The copy carries the same labels and boundaries, so they now exist twice. Use `instruction.Clone()` instead. Its copy has no labels and no boundaries. Both can produce invalid IL.
+A common error is to remove an instruction that carries labels or exception boundaries. The jump that used the label then has no destination. The opposite error is to copy an instruction with `new CodeInstruction(instruction)`. The copy carries the same labels and boundaries, so they now exist twice. Both can produce invalid IL. If you keep the original and add a second copy, use `instruction.Clone()`. Its copy has no labels and no boundaries. If you replace an instruction, move its labels and boundaries to the replacement.
 
 So keep an eye on the `labels` and `blocks` of the instructions you touch. A typical case is that you insert a new instruction in front of an existing one. Decide whether the jumps to that place should reach your new code or the old instruction, and move the labels accordingly. Treat exception boundaries separately. If you move one, you change which code is inside the protected region or the handler.
 
 In general, it is useful to turn on the Harmony debug log (set `Harmony.DEBUG = true` or use `[HarmonyDebug]`). The log contains the generated instructions, labels and exception boundaries, so you can see what went wrong.
+
+## Stack validation
+
+Harmony checks the [stack depth](#stack-depth) when it writes the method body itself. On .NET Core and .NET 5 or later, that is the normal case. Harmony also checks a body that it exports for a [host](hosting.md), and a runtime-async method in .NET 11. If the depths differ, or if an instruction takes more from the stack than the stack holds, patching throws an `InvalidProgramException`. The message names the instruction and says what is wrong. It can also list the transpilers of the method. That list is a hint, not proof: it comes from the patches of the method that you patched, and it can be incomplete for a generic method under a host.
+
+Do not rely on the check in every situation. Harmony can use another writer that does not check, for example when patch debugging is on for the method. The `net35` and `netstandard2.0` builds of Harmony never check, also on a newer runtime. And if you apply a patch class, for example with `PatchAll`, the error arrives as the inner exception of a `HarmonyException`.
+
+Some runtimes accept such IL. Mono accepts a depth difference at a `leave`, because `leave` empties the stack. If you want to leave the decision to the runtime, set `Harmony.ValidateStack = false` or the environment variable `HARMONY_VALIDATE_STACK=0`. When the environment variable is set to `0`, `1`, `false` or `true`, it overrides the property. Harmony then sizes the stack for the deepest path, and a runtime that rejects the IL throws its own `InvalidProgramException`.
 
 ## Indirect calls
 

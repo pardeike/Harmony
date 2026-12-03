@@ -3,16 +3,25 @@ namespace Annotations_Basics
 	// <example>
 	using HarmonyLib;
 
-	[HarmonyPatch(typeof(SomeTypeHere))]
-	[HarmonyPatch("SomeMethodName")] // if possible use nameof() here
+	// the original, somewhere in the game
+	public class Player
+	{
+		public int health = 100;
+
+		public void TakeDamage(int amount)
+		{
+			health -= amount;
+		}
+	}
+
+	[HarmonyPatch(typeof(Player))]
+	[HarmonyPatch("TakeDamage")] // if possible use nameof() here
 	class MyPatches
 	{
-		static void Postfix(/*...*/)
+		static void Postfix(Player __instance, int amount)
 		{
-			//...
+			FileLog.Log("damage " + amount + ", health is now " + __instance.health);
 		}
 	}
 	// </example>
-
-	class SomeTypeHere { }
 }

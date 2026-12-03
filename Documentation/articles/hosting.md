@@ -67,7 +67,7 @@ The installer receives three things: the original method, a callable replacement
 
 A [runtime-async method](patching-edgecases.md#runtime-async-in-net-11) in .NET 11 needs Harmony's detour. If your host owns such a method and has an installer, Harmony rejects the patch before it calls the installer.
 
-To get the bytes, call the body writer once, on the thread of the installation, and pass your token importer. The writer returns a complete CLI method body with its header, its instructions, the token of its local signature and its exception sections. A second call, a call from another thread or a call after the installer has returned throws.
+To get the bytes, call the body writer once, on the thread of the installation, and pass your token importer. Do this before you change the body in your runtime. The writer returns a complete CLI method body with its header, its instructions, the token of its local signature and its exception sections. A second call, a call from another thread or a call after the installer has returned throws.
 
 Install synchronously. If the installation fails, throw. Harmony then publishes neither the new patches nor the persistent state it prepared for them.
 
@@ -104,11 +104,10 @@ For private patch methods and Harmony's internal helpers, see [access checks](ho
 
 The patch API keeps its method signatures. With a host, these results and limits change:
 
-- For a method that is installed for a whole definition, `Patch()` returns the open definition.
-- For a method that is installed through its generic family, `Patch()` returns the requested instantiation.
+- If the host installs one body for a generic family, `Patch()` returns the method that you patched. That is the open definition or the closed instantiation.
 - For a constructor that is installed through a generic family, `Patch()` returns `null`, whether the constructor is open or closed.
 - For all other methods, `Patch()` returns the generated callable replacement.
-- Stack frames in an installed body name the original method. `Harmony.GetOriginalMethod` returns that method unchanged.
+- If the host puts the body into the original method, stack frames name the original method. `Harmony.GetOriginalMethod` returns that method unchanged.
 - A reverse patch is not supported if its stub is a generic method that the host owns. That includes closed instantiations and methods of generic types. Harmony rejects it with a `NotSupportedException` before it pins anything. The message starts with `Reverse patches into host-owned generic targets are not supported: `, followed by the description of the stub.
 
 ## Generics under a host

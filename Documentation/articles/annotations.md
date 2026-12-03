@@ -10,11 +10,13 @@ When you call harmony.**PatchAll(assembly)**, Harmony searches through all class
 
 Always pass the assembly yourself. The overloads that guess the assembly are deprecated, because inlining and tail calls can make Harmony select the wrong one. See [assembly selection](basics.md#patching-using-annotations).
 
-A typical patch consists of a class with annotations that looks like this:
+A typical patch consists of a class with annotations. Suppose the game has a class `Player` and you want to log each call of its method `TakeDamage`:
 
 [!code-csharp[example](../examples/annotations_basic.cs?name=example)]
 
-The annotations on the class give Harmony enough information to find the original method. Inside the class, you define any combination of **Prefix**, **Postfix**, **Finalizer** or **Transpiler** methods. Harmony finds them by their names. If you want another name, annotate the method with its patch type. For example, `[HarmonyPostfix]` makes a method called `LogResult` a postfix.
+The annotations on the class give Harmony enough information to find the original method `Player.TakeDamage`. After `PatchAll`, a call of `TakeDamage(30)` on a new player writes `damage 30, health is now 70` to the log.
+
+Inside the class, you define any combination of **Prefix**, **Postfix**, **Finalizer** or **Transpiler** methods. Harmony finds them by their names. If you want another name, annotate the method with its patch type. For example, `[HarmonyPostfix]` makes a method called `LogResult` a postfix.
 
 ### Patch classes
 
@@ -168,7 +170,7 @@ To patch a method with a generic signature, you have to patch a specific version
 
 #### Patching multiple methods
 
-If you want to apply one patch to many methods and still use annotations, add `TargetMethods()` to your patch class and return the methods that you want to patch. The class then only has an empty `[HarmonyPatch]`, because the method names come from `TargetMethods()`. In the example, `someAssembly` stands for the assembly that you want to search. The following patch class adds a prefix to every method that matches. The prefix uses `__args` and `__originalMethod` to handle all of them with the same code:
+If you want to apply one patch to many methods and still use annotations, add `TargetMethods()` to your patch class and return the methods that you want to patch. The class then only has an empty `[HarmonyPatch]`, because the originals come from `TargetMethods()`. Remove all annotations that name a single original, on the class and on its patch methods. In the example, `someAssembly` stands for the assembly that you want to search. The following patch class adds a prefix to every method that matches. The second filter keeps the methods that Harmony can patch. They have a body and no open generic parameters. Make sure that your filter finds at least one method. With an empty list, Harmony looks for the original in the annotations, finds none there and throws. The prefix uses `__args` and `__originalMethod` to handle all of them with the same code:
 
 [!code-csharp[example](../examples/annotations_multiple.cs?name=example)]
 

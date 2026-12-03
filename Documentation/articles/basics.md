@@ -22,11 +22,22 @@ You might think that you can avoid this by shipping your own 0Harmony.dll. Harmo
 
 ### Manual dll adding
 
-To add Harmony manually to your Visual Studio project, right-click `References` in the solution explorer and choose `Add Reference`. In the Reference Manager, browse for 0Harmony.dll and add it.
+To add Harmony manually to your Visual Studio project, find your project in the solution explorer. Right-click its `References` node and choose `Add Reference`. A newer project has a `Dependencies` node instead. There, choose `Add Project Reference`. In the Reference Manager, browse for 0Harmony.dll and add it.
 
 ### Adding using nuget
 
-To add Harmony with nuget, right-click `References` in the solution explorer and choose `Manage NuGet Packages`. Then search for `Lib.Harmony` and install it. If the version you want is a prerelease, turn on the option that includes prerelease versions first.
+To add Harmony with nuget, right-click your project in the solution explorer and choose `Manage NuGet Packages`. Then search for `Lib.Harmony`. If your game or loader supplies Harmony, choose that version, or reference the dll that it ships as described above. Some loaders ship their own variant of Harmony. Then follow the instructions of the loader. If nobody supplies Harmony, choose a 3.x version, because these guides describe Harmony 3. If the list only shows 2.x versions, turn on the option that includes prerelease versions. Then install the version you chose.
+
+### Harmony at runtime
+
+Your mod needs 0Harmony.dll when it runs. If the game or its loader supplies Harmony, you are done. If not, ship the dll together with your mod.
+
+After a build, look into your output folder. Often 0Harmony.dll is already there, next to your own dll. Here are two common reasons why it is missing:
+
+- A project that targets .NET Standard 2.0 or 2.1 only gets a reference assembly from the package. You can compile against it, but it cannot run.
+- A class library for .NET Core or for .NET 5 or later does not copy the dlls of its packages by default. To change that, add `<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>` to a `<PropertyGroup>` of your project file and build again.
+
+You can always take the dll from the `Harmony-Fat` archive of your version on the [release page](https://github.com/pardeike/Harmony/releases). It has one folder for each framework, like `net48` or `net8.0`. Use the folder that fits the runtime of the game. For a game that runs on Mono, that is a .NET Framework folder that the game supports, such as `net472` or `net48`.
 
 ### Import
 
@@ -54,40 +65,11 @@ You can also use this logger in your own code:
 
 [!code-csharp[example](../examples/basics.cs?name=log)]
 
-#### Controlling FileLog with Environment Variables
-
-Sometimes you cannot change the code to turn on logging, or you want the log somewhere else. For this, Harmony reads the following environment variables. Set them before you start the application:
-
-| Variable | Effect |
-| --- | --- |
-| `HARMONY_DEBUG` | Set to `1` or `true` to enable `Harmony.DEBUG`, logging patching details and generated IL. Set to `false` to disable it. Harmony reads this whenever a Harmony instance is created. |
-| `HARMONY_NO_LOG` | Any non-empty value disables the default file output, even when `HARMONY_DEBUG` is enabled. Unset it or leave it empty to allow file logging. |
-| `HARMONY_LOG_FILE` | Sets the log file path. If unset or empty, the default is `harmony.log.txt` on your Desktop. This does not enable debug logging by itself. |
-
-`FileLog` reads its settings only once, at the moment something first needs the log path. If you set your own `FileLog.LogWriter`, these file settings have no effect.
-
-For example, to enable debug logging and choose a log file in Bash or Zsh, set the variables and then launch the application from the same shell:
-
-```bash
-export HARMONY_DEBUG=1
-export HARMONY_LOG_FILE=/path/to/harmony.log.txt
-```
-
-Or enable debug logging when you launch a game from the Windows Command Prompt:
-
-```cmd
-cmd /C "set HARMONY_DEBUG=1 && game.exe"
-```
-
-To disable the default file output instead:
-
-```bash
-export HARMONY_NO_LOG=1
-```
+If you cannot change the code to turn on logging, or you want the log somewhere else, see [Controlling FileLog with Environment Variables](#controlling-filelog-with-environment-variables).
 
 ### Patching using annotations
 
-If you organize your patches with annotations, you tell Harmony to search for them with `PatchAll(assembly)`:
+If you organize your patches with annotations, you tell Harmony to search for them with `PatchAll(assembly)`. The [Hello World example](intro.md#hello-world-example) shows such a patch class:
 
 [!code-csharp[example](../examples/basics.cs?name=patch_annotation)]
 
@@ -95,9 +77,9 @@ Harmony searches the given assembly for all classes that have Harmony annotation
 
 Which assembly do you pass? The one that contains your patch classes. `typeof(MyPatchClass).Assembly` selects it by naming one of your patch classes. `Assembly.GetExecutingAssembly()` also works, as long as the code that calls it lives in the same assembly as your patches.
 
-Sometimes you want to apply some patches now and others later. Mark those patch classes with `[HarmonyPatchCategory]` and a category name. Then you have three calls to choose from:
+Sometimes you want to apply some patches now and others later. Mark those patch classes with `[HarmonyPatchCategory]` and a category name, for example `[HarmonyPatchCategory("late")]`. Then you have three calls to choose from:
 
-- `PatchCategory(assembly, category)` applies only the classes of that category
+- `PatchCategory(assembly, category)` applies only the classes of that category, like `harmony.PatchCategory(assembly, "late")`
 - `PatchAllUncategorized(assembly)` applies only the classes without a category
 - `PatchAll(assembly)` ignores categories and applies everything
 
@@ -114,7 +96,7 @@ Here is why. To find your assembly, Harmony has to look at the call stack and as
 
 ### Manual patching
 
-If you want more control, use `Patch()`. It takes the original method and any combination of prefix, postfix, transpiler and finalizer. Each of them is optional and comes wrapped in a `HarmonyMethod` object:
+If you want more control, use `Patch()`. It takes the original method and any combination of prefix, postfix, transpiler and finalizer. Each of them is optional and comes wrapped in a `HarmonyMethod` object. In the example, `TheClass` and `TheMethod` stand for the game code, and the two patch classes with `SomeMethod` stand for your own prefix and postfix:
 
 [!code-csharp[example](../examples/basics.cs?name=patch_manual)]
 
@@ -158,8 +140,39 @@ You can remove all patches of one Harmony id, or the patches of everybody:
 
 ![note] Be careful with `UnpatchAll()`. Without an id, it removes the patches of all mods, not only yours.
 
-Besides that, you can remove specific patches too:
+Besides that, you can remove specific patches too. The last two calls in the comments also remove patches of other mods, so use them with care:
 
 [!code-csharp[example](../examples/basics.cs?name=unpatch_one)]
+
+## Controlling FileLog with Environment Variables
+
+Sometimes you cannot change the code to turn on logging, or you want the log somewhere else. For this, Harmony reads the following environment variables. Set them before you start the application:
+
+| Variable | Effect |
+| --- | --- |
+| `HARMONY_DEBUG` | Set to `1` or `true` to enable `Harmony.DEBUG`, logging patching details and generated IL. Set to `false` to disable it. Harmony reads this whenever a Harmony instance is created. |
+| `HARMONY_NO_LOG` | Any non-empty value disables the default file output, even when `HARMONY_DEBUG` is enabled. Unset it or leave it empty to allow file logging. |
+| `HARMONY_LOG_FILE` | Sets the log file path. If unset or empty, the default is `harmony.log.txt` on your Desktop. This does not enable debug logging by itself. |
+
+`FileLog` reads its settings only once, at the moment something first needs the log path. If you set your own `FileLog.LogWriter`, these file settings have no effect.
+
+For example, to enable debug logging and choose a log file in Bash or Zsh, set the variables and then launch the application from the same shell:
+
+```bash
+export HARMONY_DEBUG=1
+export HARMONY_LOG_FILE=/path/to/harmony.log.txt
+```
+
+Or enable debug logging when you launch a game from the Windows Command Prompt:
+
+```cmd
+cmd /C "set HARMONY_DEBUG=1 && game.exe"
+```
+
+To disable the default file output instead:
+
+```bash
+export HARMONY_NO_LOG=1
+```
 
 [note]: ../images/note.png

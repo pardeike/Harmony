@@ -19,7 +19,7 @@ The reason is that your compiler resolves `base.SomeMethod()`. It creates IL cod
 
 [!code-csharp[example](../examples/patching-edgecases.cs?name=example)]
 
-With this patch class applied, a call to `Method()` on a `SubClass` prints `base`, because the prefix calls the copy of the base implementation. The override itself still runs and returns its own result.
+[Apply the patch class](basics.md#patching-using-annotations) and call `Method()` on a `SubClass`. The call prints `base`, because the prefix calls the copy of the base implementation. The override itself still runs and returns its own result.
 
 See this [gist](https://gist.github.com/pardeike/45196a8b8ef331f38b14e1a7e5ee1782) for an example and a comparison.
 
@@ -92,7 +92,7 @@ newobj instance void Test::.ctor();
 And the newobj IL code is described by Microsoft as
 > The newobj instruction allocates a new instance of the class associated with ctor and initializes all the fields in the new instance to 0 (of the proper type) or null references as appropriate. It then calls the constructor ctor with the given arguments along with the newly created instance. After the constructor has been called, the now initialized object reference (type O) is pushed on the stack.
 
-So when the constructor runs, the object is already there, and its type with it. You cannot change the type from within the constructor. What you can change is the place where the constructor is called. An [Infix](patching-infix.md#properties-fields-constructors-and-literals) on that construction can replace the new object through `__result`. The replacement must fit the type of the constructor, so it can be an instance of a subclass. If you need more than that, change the `newobj` instruction and the code around it with a transpiler.
+So when the constructor runs, the object is already there, and its type with it. You cannot change the type from within the constructor. What you can change is the place where the constructor is called. An [Infix](patching-infix.md#properties-fields-constructors-and-literals) on that construction can replace the new object. Its postfix takes the result with `ref`, for example `ref Test __result`, and assigns another object. The replacement must fit the type of the constructor, so it can be an instance of a subclass. If you need more than that, change the `newobj` instruction and the code around it with a transpiler.
 
 ## Static Constructors
 

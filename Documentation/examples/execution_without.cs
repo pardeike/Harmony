@@ -18,11 +18,10 @@ namespace Execution_Without
 			R result = default;
 			var run = true;
 
-			// Harmony separates all Prefix patches into those that can change the
-			// result or the execution of the original and those that cannot.
-			// Lets call the second group "SimplePrefix" and add a number to
-			// all prefixes that indicates their sort order after applying
-			// priorities to them:
+			// Some prefixes still run after an earlier prefix has skipped the
+			// original. Harmony decides that from their signature. Lets call
+			// them "SimplePrefix" and add a number to all prefixes that
+			// indicates their sort order after applying priorities to them:
 
 			SimplePrefix1(arguments);
 			if (run) run = Prefix2();

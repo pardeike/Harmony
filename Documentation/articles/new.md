@@ -26,7 +26,7 @@ Read [Iterators and async methods](patching-infix-async.md) to see how this work
 
 ## .NET 11 support
 
-In .NET 11, the runtime can run an async method without a state machine from the compiler. Harmony 3 can [patch such runtime-async methods](patching-edgecases.md#runtime-async-in-net-11). An ordinary postfix sees the task that the method returns. A transpiler or an Infix can change the work that runs after an `await`.
+In .NET 11, the runtime can run an async method without a state machine from the compiler. Harmony 3 can [patch such runtime-async methods](patching-edgecases.md#runtime-async-in-net-11). An ordinary postfix sees the `Task` or `ValueTask` that the method returns. A transpiler or an Infix can change the work that runs after an `await`.
 
 ## Injections are checked when you patch
 
@@ -48,7 +48,7 @@ Read [how to host Harmony](hosting.md) for the complete contract. If you write p
 
 ## Stack validation
 
-A transpiler can produce IL where two paths reach the same instruction with different stack depths. On .NET Core and .NET 5 or later, Harmony normally writes the method body itself. When it does, it now rejects such a patched method. Some runtimes accept such IL. For them, `Harmony.ValidateStack = false` or the environment variable `HARMONY_VALIDATE_STACK=0` turns this check off. See [stack depth](patching-transpiler-codes.md#stack-depth).
+A transpiler can produce IL where two paths reach the same instruction with different stack depths. On .NET Core and .NET 5 or later, Harmony normally writes the method body itself. When it does, it now rejects such a patched method. Some runtimes accept such IL. For them, `Harmony.ValidateStack = false` or the environment variable `HARMONY_VALIDATE_STACK=0` turns this check off. See [stack validation](patching-transpiler-codes.md#stack-validation).
 
 ## Earlier: Harmony 2
 

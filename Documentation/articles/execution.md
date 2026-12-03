@@ -24,7 +24,7 @@ The structure of the replacement method is best explained with pseudo code.
 
 The basic logic is simple. Harmony calls all prefixes first, then the original (which transpilers might have changed), and then all postfixes.
 
-A prefix that returns `false` skips the original. It also skips the prefixes that come after it, with one exception. A prefix still runs if its signature shows that it cannot change the arguments or the result. Harmony only looks at the signature of the prefix, not at its code. See [What a skip does to other patches](patching-prefix.md#what-a-skip-does-to-other-patches) for the details. Postfixes run after a skip too.
+A prefix that returns `false` skips the original. It also skips the prefixes that come after it, with one exception. Harmony looks at the return type and the parameters of each later prefix, not at its code. For example, `static void Prefix(int count)` still runs, but `static void Prefix(string name)` does not. See [What a skip does to other patches](patching-prefix.md#what-a-skip-does-to-other-patches) for the details. Postfixes run after a skip too.
 
 An exception stops this sequence and reaches the caller of the original, unless a finalizer handles it.
 

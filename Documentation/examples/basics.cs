@@ -42,9 +42,9 @@ namespace Basics
 
 				harmony.Patch(original, new HarmonyMethod(prefix), new HarmonyMethod(postfix));
 
-				// You can use named arguments to specify certain patch types only:
-				harmony.Patch(original, postfix: new HarmonyMethod(postfix));
-				harmony.Patch(original, prefix: new HarmonyMethod(prefix), transpiler: new HarmonyMethod(transpiler));
+				// You can use named arguments to specify certain patch types only, for example:
+				// harmony.Patch(original, postfix: new HarmonyMethod(postfix));
+				// harmony.Patch(original, prefix: new HarmonyMethod(prefix), transpiler: new HarmonyMethod(transpiler));
 				// </patch_manual>
 
 				// <patch_method>
@@ -113,30 +113,31 @@ namespace Basics
 		void Unpatch()
 		{
 			// <unpatch>
-			var harmony = new Harmony("my.harmony.id");
+			// use the same id that you applied your patches with
+			var harmony = new Harmony("com.company.project.product");
 
 			// only the patches that one specific Harmony id did (here: your own):
 			harmony.UnpatchAll(harmony.Id);
 
 			// or every patch on every method ever patched (including others patches):
-			harmony.UnpatchAll();
+			// harmony.UnpatchAll();
 			// </unpatch>
 
 			// <unpatch_one>
 			var original = typeof(TheClass).GetMethod("TheMethod");
 
-			// all prefixes on the original method:
-			harmony.Unpatch(original, HarmonyPatchType.Prefix);
+			// all your prefixes on the original method:
+			harmony.Unpatch(original, HarmonyPatchType.Prefix, harmony.Id);
 
-			// all prefixes from that other Harmony user on the original method:
-			harmony.Unpatch(original, HarmonyPatchType.Prefix, "their.harmony.id");
+			// or only one specific patch:
+			// var patch = typeof(MyPatchClass1).GetMethod("SomeMethod");
+			// harmony.Unpatch(original, patch);
 
-			// all patches from that other Harmony user:
-			harmony.Unpatch(original, HarmonyPatchType.All, "their.harmony.id");
+			// all patches from another Harmony user on the original method:
+			// harmony.Unpatch(original, HarmonyPatchType.All, "their.harmony.id");
 
-			// removing a specific patch:
-			var patch = typeof(TheClass).GetMethod("SomePrefix");
-			harmony.Unpatch(original, patch);
+			// all prefixes on the original method, no matter who added them:
+			// harmony.Unpatch(original, HarmonyPatchType.Prefix);
 			// </unpatch_one>
 		}
 

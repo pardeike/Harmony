@@ -46,7 +46,7 @@ The real power of a reverse patch shows when you add a **reverse patch transpile
 **Example**
 Let's say the original is a long method and somewhere in it, it calculates a checksum. You want that calculation and nothing else. Instead of copying decompiled code into your mod, you reverse patch the method into a stub called `Checksum(...)`. A transpiler removes everything that has nothing to do with the checksum.
 
-To do this, you need to know how IL works, because the code that remains must fit your stub. Look at which arguments the remaining code loads and what it leaves on the stack when it returns. That defines your signature. If it loads a string argument and leaves an integer, your stub could be `static int Checksum(string txt)`.
+To do this, you need to know how IL works, because the code that remains must fit your stub. The [transpiler tutorial](patching-transpiler.md#basic-transpiler-tutorial) explains IL and its stack. Look at which arguments the remaining code loads and what it leaves on the stack when it returns. That defines your signature. If it loads a string argument and leaves an integer, your stub could be `static int Checksum(string txt)`. If an argument has another position in your stub than in the original, change the instructions that load it.
 
 To define a reverse patch transpiler, you put a transpiler **into** your stub:
 
