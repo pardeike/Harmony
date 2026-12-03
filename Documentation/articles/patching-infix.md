@@ -93,8 +93,6 @@ So far, the operation was a call. An Infix can also select a property access, a 
 
 For an indexer, give the types of its index parameters. Leave out the type of the value that the setter receives. For a constructor, leave out the argument types to look for a parameterless constructor.
 
-![note] If the type also has a static constructor, the annotation can fail with an ambiguous match. To select the parameterless instance constructor, use [manual patching](patching-infix-authoring.md#add-an-infix-without-annotations) and create an `InnerTarget` from `AccessTools.DeclaredConstructor(typeof(Thing))`.
-
 Each kind of operation has different things that you can inject:
 
 | Operation | Arguments | Result and instance |

@@ -26,21 +26,19 @@ The reverse patch is applied like every other annotated patch, with `harmony.Pat
 
 ## Types of reverse patches
 
-A reverse patch has one of two types.
+A reverse patch has one of two types. You choose the type with the argument of the attribute. The default is `Original`, so `[HarmonyReversePatch]` is enough for it.
 
-**Original** copies the unpatched body of the original method into your stub. This is the default.
+**Original** copies the unpatched body of the original method into your stub.
 
 **Snapshot** copies the body and applies the ordinary transpilers that are on the original at that moment. It leaves the original's prefixes, postfixes, finalizers and Infixes on the original. Later patches to the original leave your stub unchanged.
 
-When Harmony applies a reverse patch from a patch class, it uses `Original`. This also happens if you write `[HarmonyReversePatch(HarmonyReversePatchType.Snapshot)]`. To get a snapshot, create a reverse patcher yourself and pass `HarmonyReversePatchType.Snapshot` to its `Patch` method.
-
-Suppose another mod has already changed `Shop.Price` with a transpiler. The original returns `5`, and the transpiler changes that value to `8`. You can copy that change into a stub with a snapshot.
+Suppose another mod has already changed `Shop.Price` with a transpiler. The original returns `5`, and the transpiler changes that value to `8`. With a snapshot, you copy that change into your stub.
 
 [!code-csharp[example](../examples/reverse-patching.cs?name=snapshot)]
 
-Call `Snapshot.Apply(harmony)` to install the reverse patch. Now `Snapshot.PriceSnapshot()` returns `8`. If you pass `HarmonyReversePatchType.Original` instead, the stub returns `5`.
+Apply the patch class as usual, for example with `harmony.CreateClassProcessor(typeof(Snapshot)).Patch()`. Now `Snapshot.PriceSnapshot()` returns `8`. With `[HarmonyReversePatch]` alone, the stub returns `5`. If no transpiler is on the original at that moment, a snapshot is the same as the original.
 
-![note] If Harmony has no patch information for the body you want to copy, `Patch(HarmonyReversePatchType.Snapshot)` throws a `NullReferenceException`. In the `Shop.Price` example, you can check `Harmony.GetPatchInfo(original)` first. If it returns `null`, use `HarmonyReversePatchType.Original` instead.
+![note] The attribute selects the type only when Harmony applies your patch class. If you create a reverse patcher yourself with `harmony.CreateReversePatcher(original, stub)`, pass the type to its `Patch` method, for example `Patch(HarmonyReversePatchType.Snapshot)`. Without an argument, `Patch()` uses `Original`.
 
 ## Changing the content of the original
 

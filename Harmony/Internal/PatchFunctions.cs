@@ -240,8 +240,10 @@ namespace HarmonyLib
 				var transpilers = new List<MethodInfo>();
 				if (standin.reversePatchType == HarmonyReversePatchType.Snapshot)
 				{
+					// An original that nobody has patched has no patch info, so the snapshot equals the original.
 					var info = MethodBodyPatching.GetPatchInfoForBody(original);
-					transpilers.AddRange(GetSortedPatchMethods(original, [.. info.Transpilers], debug));
+					if (info is not null)
+						transpilers.AddRange(GetSortedPatchMethods(original, [.. info.Transpilers], debug));
 				}
 				if (postTranspiler is not null) transpilers.Add(postTranspiler);
 				return ReversePatch(standin.method, original, transpilers, debug);

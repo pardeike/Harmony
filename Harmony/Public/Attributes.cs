@@ -217,7 +217,7 @@ namespace HarmonyLib
 	{
 		/// <summary>Use the unmodified original method (directly from IL)</summary>
 		Original,
-		/// <summary>Use the original as it is right now including previous patches but excluding future ones</summary>
+		/// <summary>Use the original with the transpilers that are on it right now but without later ones</summary>
 		Snapshot
 	}
 

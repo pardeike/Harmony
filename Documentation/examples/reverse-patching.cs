@@ -50,19 +50,15 @@ namespace Reverse_Patching
 			public static int Price() => 5;
 		}
 
+		[HarmonyPatch]
 		public class Snapshot
 		{
+			[HarmonyReversePatch(HarmonyReversePatchType.Snapshot)]
+			[HarmonyPatch(typeof(Shop), nameof(Shop.Price))]
 			[MethodImpl(MethodImplOptions.NoInlining)]
 			public static int PriceSnapshot() =>
 				// its a stub so it has no initial content
 				throw new NotImplementedException("It's a stub");
-
-			public static void Apply(Harmony harmony)
-			{
-				var original = AccessTools.Method(typeof(Shop), nameof(Shop.Price));
-				var stub = new HarmonyMethod(typeof(Snapshot), nameof(PriceSnapshot));
-				harmony.CreateReversePatcher(original, stub).Patch(HarmonyReversePatchType.Snapshot);
-			}
 		}
 		// </snapshot>
 

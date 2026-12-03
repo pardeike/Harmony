@@ -225,7 +225,8 @@ namespace HarmonyLib
 				if (kind == InnerTargetKind.Constructor)
 				{
 					if (name is not null) throw new ArgumentException("Constructor Infix declarations do not take a member name");
-					var constructor = declaringType.GetConstructor(AccessTools.all, null, arguments ?? [], null)
+					// IL never calls a static constructor, and one would make the lookup of a parameterless constructor ambiguous.
+					var constructor = declaringType.GetConstructor(AccessTools.all & ~BindingFlags.Static, null, arguments ?? [], null)
 						?? throw new MissingMethodException($"Cannot find constructor {declaringType.FullName}({arguments?.Description()})");
 					return new InnerTarget(constructor, positions);
 				}

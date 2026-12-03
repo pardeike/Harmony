@@ -106,4 +106,35 @@ namespace HarmonyLibTests.Assets
 			return null;
 		}
 	}
+
+	public class Class2Reverse
+	{
+		[MethodImpl(MethodImplOptions.NoInlining)]
+		public static int Method() => 5;
+	}
+
+	[HarmonyPatch(typeof(Class2Reverse), nameof(Class2Reverse.Method))]
+	public class Class2ReversePatch
+	{
+		[HarmonyReversePatch(HarmonyReversePatchType.Snapshot)]
+		[MethodImpl(MethodImplOptions.NoInlining)]
+		public static int Snapshot() => throw new NotImplementedException();
+
+		[HarmonyReversePatch]
+		[MethodImpl(MethodImplOptions.NoInlining)]
+		public static int Original() => throw new NotImplementedException();
+	}
+
+	public class Class2ReverseTranspiler
+	{
+		public static IEnumerable<CodeInstruction> RaiseResult(IEnumerable<CodeInstruction> instructions)
+		{
+			foreach (var instruction in instructions)
+			{
+				if (instruction.opcode == OpCodes.Ldc_I4_5)
+					instruction.opcode = OpCodes.Ldc_I4_8;
+				yield return instruction;
+			}
+		}
+	}
 }

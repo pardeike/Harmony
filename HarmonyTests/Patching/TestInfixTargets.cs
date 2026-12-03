@@ -193,6 +193,25 @@ namespace HarmonyLibTests.Patching
 		[HarmonyInfix("anchor")]
 		static void ConstantDeclaration() { }
 
+		class StaticAndInstanceConstructor
+		{
+			public static readonly object Shared;
+			static StaticAndInstanceConstructor() => Shared = new object();
+			public StaticAndInstanceConstructor() { }
+		}
+
+		[HarmonyInfix(typeof(StaticAndInstanceConstructor), InnerTargetKind.Constructor)]
+		static void ParameterlessConstructorDeclaration() { }
+
+		[Test]
+		public void ParameterlessConstructorDeclarationIgnoresTheStaticConstructor()
+		{
+			var method = AccessTools.DeclaredMethod(typeof(TestInfixTargets), nameof(ParameterlessConstructorDeclaration));
+			var state = new PatchInfo();
+			state.AddInnerPrefixes("declaration", new HarmonyMethod(method));
+			Assert.That(state.innerprefixes[0].Target.Member, Is.EqualTo(typeof(StaticAndInstanceConstructor).GetConstructor(Type.EmptyTypes)));
+		}
+
 		[Test]
 		public void GeneralizedDeclarationsResolveAndRetainOldReaderRejection()
 		{

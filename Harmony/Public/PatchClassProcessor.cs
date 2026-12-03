@@ -128,7 +128,7 @@ namespace HarmonyLib
 						lastOriginal = annotatedOriginal;
 					var reversePatcher = instance.CreateReversePatcher(lastOriginal, patchMethod.info);
 					lock (PatchProcessor.locker)
-						_ = reversePatcher.Patch();
+						_ = reversePatcher.Patch(patchMethod.info.reversePatchType ?? HarmonyReversePatchType.Original);
 				}
 			}
 		}
