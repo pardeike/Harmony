@@ -2,70 +2,72 @@
 
 <div id="infix-and-instruction-edits"></div>
 
-Use an Infix for prefixes, postfixes, or finalizers around a selected operation. To insert, replace, or remove instruction patterns, use a [transpiler](patching-transpiler.md) with [CodeMatcher](patching-transpiler-matcher.md).
+An Infix puts a prefix, a postfix or a finalizer around an operation. Some changes do not have that shape. If you want to insert, replace or remove instructions that follow a pattern, use a [transpiler](patching-transpiler.md) with a [CodeMatcher](patching-transpiler-matcher.md). This page has a recipe for each of the common edits. The last recipe shows a group of Infix patches that you add and remove together.
 
-Transpilers run in their usual order. Infix selects from their finished output, before inserting its own code. Even `Priority.Last` transpilers run before Infix.
+You can use both on the same method, so it helps to know the order. The transpilers run first, in their usual order. An Infix selects its operation from their finished output, and only then inserts its own code. Even a transpiler with `Priority.Last` runs before every Infix.
 
-These examples are compiled and tested. `Probe.Tick()`, `Before()`, `After()`, `Replacement()`, `Enter()`, and `Exit()` are static, take no arguments, and return void. Each records its name. `Recipes.Method(name)` finds a `Probe` method; `Recipes.Call(name)` creates its call instruction.
+All examples on this page are compiled and tested. They use a small class `Probe` with a few static methods: `Tick()`, `Before()`, `After()`, `Replacement()`, `Enter()` and `Exit()`. Each of them takes no arguments, returns nothing and records its name. Two helpers keep the recipes short. `Recipes.Method(name)` finds a method of `Probe`, and `Recipes.Call(name)` creates the instruction that calls it.
 
 ## Scope of these examples
 
-These recipes reject exception regions and instruction prefixes such as `constrained.` and `tail.`:
+The recipes are made for simple method bodies. They refuse a body that has exception regions, or that uses instruction prefixes such as `constrained.` and `tail.`:
 
 [!code-csharp[scope](../examples/patching-infix-authoring.cs?name=scope)]
 
-Handling those bodies requires preserving exception regions, branch destinations, and prefixes. Moving every exception marker onto an inserted instruction is not enough. Use Infix for supported operations if you want Harmony to handle this.
+Such bodies need more care. You have to keep the exception regions, the branch destinations and the instruction prefixes correct. It is not enough to move every exception marker onto an instruction that you insert. If Infix supports the operation, use an Infix and let Harmony handle this.
 
 ## Insert before and after a match
 
-Surround the first `Tick` call:
+This recipe surrounds the first call to `Tick` with a call to `Before` and a call to `After`. Take a method `ThreeCalls` that calls `Tick` three times. Without the transpiler, a call to it records `tick, tick, tick`. With the transpiler, it records `before, tick, after, tick, tick`:
 
 [!code-csharp[around](../examples/patching-infix-authoring.cs?name=around)]
 
-Moving the call's labels to `Before` makes incoming branches run it too. `After` runs only on normal return. Branches to the next instruction still bypass the pair. The inserted void, zero-argument calls leave existing stack values alone.
+Look at `MoveLabelsFrom`. It moves the labels from the `Tick` call to the `Before` call. So a branch that jumped to `Tick` now arrives at `Before` and runs it too. `After` runs only when `Tick` returns normally. A branch to the instruction after the call still bypasses the pair. `Before` and `After` take no arguments and return nothing, so they leave the values on the stack alone.
 
 ## Replace or remove an operation
 
-Replace the first call with one that has the same stack behavior:
+This recipe replaces the first call with a call that has the same stack behavior:
 
 [!code-csharp[replace](../examples/patching-infix-authoring.cs?name=replace)]
 
-`Set` replaces the opcode and operand but keeps labels. To remove this call, use `nop`:
+`Set` replaces the opcode and the operand of the instruction but keeps its labels. You remove the call in the same way, with a `nop`:
 
 [!code-csharp[delete](../examples/patching-infix-authoring.cs?name=delete)]
 
-This works for the void, zero-argument `Tick()`. Other calls need a replacement that accounts for their arguments and result. The `nop` keeps the old branch destination.
+This works because `Tick()` takes no arguments and returns nothing. For any other call, the replacement must account for its arguments and its result. The `nop` stays in place, so the old branch destination still exists.
 
 ## Require enough matches
 
-Reject fewer than two `Tick` instructions, then replace every match:
+This recipe fails if it finds fewer than two calls to `Tick`. If there are enough, it replaces every match:
 
 [!code-csharp[minimum](../examples/patching-infix-authoring.cs?name=minimum)]
 
-This counts instructions at this transpiler's turn, not final Infix matches. A call in a loop counts once; later transpilers can change the body. Enough matches does not prove they still mean the same thing after an update.
+Be aware of what this number means. It counts the instructions at the moment when this transpiler runs. It does not count the final matches of an Infix. A call inside a loop counts once. A later transpiler can still change the body. And enough matches do not prove that they still mean the same thing after an update.
 
 ## Process at most N matches
 
-Change the first two matches and leave the rest:
+This recipe changes the first two matches and leaves the rest alone:
 
 [!code-csharp[first](../examples/patching-infix-authoring.cs?name=first)]
 
-Zero or one match is accepted. To *reject* more than two, count all matches before changing anything.
+It accepts zero matches and one match too. If you want to *reject* more than two matches, count all matches before you change anything.
 
 ## Insert at entry and normal exits
 
-Usually, use an ordinary prefix/postfix for entry and exit. A transpiler can do it too:
+For code at the entry and the exit of a method, an ordinary prefix and postfix are usually the better choice. A transpiler can do it too:
 
 [!code-csharp[entry-exit](../examples/patching-infix-authoring.cs?name=entry-exit)]
 
-The entry call leaves labels on the original first instruction, so loops back to it do not repeat entry logic. Return labels move to the exit call so incoming branches run it. The void exit call preserves any return value on the stack.
+The call to `Enter` goes in front of the first instruction, and the labels stay on that original first instruction. So a loop that jumps back to the start does not run the entry code again. At the exit, it is the other way around. The labels of each `ret` move to the call to `Exit`, so a branch to the `ret` runs it. `Exit` returns nothing, so a return value on the stack stays there.
 
-This covers normal returns only, not exceptions or exception handlers. Use an ordinary finalizer for exception completion.
+This covers normal returns only. It does not cover exceptions and exception handlers. If you need to act when the method ends with an exception, use an ordinary finalizer.
 
 ## Install and remove a runtime group
 
-Give each independently removable group its own Harmony owner ID:
+Sometimes you want to switch a set of patches on and off at runtime. Give each group that you want to remove on its own a separate Harmony id:
 
 [!code-csharp[group](../examples/patching-infix-authoring.cs?name=group)]
 
-`RemoveGroup` removes every patch with that owner, even on other methods, and leaves other owners alone. Repeated installation adds registrations. It does not toggle or replace the group. Updates are per method; a later failure does not undo earlier installations.
+`RemoveGroup` removes every patch with that id, also on other methods. It leaves the patches of other ids alone.
+
+Installing is not a toggle. If you install the group again, you add its patches a second time. It does not replace the group. Harmony also updates one method at a time. If a later method fails, the methods that were already patched stay patched.

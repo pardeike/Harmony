@@ -21,7 +21,7 @@ namespace HarmonyLib
 		Enumerator = 5,
 #if NET45_OR_GREATER || NETSTANDARD || NETCOREAPP
 		/// <summary>This targets the MoveNext method of the async state machine, that actually contains the method's implementation</summary>
-		/// <remarks>.NET runtime-async methods have no generated MoveNext. Target their declared method directly. Not available in the net35 build.</remarks>
+		/// <remarks>A .NET runtime-async method has no generated MoveNext, so patch its declared method directly. Not available in the net35 build</remarks>
 		Async = 6,
 #endif
 		/// <summary>Finalize</summary>
@@ -164,26 +164,26 @@ namespace HarmonyLib
 		Default = 0,
 		/// <summary>Match an original method argument by its exact name</summary>
 		Original = 1,
-		/// <summary>Match a preserved compiler-generated captured variable in an Infix scope</summary>
-		/// <remarks>Lookup is case-sensitive and reads the inner generated receiver or closure arguments.
-		/// Add <see cref="HarmonyOuter"/> for variables of the outer generated body. Optimized-away variables cannot be found.</remarks>
+		/// <summary>Match a variable that the compiler moved into a generated field, by its exact name (Infix only)</summary>
+		/// <remarks>The name is case-sensitive. Harmony searches the generated instance or the closure arguments of the inner call.
+		/// Add <see cref="HarmonyOuter"/> for a variable of the outer generated body. A variable that the compiler optimized away cannot be found</remarks>
 		Captured = 2,
-		/// <summary>Bind a named, patch-owned outer value that survives awaits and iterator yields</summary>
-		/// <remarks>Requires <see cref="HarmonyOuter"/> on an Infix parameter. Slots are scoped to the actual patch declaring type and name,
-		/// start at default, and last one async execution or enumeration. Ordinary methods use one invocation.
-		/// Values must be storable on the managed heap. Completion releases references without disposing stored objects.
+		/// <summary>Use a named value of your own that survives an await or an iterator yield (Infix only)</summary>
+		/// <remarks>Needs <see cref="HarmonyOuter"/> on the same parameter. The value belongs to the declaring type of the patch method and to the name.
+		/// It starts at default and lives for one async call or one enumeration. In an ordinary method it lives for one call.
+		/// The value must be storable on the managed heap. When the method completes, Harmony releases its reference but does not dispose your object.
 		/// On the CLR 2.0 runtime of .NET 3.5, a stored value that refers back to its enumerator keeps both alive.
-		/// Complete or dispose that enumerator, or remove the persistent patch.</remarks>
+		/// Complete or dispose that enumerator, or remove the persistent patch</remarks>
 		Persistent = 3
 	}
 
-	/// <summary>Selects the containing method body searched by an Infix</summary>
+	/// <summary>Specifies the method body in which an Infix searches for its target</summary>
 	///
 	public enum InfixOuterBody
 	{
-		/// <summary>Search the explicitly selected method</summary>
+		/// <summary>Search the method that you specified</summary>
 		Declared = 0,
-		/// <summary>Search a recognized state machine's execution body, or the selected method otherwise</summary>
+		/// <summary>Search the generated MoveNext method if Harmony recognizes the method as an iterator or async state machine, otherwise the method that you specified</summary>
 		Auto = 1
 	}
 
@@ -264,7 +264,7 @@ namespace HarmonyLib
 		public HarmonyMethod info = new();
 	}
 
-	/// <summary>Selects operations inside the outer patched method for an inner prefix, postfix, or finalizer</summary>
+	/// <summary>Annotation to define the operation inside the outer method that an inner prefix, postfix or finalizer patches</summary>
 	///
 	[AttributeUsage(AttributeTargets.Method, AllowMultiple = false, Inherited = true)]
 	public sealed class HarmonyInfix : HarmonyAttribute
@@ -280,15 +280,15 @@ namespace HarmonyLib
 		internal readonly string bodyInnerMemberName;
 		internal readonly InnerTargetKind bodyInnerTargetKind;
 
-		/// <summary>One-based matches; negative positions count from the end, and empty selects all</summary>
-		/// <remarks>Counts after transpilers, before Infix insertion. Zero, null and missing positions are invalid; at least one match is required.
-		/// Installation copies the positions, so later edits do not affect installed patches.</remarks>
+		/// <summary>Which matches (1-based) to patch, negative numbers are counting from the end, empty array means all matches</summary>
+		/// <remarks>Harmony counts the matches after all transpilers and before any Infix adds its code. Zero, null and a position without a match are invalid, and there must be at least one match.
+		/// Harmony copies the positions when you patch, so a later change to the array does not affect applied patches</remarks>
 		///
 		public int[] Positions { get; set; } = [];
 
-		/// <summary>Whether to search the selected method or its recognized state-machine body</summary>
-		/// <remarks><see cref="InfixOuterBody.Auto"/> leaves ordinary methods unchanged. It selects one body, not lambdas, local functions or other helper methods.
-		/// Use <see cref="AccessTools.StateMachineMoveNext"/> to find that body for <see cref="Harmony.GetPatchInfo"/> or unpatching.</remarks>
+		/// <summary>The method body in which Harmony searches for the target, see <see cref="InfixOuterBody"/></summary>
+		/// <remarks><see cref="InfixOuterBody.Auto"/> changes nothing for an ordinary method. It selects one body only, without its lambdas, local functions or other helper methods.
+		/// If you need that body for <see cref="Harmony.GetPatchInfo"/> or for unpatching, get it with <see cref="AccessTools.StateMachineMoveNext"/></remarks>
 		///
 		public InfixOuterBody OuterBody
 		{
@@ -305,24 +305,24 @@ namespace HarmonyLib
 			}
 		}
 
-		/// <summary>Selects an unambiguous named method</summary>
-		/// <param name="declaringType">The method's declaring type</param>
-		/// <param name="methodName">The method name</param>
+		/// <summary>An annotation that specifies the calls to a method to patch (the name must be unambiguous)</summary>
+		/// <param name="declaringType">The declaring class/type of the called method</param>
+		/// <param name="methodName">The name of the called method</param>
 		///
 		public HarmonyInfix(Type declaringType, string methodName) : this(declaringType, methodName, (Type[])null, null) { }
 
-		/// <summary>Selects a named method with the supplied argument types</summary>
-		/// <param name="declaringType">The method's declaring type</param>
-		/// <param name="methodName">The method name</param>
-		/// <param name="argumentTypes">The method parameter types</param>
+		/// <summary>An annotation that specifies the calls to a method to patch</summary>
+		/// <param name="declaringType">The declaring class/type of the called method</param>
+		/// <param name="methodName">The name of the called method</param>
+		/// <param name="argumentTypes">An array of argument types to target overloads</param>
 		///
 		public HarmonyInfix(Type declaringType, string methodName, params Type[] argumentTypes) : this(declaringType, methodName, argumentTypes, null) { }
 
-		/// <summary>Selects a named method with ref, out, or pointer argument variations</summary>
-		/// <param name="declaringType">The method's declaring type</param>
-		/// <param name="methodName">The method name</param>
-		/// <param name="argumentTypes">The method parameter types</param>
-		/// <param name="argumentVariations">One <see cref="ArgumentType"/> for each argument type</param>
+		/// <summary>An annotation that specifies the calls to a method to patch</summary>
+		/// <param name="declaringType">The declaring class/type of the called method</param>
+		/// <param name="methodName">The name of the called method</param>
+		/// <param name="argumentTypes">An array of argument types to target overloads</param>
+		/// <param name="argumentVariations">Array of <see cref="ArgumentType"/>, one for each argument type (for ref, out and pointer arguments)</param>
 		///
 		public HarmonyInfix(Type declaringType, string methodName, Type[] argumentTypes, ArgumentType[] argumentVariations)
 		{
@@ -333,11 +333,11 @@ namespace HarmonyLib
 			innerVariations = argumentVariations;
 		}
 
-		/// <summary>Selects a method, property accessor, or field operation</summary>
-		/// <param name="declaringType">The member's declaring type</param>
-		/// <param name="memberName">The member name</param>
-		/// <param name="kind">Method, Getter, Setter, FieldRead, or FieldWrite</param>
-		/// <param name="argumentTypes">Method or property index parameters, excluding a setter's value; empty for fields</param>
+		/// <summary>An annotation that specifies a method call, a property access or a field access to patch</summary>
+		/// <param name="declaringType">The declaring class/type of the member</param>
+		/// <param name="memberName">The name of the method, property or field</param>
+		/// <param name="kind">The <see cref="InnerTargetKind"/>: Method, Getter, Setter, FieldRead or FieldWrite</param>
+		/// <param name="argumentTypes">The argument types of the method or the index types of the property (without the value of a setter). Leave empty for a field</param>
 		///
 		public HarmonyInfix(Type declaringType, string memberName, InnerTargetKind kind, params Type[] argumentTypes)
 		{
@@ -349,16 +349,16 @@ namespace HarmonyLib
 			// V3 readers require innerName, so they reject generalized declarations before selecting a method of the wrong kind.
 		}
 
-		/// <summary>Selects newobj instructions for an instance constructor</summary>
-		/// <param name="declaringType">The constructed type</param>
-		/// <param name="kind">Constructor</param>
-		/// <param name="argumentTypes">The constructor parameter types</param>
+		/// <summary>An annotation that specifies an object construction (newobj with an instance constructor) to patch</summary>
+		/// <param name="declaringType">The class/type that gets constructed</param>
+		/// <param name="kind">The <see cref="InnerTargetKind"/>: Constructor</param>
+		/// <param name="argumentTypes">The argument types of the constructor</param>
 		///
 		public HarmonyInfix(Type declaringType, InnerTargetKind kind, params Type[] argumentTypes)
 			: this(declaringType, null, kind, argumentTypes) { }
 
-		/// <summary>Selects a non-null string, int, long, float, or double literal load</summary>
-		/// <param name="constant">The exact literal value; its CLR type selects the corresponding IL literal category</param>
+		/// <summary>An annotation that specifies a literal to patch (a non-null string, int, long, float or double)</summary>
+		/// <param name="constant">The exact value of the literal. Its CLR type decides which kind of IL literal Harmony searches for</param>
 		///
 		public HarmonyInfix(object constant)
 		{
@@ -368,22 +368,22 @@ namespace HarmonyLib
 		}
 	}
 
-	/// <summary>Binds an Infix parameter to the containing outer method</summary>
+	/// <summary>Annotation to make an injection of an inner patch method refer to the outer method instead of the inner operation</summary>
 	///
 	[AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false, Inherited = true)]
 	public sealed class HarmonyOuter : Attribute { }
 
-	/// <summary>Allows inlining an inner patch body; unsupported bodies keep a normal call</summary>
+	/// <summary>Annotation to allow Harmony to copy the body of an inner patch method into the patched method (a body that cannot be inlined keeps its normal call)</summary>
 	///
 	[AttributeUsage(AttributeTargets.Method, AllowMultiple = false, Inherited = true)]
 	public sealed class HarmonyInline : Attribute
 	{
-		/// <summary>Whether eligible inner patch bodies may be copied</summary>
+		/// <summary>True if Harmony may inline the body of the inner patch method</summary>
 		///
 		public bool Enabled { get; }
 
-		/// <summary>Sets the optional inner patch inlining hint</summary>
-		/// <param name="enabled">True permits inlining; false keeps the normal call</param>
+		/// <summary>An annotation that allows or forbids the inlining of an inner patch method</summary>
+		/// <param name="enabled">True allows inlining, false keeps the normal call</param>
 		///
 		public HarmonyInline(bool enabled = true) => Enabled = enabled;
 	}
@@ -820,14 +820,14 @@ namespace HarmonyLib
 		public HarmonyDebug() => info.debug = true;
 	}
 
-	/// <summary>Skip reference-type compatibility checks for one patch callback, including references produced by boxing.</summary>
-	/// <remarks>This does not add conversions or disable storage, value/address, or existing role-specific requirements. Transpilers reject it.</remarks>
+	/// <summary>Annotation to turn off the type checks of reference types for the injections of one patch method (including values that get boxed)</summary>
+	/// <remarks>Harmony adds no conversions, and the checks for storage, for value versus address and for each patch type still apply. Harmony rejects this annotation on a transpiler</remarks>
 	///
 	[AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
 	public sealed class HarmonyUncheckedReferenceBinding : HarmonyAttribute
 	{
-		/// <summary>Enable or disable unchecked reference binding for this callback or patch factory.</summary>
-		/// <param name="enabled">Whether to skip reference-type compatibility checks.</param>
+		/// <summary>An annotation that turns the type checks of reference types off or on for this patch method or patch factory</summary>
+		/// <param name="enabled">True to skip the type checks of reference types</param>
 		///
 		public HarmonyUncheckedReferenceBinding(bool enabled = true) => info.uncheckedReferenceBinding = enabled;
 	}
@@ -917,11 +917,11 @@ namespace HarmonyLib
 		{
 		}
 
-		/// <summary>Binds an argument using the selected name handling</summary>
+		/// <summary>An annotation to declare an injected argument using the selected name handling</summary>
 		/// <param name="originalName">Name of the original argument</param>
 		/// <param name="mode">How Harmony resolves the argument name</param>
-		/// <remarks>For a mode other than <see cref="ArgumentMode.Default"/>, <see cref="NewName"/> holds the name.
-		/// <see cref="OriginalName"/> then holds a marker that older Harmony versions reject.</remarks>
+		/// <remarks>For every mode except <see cref="ArgumentMode.Default"/>, the name is in <see cref="NewName"/>.
+		/// <see cref="OriginalName"/> then contains a marker that makes older Harmony versions reject the annotation</remarks>
 		///
 		public HarmonyArgument(string originalName, ArgumentMode mode) : this(originalName)
 		{

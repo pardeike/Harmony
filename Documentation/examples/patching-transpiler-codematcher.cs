@@ -3,6 +3,7 @@ namespace patching_transpiler_codematcher
 	using HarmonyLib;
 	using System.Collections.Generic;
 	using System.Reflection;
+	using System.Reflection.Emit;
 
 	public class SimpleMatching
 	{
@@ -32,10 +33,7 @@ namespace patching_transpiler_codematcher
 						CodeMatch.Calls(() => default(DamageHandler).Kill(default))
 					)
 					.ThrowIfInvalid("Could not find call to DamageHandler.Kill")
-					.RemoveInstruction()
-					.InsertAndAdvance(
-						CodeInstruction.Call(() => MyDeathHandler(default, default))
-					);
+					.Set(OpCodes.Call, SymbolExtensions.GetMethodInfo(() => MyDeathHandler(default, default)));
 
 				return codeMatcher.Instructions();
 			}
@@ -58,10 +56,7 @@ namespace patching_transpiler_codematcher
 						CodeMatch.Calls(() => default(DamageHandler).Kill(default))
 					)
 					.MatchStartForward(CodeMatch.Calls(() => default(DamageHandler).Kill(default)))
-					.RemoveInstruction()
-					.InsertAndAdvance(
-						CodeInstruction.Call(() => MyDeathHandler(default, default))
-					);
+					.Set(OpCodes.Call, SymbolExtensions.GetMethodInfo(() => MyDeathHandler(default, default)));
 				// </replacement_alt>
 				return codeMatcher.Instructions();
 			}
@@ -105,10 +100,7 @@ namespace patching_transpiler_codematcher
 
 				if (codeMatcher.IsValid)
 				{
-					codeMatcher.RemoveInstruction()
-						.InsertAndAdvance(
-							CodeInstruction.Call(() => MyDeathHandler(default, default))
-						);
+					codeMatcher.Set(OpCodes.Call, SymbolExtensions.GetMethodInfo(() => MyDeathHandler(default, default)));
 				}
 
 				codeMatcher.Start();
@@ -157,10 +149,7 @@ namespace patching_transpiler_codematcher
 					// Only take the last Matching condition.
 					.Repeat(matchAction: cm =>
 					{
-						cm.RemoveInstruction();
-						cm.InsertAndAdvance(
-							CodeInstruction.Call(() => MyDeathHandler(default, default))
-						);
+						cm.SetAndAdvance(OpCodes.Call, SymbolExtensions.GetMethodInfo(() => MyDeathHandler(default, default)));
 					});
 
 				return codeMatcher.Instructions();

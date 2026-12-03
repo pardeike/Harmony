@@ -3,6 +3,7 @@
 ###############################################################################
 * text=auto eol=crlf
 scripts/test.sh text eol=lf
+scripts/docs.sh text eol=lf
 scripts/test_workflow*.py text eol=lf
 
 ###############################################################################

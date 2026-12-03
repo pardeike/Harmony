@@ -12,7 +12,7 @@ using System.Text.Json.Serialization;
 
 namespace HarmonyLib
 {
-	/// <summary>Selects call occurrences of an exact method or explicit generic family inside an outer method</summary>
+	/// <summary>Occurrences of a method that is called inside some outer method</summary>
 	///
 #if NET5_0_OR_GREATER
 	[JsonConverter(typeof(InnerMethodJsonConverter))]
@@ -33,16 +33,16 @@ namespace HarmonyLib
 		[OptionalField]
 		private string[] methodArguments;
 
-		/// <summary>One-based matches; negative positions count from the end, and empty selects all</summary>
-		/// <remarks>Counts calls after transpilers, before Infix insertion. Zero, null and missing positions are invalid; at least one match is required.
-		/// Installation copies the selector and positions, so later edits do not affect installed patches.</remarks>
+		/// <summary>Which occurrences (1-based) of the method, negative numbers are counting from the end, empty array means all occurrences</summary>
+		/// <remarks>Harmony counts the calls after all transpilers and before any Infix adds its code. Zero, null and a position without a match are invalid, and there must be at least one match.
+		/// Harmony copies the inner method and its positions when you patch, so a later change does not affect applied patches</remarks>
 		///
 		public int[] positions;
 
-		/// <summary>Creates an inner call selector</summary>
-		/// <param name="method">The exact called method or an explicit generic definition</param>
-		/// <param name="positions">One-based occurrences, negative from the end, or empty for all</param>
-		/// <remarks>Throws ArgumentException for a dynamic method, a partially open declaring type, or a zero position.</remarks>
+		/// <summary>Creates an InnerMethod</summary>
+		/// <param name="method">The inner method. A generic definition stands for all its constructions</param>
+		/// <param name="positions">Which occurrences (1-based) of the method, negative numbers are counting from the end, empty array means all occurrences</param>
+		/// <remarks>Throws an ArgumentException for a dynamic method, for a declaring type that is partially open and for a position of zero</remarks>
 		///
 		public InnerMethod(MethodInfo method, params int[] positions)
 		{
@@ -63,7 +63,7 @@ namespace HarmonyLib
 			this.methodArguments = methodArguments;
 		}
 
-		/// <summary>The exact method or explicitly selected generic definition</summary>
+		/// <summary>The inner method (a generic definition stands for all its constructions)</summary>
 		///
 #if NET5_0_OR_GREATER
 		[JsonIgnore]
@@ -155,10 +155,10 @@ namespace HarmonyLib
 		internal bool EquivalentTo(InnerMethod other) => Equals(other)
 			&& positions.Distinct().OrderBy(p => p).SequenceEqual(other.positions.Distinct().OrderBy(p => p));
 
-		/// <summary>Compares call selectors, independently of their occurrence positions</summary>
-		/// <param name="obj">The other selector</param>
-		/// <returns>True if both select the same method or generic family</returns>
-		/// <remarks>Compares stored identities without resolving loaded modules. Registration validates live targets separately.</remarks>
+		/// <summary>Determines whether two inner methods define the same call (positions are not compared)</summary>
+		/// <param name="obj">The other inner method</param>
+		/// <returns>True if both define the same method or the same generic definition</returns>
+		/// <remarks>This compares the stored identities and does not load any module. Harmony validates the real method separately when you patch</remarks>
 		///
 		public override bool Equals(object obj)
 		{
@@ -169,7 +169,7 @@ namespace HarmonyLib
 				&& (declaringTypeArguments ?? []).SequenceEqual(other.declaringTypeArguments ?? []) && (methodArguments ?? []).SequenceEqual(other.methodArguments ?? []);
 		}
 
-		/// <summary>Returns the hash of the call selector, independently of its occurrence positions</summary>
+		/// <summary>Returns the hash code of the inner method (positions are not included)</summary>
 		/// <returns>A hash code</returns>
 		///
 		public override int GetHashCode()

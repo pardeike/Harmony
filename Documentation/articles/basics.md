@@ -2,55 +2,61 @@
 
 <div id="basics"></div>
 
-To use Harmony:
+To change the functionality of an application with Harmony, you need to
 
-1. find a way to run code inside the application (a loader or mod support)
-2. get 0Harmony.dll
-3. reference it from your project
+1. find a way to execute code inside the application or game (a loader or mod support)
+2. have the 0Harmony.dll file on disk
+3. reference 0Harmony.dll from your project so you can use the API
 4. write patches in your code
 5. create a Harmony instance early in your code
-6. apply your patches
-7. compile and make sure Harmony is available at runtime
+6. use it to apply the patches you wrote
+7. compile your code and make sure Harmony is available at runtime
+
+The rest of this page goes through these steps.
 
 ## Runtime dependency
 
-Some loaders or games already supply Harmony. Compile against APIs available in the version they load. Harmony supports multiple versions in one process, but the runtime's assembly-loading rules determine which DLL your code uses; bundling one does not guarantee it will be loaded.
+Some games or loaders already supply Harmony. That looks convenient, but it has a consequence. Your code can only use the API that exists in the version they load, so compile against that version.
+
+You might think that you can avoid this by shipping your own 0Harmony.dll. Harmony does support several versions of itself in one process. But you do not decide which dll your code gets. The assembly loading rules of the runtime decide that. So bundling a dll does not guarantee that the runtime loads it.
 
 ### Manual dll adding
 
-In Visual Studio, right-click `References`, choose `Add Reference`, and browse to 0Harmony.dll.
+To add Harmony manually to your Visual Studio project, right-click `References` in the solution explorer and choose `Add Reference`. In the Reference Manager, browse for 0Harmony.dll and add it.
 
 ### Adding using nuget
 
-In Visual Studio, right-click `References`, choose `Manage NuGet Packages`, and install `Lib.Harmony`.
+To add Harmony with nuget, right-click `References` in the solution explorer and choose `Manage NuGet Packages`. Then search for `Lib.Harmony` and install it.
 
 ### Import
 
-Import the namespace to use Harmony's API:
+Once you reference Harmony correctly, you can import its namespace. That gives you code completion, which is a good way to discover the API:
 
 [!code-csharp[example](../examples/basics.cs?name=import)]
 
 ## Creating a Harmony instance
 
-Most patch operations need a Harmony instance:
+Most patch operations need a Harmony instance. You create one like this:
 
 [!code-csharp[example](../examples/basics.cs?name=create)]
 
-Use a unique ID, preferably in reverse-domain notation. It identifies your patches and lets other authors order theirs before or after yours.
+The id must be unique and should be in reverse domain notation. Harmony attaches this id to all patches you apply. That way, everybody can find out who patched a method. It also lets other authors run their patches before or after yours by referring to your id.
 
 ### Debug Log
 
-Set `Harmony.DEBUG = true` to log patching details and generated IL. `FileLog` writes to `harmony.log.txt` on your Desktop by default:
+If you want to know what Harmony does while it patches, or see the IL code it produces, you can turn on the debug log. Set Harmony's global `DEBUG` flag to true and Harmony logs many details that help you find mistakes in your patches:
 
 [!code-csharp[example](../examples/basics.cs?name=debug)]
 
-You can also use Harmony's file logger in your own code:
+Harmony writes the log with a class called `FileLog`. By default, the log file is called "harmony.log.txt" and appears on your Desktop.
+
+You can also use this logger in your own code:
 
 [!code-csharp[example](../examples/basics.cs?name=log)]
 
 #### Controlling FileLog with Environment Variables
 
-Harmony reads these environment variables. Set them before starting the application:
+Sometimes you cannot change the code to turn on logging, or you want the log somewhere else. For this, Harmony reads the following environment variables. Set them before you start the application:
 
 | Variable | Effect |
 | --- | --- |
@@ -58,16 +64,16 @@ Harmony reads these environment variables. Set them before starting the applicat
 | `HARMONY_NO_LOG` | Any non-empty value disables the default file output, even when `HARMONY_DEBUG` is enabled. Unset it or leave it empty to allow file logging. |
 | `HARMONY_LOG_FILE` | Sets the log file path. If unset or empty, the default is `harmony.log.txt` on your Desktop. This does not enable debug logging by itself. |
 
-`FileLog` reads its settings once, when its log path is first accessed. A custom `FileLog.LogWriter` bypasses these file settings.
+`FileLog` reads its settings only once, at the moment something first needs the log path. If you set your own `FileLog.LogWriter`, these file settings have no effect.
 
-For example, enable debug logging and choose a log file in Bash or Zsh, then launch the application from the same shell:
+For example, to enable debug logging and choose a log file in Bash or Zsh, set the variables and then launch the application from the same shell:
 
 ```bash
 export HARMONY_DEBUG=1
 export HARMONY_LOG_FILE=/path/to/harmony.log.txt
 ```
 
-Or enable debug logging when launching a game from Windows Command Prompt:
+Or enable debug logging when you launch a game from the Windows Command Prompt:
 
 ```cmd
 cmd /C "set HARMONY_DEBUG=1 && game.exe"
@@ -81,15 +87,21 @@ export HARMONY_NO_LOG=1
 
 ### Patching using annotations
 
-Pass an assembly to `PatchAll(assembly)` to find and apply its annotated patch classes:
+If you organize your patches with annotations, you tell Harmony to search for them with `PatchAll(assembly)`:
 
 [!code-csharp[example](../examples/basics.cs?name=patch_annotation)]
 
-Use `typeof(MyPatchClass).Assembly` to select the assembly containing a known patch type. `Assembly.GetExecutingAssembly()` also works when the initialization code and patches belong to the same assembly.
+Harmony searches the given assembly for all classes that have Harmony annotations and applies every patch it finds. You don't need to do anything else.
 
-For groups applied at different times, mark classes with `[HarmonyPatchCategory]`. Use `PatchCategory(assembly, category)` for a selected group. Use `PatchAllUncategorized(assembly)` for classes without a category. `PatchAll(assembly)` ignores categories and applies them all.
+Which assembly do you pass? The one that contains your patch classes. `typeof(MyPatchClass).Assembly` selects it by naming one of your patch classes. `Assembly.GetExecutingAssembly()` also works, as long as the code that calls it lives in the same assembly as your patches.
 
-The overloads that infer an assembly are deprecated. They remain callable, but compilation produces a warning with the explicit alternative:
+Sometimes you want to apply some patches now and others later. Mark those patch classes with `[HarmonyPatchCategory]` and a category name. Then you have three calls to choose from:
+
+- `PatchCategory(assembly, category)` applies only the classes of that category
+- `PatchAllUncategorized(assembly)` applies only the classes without a category
+- `PatchAll(assembly)` ignores categories and applies everything
+
+Older code calls these methods without an assembly and lets Harmony find it. Those overloads are deprecated. They still work, but the compiler gives you a warning that names the replacement:
 
 | Deprecated call | Explicit assembly |
 | --- | --- |
@@ -98,50 +110,56 @@ The overloads that infer an assembly are deprecated. They remain callable, but c
 | `harmony.PatchCategory(category)` | `harmony.PatchCategory(assembly, category)` |
 | `harmony.UnpatchCategory(category)` | `harmony.UnpatchCategory(assembly, category)` |
 
-Automatic assembly detection can fail after inlining or tail calls remove the intended caller from the stack. Harmony prevents these entry points from being inlined. It cannot preserve their callers' frames or recover them reliably afterward. A wrong assembly can cause patches to be missed. Pass the assembly explicitly instead of relying on stack inspection.
+Here is why. To find your assembly, Harmony has to look at the call stack and ask "who called me?". The runtime is free to inline methods and to turn calls into tail calls. Both can remove your method from the stack. Harmony makes sure that its own entry points are not inlined, but it cannot keep your frames on the stack and it cannot reliably get them back afterward. If Harmony then picks the wrong assembly, it can miss your patches. So pass the assembly yourself and don't rely on stack inspection.
 
 ### Manual patching
 
-For manual control, `Patch()` takes the original and optional prefix, postfix, transpiler, and finalizer methods, each wrapped in a `HarmonyMethod`:
+If you want more control, use `Patch()`. It takes the original method and any combination of prefix, postfix, transpiler and finalizer. Each of them is optional and comes wrapped in a `HarmonyMethod` object:
 
 [!code-csharp[example](../examples/basics.cs?name=patch_manual)]
 
-`HarmonyMethod` holds the patch method and settings such as priority. Manual and annotation patching share these settings.
+Why the extra `HarmonyMethod`? It holds your patch method together with settings such as its priority. Manual patching and annotations share this class, so both ways offer the same settings:
 
 [!code-csharp[example](../examples/basics.cs?name=patch_method)]
 
-Check that reflection found the original and patch methods: passing a missing (`null`) method causes an error. [AccessTools](utilities.md#accesstools) can simplify these lookups.
+A common mistake is a failed lookup. If reflection does not find the original or one of your patch methods, you get `null`, and passing a `null` method causes an error. So check what you get back. [AccessTools](utilities.md#accesstools) makes these lookups easier.
 
 ### Checking for existing patches
 
-`GetAllPatchedMethods()` lists all patched methods in the current AppDomain:
+Harmony knows about every patch in the current AppDomain, yours and those of others. You can ask it in several ways.
+
+To get all patched methods, call `GetAllPatchedMethods()`:
 
 [!code-csharp[example](../examples/basics.cs?name=patch_getall)]
 
-`GetPatchedMethods()` lists methods patched by your Harmony instance:
+If you only care about the methods that have a patch with your Harmony id, use `GetPatchedMethods()`:
 
 [!code-csharp[example](../examples/basics.cs?name=patch_get)]
 
-`GetPatchInfo()` describes everyone's patches on a method:
+If you want the details of all patches on one specific original, yours and others, call `GetPatchInfo()`:
 
 [!code-csharp[example](../examples/basics.cs?name=patch_info)]
 
-To detect another mod, look up one of its types by name. To check whether a Harmony ID has registered patches, use `HasAnyPatches()`:
+Sometimes you need to know if another mod is loaded. The best way is to look up one of its types by name. If you instead want to know whether a certain Harmony id has applied any patches so far, use `HasAnyPatches()`:
 
 [!code-csharp[example](../examples/basics.cs?name=patch_has)]
 
-To see Harmony versions used by assemblies with active patches:
+Finally, you can get an overview of the Harmony versions in use. For each Harmony id that has active patches, `VersionInfo()` tells you which Harmony version the assembly of those patches references. That can differ from the version that the runtime actually loaded. The `out` parameter gives you the version of the Harmony that answers your call:
 
 [!code-csharp[example](../examples/basics.cs?name=version)]
 
 ### Unpatching
 
-Unpatching removes selected registrations and rebuilds the method from its original IL and remaining patches. Removing every patch leaves a Harmony replacement with the original behavior.
+Once Harmony has patched a method, it rebuilds that method every time its patches change. It always starts from the original IL code and applies the patches that remain. In that sense, you cannot truly _unpatch_ a method. You can only patch it with fewer patches. Even if you remove every patch, the method stays a Harmony replacement. It just behaves like the original again.
 
-You can remove all patches belonging to one Harmony ID, or everyone's patches:
+You can remove all patches of one Harmony id, or the patches of everybody:
 
 [!code-csharp[example](../examples/basics.cs?name=unpatch)]
 
-Or remove specific patches:
+![note] Be careful with `UnpatchAll()`. Without an id, it removes the patches of all mods, not only yours.
+
+Besides that, you can remove specific patches too:
 
 [!code-csharp[example](../examples/basics.cs?name=unpatch_one)]
+
+[note]: ../images/note.png

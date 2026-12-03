@@ -2,52 +2,54 @@
 
 <div id="patching"></div>
 
-A reverse patch copies the original, or part of it, into your own callable stub. Typical uses are:
+All other patch types change a foreign method. A reverse patch goes the other way. You write an empty stub method in your own code, and Harmony fills it with the code of the original, or with a part of it. From then on, you call the stub like any other method of yours. Typical use cases are:
 
-- call a private method through a stub with a known signature
+- call a private method through a stub that has a known signature
 - call the unmodified original implementation
-- extract part of a method using a transpiler
+- extract a part of a method with a transpiler
 
-Once installed, you call the stub directly.
-
-![note] A reverse patch is a frozen copy. Use a delegate or reflection if you want calls to follow later patches instead.
+![note] A reverse patch is a frozen copy. It keeps the implementation from the moment you reverse patch. If you want your calls to follow patches that are applied later, use a delegate or reflection instead.
 
 ## Defining a reverse patch
 
-Mark your stub with `[HarmonyReversePatch]` and identify the original with patch annotations:
+To create a reverse patch, add the `[HarmonyReversePatch]` attribute to your stub. Harmony still needs to know which original you mean. So you add the usual patch annotations too.
 
-Match the original's signature. A static stub for an instance method takes that instance as its first argument.
+The signature of the stub must fit the code that Harmony copies into it. Without a transpiler, that means the arguments and the return type of the original. For an instance method, there is a useful fact to remember. An instance method receives its instance as a hidden first argument. So a static stub for an instance method takes that instance as its first parameter, as in the example below.
 
-![note] An instance stub's `this` must have the type expected by the copied IL. An unrelated patch-class instance will not work.
+![note] It is tempting to define the stub as an instance method. Be very careful with that. The copied IL code expects `this` to have the type it was written for. An instance of your unrelated patch class will not work.
 
 [!code-csharp[example](../examples/reverse-patching.cs?name=example)]
 
+The body of the stub is not important, because Harmony replaces it. The example just throws an exception in it.
+
 ## Types of reverse patches
 
-The `[HarmonyReversePatch]` attribute has two variants:
+The `[HarmonyReversePatch]` attribute comes in two variants:
 
 ```csharp
 [HarmonyReversePatch(HarmonyReversePatchType.Original)]
 [HarmonyReversePatch(HarmonyReversePatchType.Snapshot)]
 ```
 
-The default is `Original` so you can write `[HarmonyReversePatch]`.
+The default is `Original` so you can simply write `[HarmonyReversePatch]`.
 
 **Original** gives you the unmodified original method as defined in the dll. No patches or transpilers have touched it.
 
-**Snapshot** includes the ordinary transpilers registered at that moment, but no prefixes, postfixes, finalizers, or Infixes. Later patches do not update your stub.
+**Snapshot** gives you the original with the ordinary transpilers that are applied at that moment. Prefixes, postfixes, finalizers and Infixes are not part of it. Since it is a snapshot, later patches do not change your stub.
 
 ## Changing the content of the original
 
-A **reverse patch transpiler** edits the IL copied into your stub. You can use it to extract just the part you need.
+The real power of a reverse patch shows when you add a **reverse patch transpiler**. It changes the IL code that Harmony copies into your stub. With it, you can cut out just the part of a foreign method that you need.
 
 **Example**
-Suppose a long method calculates a checksum. Copy it to a `Checksum(...)` stub and use a transpiler to remove the unrelated code.
+Let's say the original is a long method and somewhere in it, it calculates a checksum. You want that calculation and nothing else. Instead of copying decompiled code into your mod, you reverse patch the method into a stub called `Checksum(...)`. A transpiler removes everything that has nothing to do with the checksum.
 
-The remaining IL must match the stub's inputs and output. If it consumes a string and leaves an integer, the stub could be `static int Checksum(string txt)`.
+To do this, you need to know how IL works, because the code that remains must fit your stub. Look at what the remaining code takes from the stack and what it leaves there. That defines your signature. If it takes a string and leaves an integer, your stub could be `static int Checksum(string txt)`.
 
-To define a reverse patch transpiler, put a transpiler **into** your stub:
+To define a reverse patch transpiler, you put a transpiler **into** your stub:
 
 [!code-csharp[example](../examples/reverse-patching.cs?name=transpiler)]
+
+In this example, the original first joins the parts of a string and then appends more to it. The transpiler in the stub keeps the code up to the `Join()` and removes the rest. It also changes `ldarg.1` into `ldarg.0`. The original is an instance method, so its string is argument 1. The stub is static, so there the string is argument 0.
 
 [note]: ../images/note.png

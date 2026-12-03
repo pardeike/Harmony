@@ -18,10 +18,10 @@ namespace Execution_Without
 			R result = default;
 			var run = true;
 
-			// Harmony separates all Prefix patches into those that change the
-			// original methods result/execution and those who have no side efects
-			// Lets call all prefixes with no side effect "SimplePrefix" and add
-			// a number to them that indicates their sort order after applying
+			// Harmony separates all Prefix patches into those that can change the
+			// result or the execution of the original and those that cannot.
+			// Lets call the second group "SimplePrefix" and add a number to
+			// all prefixes that indicates their sort order after applying
 			// priorities to them:
 
 			SimplePrefix1(arguments);
@@ -33,9 +33,10 @@ namespace Execution_Without
 
 			if (run) result = ModifiedOriginal(arguments);
 
+			// postfixes that return void run first, pass-through postfixes after them
 			Postfix1(ref result);
-			result = Postfix2(result, arguments);
 			Postfix3();
+			result = Postfix2(result, arguments);
 			// ...
 
 			return result;

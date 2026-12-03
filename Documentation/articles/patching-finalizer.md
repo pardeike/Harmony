@@ -4,40 +4,52 @@
 
 A finalizer is a method that makes Harmony wrap the original and all other patches in a try/catch block. It can receive a thrown exception and even suppress it or return a different one.
 
-Unlike a postfix, it also runs when a prefix, the original, or a postfix throws.
+This is what sets it apart from a postfix. A postfix does not run after an exception. A finalizer always runs, also when a prefix, the original or a postfix throws. That makes it a very good candidate for code that has to run regardless of what happens.
 
 Finalizers are commonly used to:
 
 - suppress exceptions
 - remap exceptions
-- run cleanup on success or failure
+- run cleanup code on success and on failure
 
 See the [runtime flow](patching.md#runtime-flow) for how prefixes, postfixes, and finalizers fit together.
 
+Two things decide what your finalizer does. The first is the special parameter `Exception __exception`. It gives you the exception that was thrown, or `null` if everything went well. The second is the return type. A `void` finalizer only observes. A finalizer that returns `Exception` tells Harmony which exception to throw instead. The following sections show each combination.
+
 ## Suppressing any exceptions
 
-To suppress all exceptions, return `null` from a finalizer with return type `Exception`. This prevents any exception from being rethrown.
+To suppress an exception, give your finalizer the return type `Exception` and return `null`. If no other finalizer supplies an exception of its own, Harmony throws nothing, and the caller never learns that something went wrong.
 
 [!code-csharp[example](../examples/patching-finalizer.cs?name=suppress)]
 
+With this patch, a call to `MightFail()` returns normally, although the original throws.
+
 ## Observing exceptions
 
-To observe an exception without altering it, use a `void` finalizer with `Exception __exception` as a parameter. The special `__exception` parameter will be `null` if no exception occurred.
+If you only want to know about an exception without altering it, write a `void` finalizer with the parameter `Exception __exception`. That parameter is `null` if no exception occurred. Your finalizer returns nothing, so it does not change the exception.
 
 [!code-csharp[example](../examples/patching-finalizer.cs?name=observe)]
 
+With this patch, the exception is written to the log, and the caller of `MightFail()` still gets it.
+
 ## Changing and rethrowing exceptions
 
-To remap exceptions, return a new exception from the finalizer. This replaces the original exception with a new one.
+To remap an exception, return a new exception from your finalizer. It replaces the original one. The example wraps the original exception, so its information is not lost:
 
 [!code-csharp[example](../examples/patching-finalizer.cs?name=rethrow)]
 
+With this patch, the caller of `MightFail()` gets a `MyException`. Its `InnerException` is the `InvalidOperationException` from the original.
+
 ## Running cleanup code
 
-Use a finalizer for cleanup that must run on success or failure. A finalizer can run again if one of the finalizers throws, so account for that when releasing resources. See [finalizer execution](execution.md#with-finalizer-patches).
+A finalizer is the right place for cleanup that must run on success and on failure. Think of it as the `finally` block that the original method does not have.
+
+Keep one thing in mind. Your finalizer can run twice for the same call. That happens when the original succeeds and one of the finalizers then throws. Harmony calls all finalizers again, this time with that exception. So code that releases a resource has to cope with a second call. See [finalizer execution](execution.md#with-finalizer-patches) for the reason.
 
 [!code-csharp[example](../examples/patching-finalizer.cs?name=cleanup)]
 
-Finalizers can receive the same injected arguments as postfixes, plus `__exception`.
+The finalizer flushes the writer after each call to `WriteData`, whether the call failed or not. It returns `__exception` unchanged, so a failure still reaches the caller.
+
+Besides `__exception`, a finalizer can receive the same injected values as a postfix.
 
 [note]: ../images/note.png

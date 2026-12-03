@@ -2,9 +2,11 @@
 
 <div id="utilities"></div>
 
+Harmony comes with a few helpers that make the daily work of a patch author easier. Two of them simplify reflection and one writes log files.
+
 ### AccessTools
 
-`AccessTools` simplifies reflection. Common members include:
+To simplify reflection, Harmony has a helper class called `AccessTools`. Here are the most commonly used members:
 
 ```csharp
 public static readonly BindingFlags all
@@ -12,24 +14,25 @@ public static Type TypeByName(string name)
 public static FieldInfo Field(Type type, string name)
 public static PropertyInfo Property(Type type, string name)
 public static MethodInfo Method(Type type, string name, Type[] parameters = null, Type[] generics = null)
-public static ConstructorInfo Constructor(Type type, Type[] parameters = null)
+public static ConstructorInfo Constructor(Type type, Type[] parameters = null, bool searchForStatic = false)
 public static Type Inner(Type type, string name)
 public static Type FirstInner(Type type, Func<Type, bool> predicate)
 ```
 
-These lookups include public, private, static, and instance members.
+You don't have to think about binding flags with these methods. They find a member regardless of whether it is public or private, static or not.
 
-`AccessTools.GetOutsideCaller()` returns the first visible calling method outside the current Harmony assembly. It filters by assembly identity, so a client can use the `HarmonyLib` namespace without being skipped. Methods without a declaring type, such as dynamic methods, can also be returned.
+One more method needs an explanation. `AccessTools.GetOutsideCaller()` returns the first visible method on the call stack that is outside of the current Harmony assembly. It compares assemblies, not namespaces. So it does not skip your code just because you use the `HarmonyLib` namespace. It can also return a method without a declaring type, such as a dynamic method.
 
-Use this method for diagnostics. Inlining and tail calls can remove the expected caller from the stack. It cannot recover that caller or reliably identify the assembly containing your patches. Select that assembly explicitly, for example with `typeof(MyPatchClass).Assembly`.
+Use `GetOutsideCaller()` for diagnostics only. The runtime can inline methods and use tail calls, and then the caller you expect is no longer on the stack. The method cannot bring that caller back. It also cannot reliably tell you which assembly contains your patches. If you need that assembly, select it yourself, for example with `typeof(MyPatchClass).Assembly`.
 
 ### Traverse
 
-`Traverse` chains reflection lookups for fields, properties, and methods:
+Often the thing you want is buried deep inside other objects, like a field of a property of an object that some method returns. With plain reflection, every step costs you several lines of code. For this, Harmony contains a utility called `Traverse`. It lets you chain those steps. Think of it as LINQ for classes. Here are the main methods:
 
 ```csharp
 // starting from a type or instance
 public static Traverse Create(Type type)
+public static Traverse Create(object root)
 public static Traverse Create<T>()
 public static Traverse CreateWithType(string name)
 
@@ -61,11 +64,11 @@ Example:
 
 [!code-csharp[example](../examples/utilities.cs?name=example)]
 
-`Traverse` accesses private members, handles static members, and caches lookups. If an intermediate lookup encounters `null`, it propagates `null`.
+Most fields, properties and methods in that class hierarchy are private, but `Traverse` reaches all of them. It works with static members too and it caches its lookups. It also has built-in null protection. If one step in the chain meets `null`, `Traverse` passes `null` on as the result.
 
 ### FileLog
 
-`FileLog` provides simple file logging. Common methods include:
+For quick and simple logging, Harmony has a class called `FileLog`. Here are its most commonly used methods:
 
 ```csharp
 public static void Log(string str)

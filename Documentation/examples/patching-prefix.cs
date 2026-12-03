@@ -40,7 +40,7 @@ namespace Patching_Prefix
 			static bool Prefix(ref string __result)
 			{
 				__result = "test";
-				return true; // make sure you only skip if really necessary
+				return false; // skip the original so that it cannot overwrite your result
 			}
 		}
 		// </skip>

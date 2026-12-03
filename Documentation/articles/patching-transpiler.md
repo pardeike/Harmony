@@ -4,9 +4,15 @@
 
 <div id="patching"></div>
 
-A transpiler edits the original method's IL instructions when Harmony builds a replacement. It does not run each time the original is called.
+A transpiler is different from the other patch types. A prefix or a postfix runs each time the original method is called. A transpiler does not. Harmony runs it while it builds the replacement method, and the transpiler changes the code of the original before that code is used. You can see it as an extra compiler stage. Except that at this point there is no C# anymore. What you change is IL code, the instructions that the compiler created from the C# source.
 
-Use a transpiler when other patch types cannot express your change. You can insert calls, remove instructions, or change values and operands. Change as little as possible, and match distinctive instructions rather than fixed offsets so other mods and game updates have room to coexist.
+Use a transpiler in the advanced case where the other patch types cannot express your change and you want to modify the original in detail. It is commonly used to:
+
+- insert a call to one of your own static methods at a specific place
+- remove a part of the original
+- change a value, a field or a method call that the original uses
+
+In general, you want to change as little as possible. Other mods can add transpilers to the same method, and a game update can change the method. So do not depend on fixed positions or counts. Search for an instruction that is distinctive and work from there. That keeps your transpiler working next to others and in future versions.
 
 [!include[Build and runtime phases](../includes/transpiler-phases.md)]
 
@@ -28,36 +34,40 @@ A typical transpiler looks like this:
 
 [!code-csharp[example](../examples/patching-transpiler.cs?name=typical)]
 
-Harmony reruns the transpiler chain whenever it rebuilds the replacement after patches change. A transpiler cannot access a particular call's arguments or locals; it can insert code that accesses them when the method runs.
+This transpiler looks at each instruction of the original. In front of the instruction that stores a value into `someField`, it adds a call to `MyExtraMethod`. That method takes no arguments and returns nothing. So the call leaves the stack as it is, and the store still finds its values there. All other instructions pass through unchanged. If it never finds that instruction, it reports an error. Without that check, you would not notice that your transpiler stopped working after a game update.
+
+A transpiler has no access to runtime state. It runs while Harmony builds the method and not during a call. So there are no arguments and no local variables that it could read. What it can do is insert code that reads them later, when the method runs.
+
+Harmony does not run your transpiler only once. Every time the patches of the method change, Harmony builds the replacement again. Then it runs all transpilers of that method again, one after the other. Each transpiler receives the output of the one before it.
 
 ## Basic Transpiler Tutorial
 
-This tutorial uses a method from an older version of RimWorld. The instruction-editing techniques apply to other .NET applications, but current game code and installation paths may differ.
+_Note: this tutorial uses a method from an older version of the game RimWorld. The techniques apply to any other game and to other .NET applications. The code and the paths of a current game version may differ._
 
-Writing a transpiler means writing rules for rewriting code. You need to understand C# and the IL stack well enough to keep the result valid.
+Writing a transpiler is harder than writing a prefix or a postfix. With a prefix, you write a method. With a transpiler, you write rules that rewrite the code of someone else. For that you need a good understanding of C#, and you need to know IL and its stack well enough to keep the result valid.
 
-This tutorial walks through reading a method's IL and removing one section. Section 6 links to references for the instructions used here.
+In this tutorial, you first learn how to get to the IL code of an existing method and how to read the basics of it. After that, you write a transpiler that removes a section of that method. Chapter 6 lists references for the IL instructions. Take the time to read them. Without that knowledge, transpilers stay confusing.
 
 **Tutorial**
 
-The example method is `Dialog_FormCaravan.CheckForErrors()`. The goal is to remove the block that rejects a caravan for exceeding its mass capacity.
+RimWorld has a method called `Dialog_FormCaravan.CheckForErrors()`. It contains a few lines of code that refuse a caravan when it exceeds its mass capacity. The goal of this tutorial is to remove those lines.
 
 **1) Choose a decompiler**
 
-Use a .NET decompiler with C# and IL views, such as [ILSpy](https://github.com/icsharpcode/ILSpy) or [dnSpyEx](https://github.com/dnSpyEx/dnSpy). The original tutorial used [Zhentar's ILSpy build](https://github.com/Zhentar/ILSpy/releases).
+You need a .NET decompiler that can show a method as C# and as IL, such as [ILSpy](https://github.com/icsharpcode/ILSpy) or [dnSpyEx](https://github.com/dnSpyEx/dnSpy). The original version of this tutorial used [Zhentar's ILSpy build](https://github.com/Zhentar/ILSpy/releases).
 
 **2) Decompile**
 
-Open the game's `Assembly-CSharp.dll`. For the Windows installation used by this example, the path was:
+Start the decompiler and open the `Assembly-CSharp.dll` of the game. In the Windows installation that this example uses, it was located in
 `C:\Program Files (x86)\Steam\steamapps\common\RimWorld\RimWorldWin_Data\Managed\Assembly-CSharp.dll`
 
 **3) The original method**
 
-Find `RimWorld.Dialog_FormCaravan.CheckForErrors` and open its C# view.
+Search for `CheckForErrors` and select the one from `RimWorld.Dialog_FormCaravan`. The decompiler shows you its C# source.
 
 **4) Viewing IL Code**
 
-Switch the language view from `C#` to `IL`:
+So far, this is nothing new. Now switch the language of the decompiler from `C#` to `IL`. You should see something like this:
 
 ```
 .method private hidebysig
@@ -83,13 +93,15 @@ Switch the language view from `C#` to `IL`:
 	...
 ```
 
-Switch between IL and C# to compare them. The compiler may rearrange branches or reverse conditions, so source order is not always instruction order.
+Switch between IL and C# a few times to get a feeling for how the two compare. Most of the time, the structure is similar. But sometimes the compiler moves things around. It can reverse the condition of an `if` statement, or place a block at the end of the method and jump to it. So the order of the source code is not always the order of the instructions.
 
 **5) IL Code Basics**
 
-Each `IL_` row contains an **opcode** (the operation) and sometimes an **operand** (the value it uses). Operands can be numbers, types, fields, methods, labels, and more.
+This looks scary, but it is actually simple. Ignore the header at the beginning. Each row that starts with `IL_` is one instruction, and an instruction has one or two parts. The first part is the **opcode**, which is the operation. The optional second part is the **operand**, which is the value that the operation works with. An operand can be many things: a number, a type, a field, a method, a label and more.
 
-IL works with a stack: values go onto the top and operations take them off. Here is the section containing `reform`, `MassUsage`, and `Message`:
+The important thing to know is that IL works with a stack. Think of a deck of cards where you only deal with the top. You put a card on top, or you take one away from the top. Almost everything in IL happens this way, whether the code adds two numbers or calls a method. An instruction takes its inputs from the stack and puts its result back onto it.
+
+You don't need to know all the opcodes yet. Just look at this section of the method. It contains the words `reform`, `MassUsage` and `Message`, and that is how you can find it:
 
 ```
 IL_0078: ldarg.0
@@ -110,7 +122,7 @@ IL_00aa: ldc.i4.0
 IL_00ab: ret
 ```
 
-That corresponds to your C# code:
+That corresponds to this C# code:
 
 ```csharp
 if (!this.reform && this.MassUsage > this.MassCapacity)
@@ -121,35 +133,40 @@ if (!this.reform && this.MassUsage > this.MassCapacity)
 }
 ```
 
-The instructions evaluate the condition using the stack:
+Let's analyze the condition step by step:
 
-- `ldarg.0` pushes `this`. `ldfld` consumes that instance and pushes its `reform` field value.
+- `this.reform`: The code needs the field `reform` of `this`. So `ldarg.0` puts `this` onto the stack. Then `ldfld` takes that element from the stack again, reads the field `reform` from it and puts the value of the field onto the stack. Now the topmost element is the value of `reform`.
 
-- `brtrue` consumes that value and jumps to **IL_00ac** if it is true, skipping the block. The stack is empty again.
+- The `!` in front of it: The compiler does not negate the value. Instead, it tests the value and jumps away if it is true. So `brtrue` jumps to the much later line **IL_00ac** and skips the block. It is easy to overlook that `brtrue` takes the value from the stack to test it. After this instruction, the stack is empty again.
 
-- For `this.MassUsage > this.MassCapacity`:
+- `this.MassUsage > this.MassCapacity`: This is the same drill again:
   - `this` onto the stack
   - `MassUsage` call consumes one element and leaves result on stack
   - `this` onto the stack again
   - `MassCapacity` call consumes one element and leaves result on stack
-  - `ble.un` consumes both results and jumps to **IL_00ac** when the condition does not hold.
 
-The body follows the same pattern: load values, then consume them with calls and other operations.
+  Now there are two elements on the stack. The comparison `ble.un` consumes both of them. The compiler reversed the logic here too. It tests for "less than or equal" and jumps to the same line as before (**IL_00ac**) when the condition of the `if` does not hold.
+
+That completes the `if` statement. The body of the block follows the same pattern. Instructions put values onto the stack, and calls and other operations consume them.
+
+At this point, you probably have two questions. Where can you look up all the IL opcodes and how they work? And how exactly does IL call a method?
 
 **6) IL Code reference**
 
 Overview on Wikipedia:
 [Common Intermediate Language](https://en.wikipedia.org/wiki/Common_Intermediate_Language) and [List of CIL instructions](https://en.wikipedia.org/wiki/List_of_CIL_instructions)
 
-Microsoft's [OpCodes reference](https://learn.microsoft.com/en-us/dotnet/api/system.reflection.emit.opcodes) describes each instruction and its stack behavior. Harmony's `CodeInstruction` uses these opcodes.
+Microsoft's [OpCodes reference](https://learn.microsoft.com/en-us/dotnet/api/system.reflection.emit.opcodes) describes each instruction and what it does with the stack. Harmony's `CodeInstruction` uses these opcodes.
 
-For the full specification, see [ECMA-335: Common Language Infrastructure](https://ecma-international.org/publications-and-standards/standards/ecma-335/), especially Partition III for instructions.
+For the full specification, see [ECMA-335: Common Language Infrastructure](https://ecma-international.org/publications-and-standards/standards/ecma-335/). Partition III describes the instructions.
 
 **7) Method calling**
 
-Instance calls take an extra input: the object to call on. Push it before the method's arguments. Static calls need only their declared arguments.
+Start with the difference between static methods and instance methods. Since all you have is the stack and your opcodes, that difference is small. Remember extension methods, where you write `this` in front of the first parameter? That is a hint. An instance method has an invisible first argument that holds `this`.
 
-At the start of the example:
+So to call an instance method, you first put the object that you call the method on onto the stack. Then you put all the arguments of the method onto the stack. Then you call the method. A static method needs only its declared arguments.
+
+Back to the beginning of the example:
 
 ```
 IL_0078: ldarg.0
@@ -157,16 +174,16 @@ IL_0079: ldfld bool RimWorld.Dialog_FormCaravan::reform
 IL_007e: brtrue IL_00ac
 ```
 
-In this instance method, `ldarg.0` loads `this`, a `Dialog_FormCaravan`.
+`ldarg.0` loads argument number 0 onto the stack. The example is an instance method, so argument 0 is `this`, an object of type `Dialog_FormCaravan`.
 
-The `MassUsage` getter consumes that instance and pushes its result:
+The same happens when the code reads `MassUsage`:
 
 ```
 IL_0083: ldarg.0
 IL_0084: call instance float32 RimWorld.Dialog_FormCaravan::get_MassUsage()
 ```
 
-Property accessors are methods named `get_...` or `set_...`. This getter takes no extra arguments. Other instructions can provide the instance too, allowing chains like:
+`MassUsage` is a property, and the accessors of a property are methods named `get_...` and `set_...`. This getter takes no extra arguments, but it still needs the object instance on the stack. It consumes the instance and puts its result onto the stack. Here the instance is `this`, but other instructions can provide the instance too. That allows chains of calls. A fake example:
 
 ```
 ldsfld Foo SomeStaticClass::theFoo
@@ -180,15 +197,15 @@ which would be this line in C#:
 SomeStaticClass.theFoo.theBar.Cool()
 ```
 
-`ldsfld` pushes the static field `theFoo`; `ldfld` consumes it and pushes `theBar`. The call consumes that instance and returns nothing.
+`ldsfld` loads a static field, so it needs nothing from the stack. It puts `theFoo` onto the stack. `ldfld` takes that element and puts `theBar` there instead. The call then consumes `theBar` to call `Cool` on it, and it returns nothing. This leaves the stack in the same state as before.
 
-**Keep the stack balanced.** Each instruction needs the right number and types of inputs. Leaving extra values behind, consuming missing values, or joining branches with incompatible stacks produces invalid IL.
+That leads to **the single most important rule** of IL code: keep the stack balanced. Each instruction needs the right number of elements on the stack, and they must have the right types. Never leave an element behind that nobody consumes. Never consume an element that is not there. And when two branches meet at the same instruction, both must arrive with compatible stacks. If you break this rule, you produce invalid IL.
 
-A transpiler receives these instructions and returns the edited sequence.
+Now you can switch to Harmony. It looks complicated, but in essence it is simple data processing: instructions in, do something, instructions out. That is what Harmony calls a transpiler.
 
 **8) Harmony Transpiler**
 
-The patch class for this example starts with:
+The patch class for the example starts like this:
 
 ```csharp
 [HarmonyPatch(typeof(Dialog_FormCaravan))]
@@ -202,13 +219,13 @@ public static class Dialog_FormCaravan_CheckForErrors_Patch
 }
 ```
 
-The name `Transpiler` identifies the patch. It must accept and return `IEnumerable<CodeInstruction>`. Optional `ILGenerator` and `MethodBase` parameters provide the generator and original method.
+The method is called `Transpiler`, so Harmony knows that it is a transpiler. It must return `IEnumerable<CodeInstruction>`, and it must have an argument of type `IEnumerable<CodeInstruction>`. Optionally, you can inject the code generator with an `ILGenerator` argument and the original method with a `MethodBase` argument.
 
-You can [use `yield`](https://www.kenneth-truyers.net/2016/05/12/yield-return-in-c/) to return instructions one at a time, or edit and return a list.
+There are two ways to write the body. You can [use `yield`](https://www.kenneth-truyers.net/2016/05/12/yield-return-in-c/) and return the instructions one at a time, as the typical example above does. Or you can convert the instructions to a list, edit that list and return it at the end.
 
 **9) The patch**
 
-Remove the unwanted block or jump over it. Here it is with the surrounding control flow:
+The change in this tutorial is rather simple. You remove the unwanted block, or you make the code jump over it. Have another look at the code. This time it has some extra rows before and after, and it only shows the instructions that change the execution flow:
 
 ```
 IL_0077: ret
@@ -223,14 +240,16 @@ IL_00ab: ret
 IL_00ac: ...codes...
 ```
 
-`IL_0077` ends the previous block. The selected block contains two jumps to `IL_00ac` and ends at `IL_00ab`.
+`IL_0077` is the end of the code just above the `if` statement. The block itself jumps twice to `IL_00ac` and ends with the `ret` at `IL_00ab`.
 
-Do not hard-code these offsets: they are byte positions, not instruction indices, and game updates can change them. Instead, use the nearby `ret` instructions to divide the method into sections, then find the selected section by its distinctive message string.
+It is tempting to use these numbers. Do not hard-code them. They are byte positions in the method, not instruction counts, and a game update can change them. Instead, look for a pattern that is likely to stay. This method has one. If you look only at the `ret` instructions, you see that they divide the method into sections. And the section you want to remove contains a distinctive string: `"TooBigCaravanMassUsage"`.
 
 **10) Apply the edit**
 
-Find a section between two `ret` instructions that contains `"TooBigCaravanMassUsage"`. Remove the instructions after the first `ret`, up to and including the second:
+The strategy: _Search for a `ret`. From there, search until the next `ret` and look for the string "TooBigCaravanMassUsage". If you find it, remove everything from right after the first `ret` up to and including the second `ret`_:
 
 [!code-csharp[example](../examples/patching-transpiler.cs?name=caravan)]
 
-Apply this patch class with your Harmony instance, as shown in [Install and apply patches](basics.md#patching-using-annotations).
+Look at the end of the transpiler. It does not remove the first instruction of the range, because a jump in the method targets that instruction. Instead of repairing that jump, the code turns the instruction into a `nop`, which is an instruction that does nothing.
+
+There it is. Apply this patch class with your Harmony instance, as shown in [Install and apply patches](basics.md#patching-using-annotations), and you have written your first transpiler.

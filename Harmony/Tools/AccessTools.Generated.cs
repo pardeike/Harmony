@@ -19,11 +19,11 @@ namespace HarmonyLib
 			"System.Runtime.CompilerServices.AsyncIteratorStateMachineAttribute"
 		];
 
-		/// <summary>Resolves the execution body of a compiler-generated iterator, async method, or async iterator</summary>
-		/// <param name="method">The declared method, or its already resolved execution body</param>
-		/// <returns>The generated MoveNext method, the supplied method if it is already that body, or null for an ordinary method</returns>
-		/// <exception cref="ArgumentException">Recognized state-machine metadata is malformed or cannot be closed from the supplied method</exception>
-		/// <remarks>Async iterators resolve to IAsyncStateMachine.MoveNext, not MoveNextAsync. Open generic methods must be closed first.</remarks>
+		/// <summary>Gets the generated MoveNext method that contains the implementation of an iterator, an async method or an async iterator</summary>
+		/// <param name="method">The declared method, or its MoveNext method if you already have it</param>
+		/// <returns>The generated MoveNext method, the given method if it already is that MoveNext, or null for an ordinary method</returns>
+		/// <exception cref="ArgumentException">The state machine metadata is malformed or cannot be closed from the given method</exception>
+		/// <remarks>For an async iterator, you get IAsyncStateMachine.MoveNext and not MoveNextAsync. An open generic method must be closed first</remarks>
 		///
 		public static MethodInfo StateMachineMoveNext(MethodBase method)
 		{
@@ -63,12 +63,12 @@ namespace HarmonyLib
 			return StateMachineBody(CloseStateMachineType(stateTypes[0], method), method, EnumeratorInterfaceName);
 		}
 
-		/// <summary>Finds a compiler-generated local function directly referenced by an exact containing method</summary>
-		/// <param name="containingMethod">The source method, or a resolved local function for nested-local lookup</param>
-		/// <param name="name">The local function's source name</param>
-		/// <param name="parameters">Optional source parameter types, excluding compiler-supplied closure arguments</param>
-		/// <returns>The selected generated method</returns>
-		/// <exception cref="ArgumentException">The local function was not preserved as a referenced generated method</exception>
+		/// <summary>Gets the compiler-generated method of a local function that the containing method references directly</summary>
+		/// <param name="containingMethod">The method that contains the local function. For a nested local function, pass the generated method of the local function around it</param>
+		/// <param name="name">The name of the local function in the source code</param>
+		/// <param name="parameters">Optional parameter types as in the source code (without the closure arguments that the compiler adds)</param>
+		/// <returns>The generated method</returns>
+		/// <exception cref="ArgumentException">The compiler did not keep the local function as a generated method that the containing method references</exception>
 		/// <exception cref="AmbiguousMatchException">Several referenced local functions match</exception>
 		///
 		public static MethodInfo LocalFunction(MethodBase containingMethod, string name, Type[] parameters = null)
@@ -83,10 +83,10 @@ namespace HarmonyLib
 			return matches[0];
 		}
 
-		/// <summary>Finds lambda implementation methods referenced directly by an exact containing method</summary>
-		/// <param name="containingMethod">The source method, or a resolved generated method</param>
-		/// <returns>Distinct lambda methods in deterministic metadata order</returns>
-		/// <remarks>The order can change after recompilation. Compiler-generated state-machine bodies are inspected for iterator and async methods.</remarks>
+		/// <summary>Gets the compiler-generated methods of the lambdas that the containing method references directly</summary>
+		/// <param name="containingMethod">The method that contains the lambdas, or a generated method</param>
+		/// <returns>The distinct lambda methods in the order of their metadata</returns>
+		/// <remarks>That order can change when the code is compiled again. For an iterator or async method, Harmony searches its generated state machine body</remarks>
 		///
 		public static IEnumerable<MethodInfo> Lambdas(MethodBase containingMethod)
 		{

@@ -2004,9 +2004,9 @@ namespace HarmonyLib
 			return MethodDelegate<DelegateType>(method, instance, harmonyMethod.nonVirtualDelegate is false, null);
 		}
 
-		/// <summary>Returns the first visible calling method outside this Harmony assembly</summary>
-		/// <returns>The first visible external method/constructor</returns>
-		/// <remarks>This is a diagnostic lookup. Inlining and tail calls can remove the expected caller from the stack.</remarks>
+		/// <summary>Returns the first visible method on the call stack that is outside of this Harmony assembly</summary>
+		/// <returns>The calling method/constructor</returns>
+		/// <remarks>Use this for diagnostics only. When the runtime inlines a method or uses a tail call, the caller you expect is no longer on the stack</remarks>
 		///
 		[MethodImpl(MethodImplOptions.NoInlining)]
 		public static MethodBase GetOutsideCaller()

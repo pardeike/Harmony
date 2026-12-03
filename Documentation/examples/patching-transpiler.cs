@@ -36,7 +36,7 @@ namespace Patching_Transpiler
 
 		class Tools
 		{
-			public static MethodInfo MyExtraMethod() => null;
+			public static void MyExtraMethod() { }
 		}
 
 		static void ReportError(string s) { }
@@ -92,7 +92,7 @@ namespace Patching_Transpiler
 					// we cannot remove the first code of our range since some jump actually jumps to
 					// it, so we replace it with a no-op instead of fixing that jump (easier).
 					codes[startIndex].opcode = OpCodes.Nop;
-					codes.RemoveRange(startIndex + 1, endIndex - startIndex - 1);
+					codes.RemoveRange(startIndex + 1, endIndex - startIndex);
 				}
 
 				return codes.AsEnumerable();

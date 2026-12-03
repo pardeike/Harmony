@@ -18,6 +18,12 @@
 
 * During editing C# files, don't bother with formatting. Instead, run `dotnet format` at the end to format the code - it will respect the .editorconfig file.
 
+## Documentation
+
+* The writing style of the Harmony 2 documentation is mandatory for all user-facing documentation: the articles and landing pages in `Documentation/`, the shared figures and the XML documentation comments in `Harmony/`.
+* Before you write or change such text, read `Documentation/STYLE.md` and the Harmony 2 version of the page (`git show v2.4.3:Documentation/articles/<name>.md`). Do this for each task. Do not write from your memory of the style.
+* Check the result with `./scripts/docs.sh`. It builds the site into ignored `artifacts/docs/site/docs`, checks links and anchors, and prints only `ok` on success. It accepts `HARMONY_DOTNET` like the test workflow.
+
 ## Local verification
 
 Build with the .NET 11 SDK pinned in `global.json`. On Mac Studio, it is installed at `$HOME/.dotnet/dotnet` alongside .NET 10. Set `HARMONY_DOTNET="$HOME/.dotnet/dotnet"` for the local workflow when `dotnet` on PATH still selects the Homebrew installation.

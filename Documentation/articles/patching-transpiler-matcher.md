@@ -2,33 +2,41 @@
 
 <div id="patching"></div>
 
-[CodeMatcher](../api/HarmonyLib.CodeMatcher.yml) is a cursor over IL instructions. Use [CodeMatch](../api/HarmonyLib.CodeMatch.yml) and [Code](../api/HarmonyLib.Code.yml) to find a sequence, then insert, remove, or replace instructions.
+One of the most useful tools for writing a transpiler is the [CodeMatcher](../api/HarmonyLib.CodeMatcher.yml).
+
+A `CodeMatcher` is like a cursor that moves through the IL code. First you search for a specific sequence of instructions. Then you insert, remove or replace instructions at the position of the cursor. To describe what you search for, you use [CodeMatch](../api/HarmonyLib.CodeMatch.yml) and [Code](../api/HarmonyLib.Code.yml).
 
 ## Use case
 
-Suppose `DamageHandler.Apply()` calls `Kill()` when a character dies. To invoke your `OnDeath` event there without changing other calls to `Kill()`, find that call and replace it with `MyDeathHandler()`.
+Let's say you write an API that provides events to other mods. The game has a base class `DamageHandler` that manages damage and the death animation. Its method `DamageHandler.Apply()` handles the damage, and it calls `DamageHandler.Kill()` when the character dies. You want to raise an `OnDeath` event at exactly that moment.
 
-`ThrowIfInvalid()` reports a missing match by throwing; `ReportFailure()` reports it through a callback and returns a boolean. These checks help detect broken patches after game updates.
+You cannot simply patch `Kill()`. Other methods call `Kill()` too, and those calls must not trigger your event. So the plan is to find the call to `Kill()` inside `Apply()` and to replace it with a call to your own method `MyDeathHandler()`:
 
 [!code-csharp[example](../examples/patching-transpiler-codematcher.cs?name=replacement)]
 
-`ThrowIfNotMatchForward()` checks for a forward match from a valid cursor position without moving it. Here, `Start()` sets that position and `MatchStartForward()` then moves to the match:
+`MatchStartForward` moves the cursor to the call. `Set` then turns that instruction into a call to `MyDeathHandler`. The instruction stays where it is, so a branch that jumps to it still arrives at the right place. This works because `MyDeathHandler` takes the same values from the stack as `Kill()` did: the `DamageHandler` instance and the `Player`.
+
+Keep in mind that the original no longer calls `Kill()` at this place. So `MyDeathHandler` has to call `handler.Kill(player)` itself and raise the event before or after it.
+
+The line in between is just as important. `ThrowIfInvalid()` throws an exception if the search found nothing. A game update can change `Apply()` so that your pattern no longer matches. With this check, you learn right away which patch needs a revision. If you do not want an exception, use `ReportFailure()`. It reports the failure to a logger that you pass, and it returns a boolean.
+
+There is also `ThrowIfNotMatchForward()`. From a valid cursor position, it checks whether the pattern matches somewhere ahead. It does not move the cursor. In the following variant, `Start()` sets that position, and `MatchStartForward()` then moves to the match:
 
 [!code-csharp[example](../examples/patching-transpiler-codematcher.cs?name=replacement_alt)]
 
-If some targets legitimately lack the call, check whether the match succeeded. `Start()` resets the cursor for another search:
+In this scenario, it is likely that not every method you target calls `Kill()`. Then a missing match is not an error. You can check whether the match succeeded and make the change only in that case. `Start()` puts the cursor back at the start so that you can search for something else:
 
 [!code-csharp[example](../examples/patching-transpiler-codematcher.cs?name=check_matcher)]
 
-For several matching calls, use `Repeat()`. It passes the current matcher to your action and accepts an optional callback for a missing match:
+`Kill()` could also be called more than once. For this, use `Repeat()`. It runs your action for each match and passes the current matcher to it. Optionally, you can give it a second action that is called if nothing matches. That action receives an error message:
 
 [!code-csharp[example](../examples/patching-transpiler-codematcher.cs?name=repeat)]
 
-![note] `Repeat()` repeats `Match...()` searches, not `Search...()`. If your action needs another `Match...()`, use a clone so you do not replace the pattern being repeated.
+![note] `Repeat()` repeats `Match...()` searches only, not `Search...()`. If your action needs another `Match...()`, do it on a clone of the matcher (`CodeMatcher.Clone()`). Otherwise you replace the pattern that `Repeat()` is repeating.
 
 ## Match fields and properties
 
-`CodeMatch.LoadsField` and `CodeMatch.StoresField` match field access. `CodeMatch.GetsProperty` and `CodeMatch.SetsProperty` match calls to a property's getter or setter. Each accepts the member itself or a lambda that names it:
+A pattern often needs "the instruction that reads this field" or "the call to this property". `CodeMatch` has ready-made matches for that. `CodeMatch.LoadsField` and `CodeMatch.StoresField` match an access to a field. `CodeMatch.GetsProperty` and `CodeMatch.SetsProperty` match a call to the getter or the setter of a property. You pass the member itself, or a lambda that names it:
 
 ```csharp
 CodeMatch.LoadsField(() => default(Character).health)
@@ -36,6 +44,8 @@ CodeMatch.GetsProperty(() => default(Character).Health)
 CodeMatch.SetsProperty(typeof(Character).Property("Health"))
 ```
 
-The lambda only names the member and never runs. C# compiles a call to an overridden property as a call to the base declaration's accessor. To match it, pass the base type's property or use a lambda.
+The lambda only names the member. It never runs, so an expression like `default(Character).health` is safe.
+
+There is one thing to know about overridden properties. C# compiles a call to an overridden property as a call to the accessor of the base declaration. To match such a call, pass the property of the base type or use a lambda.
 
 [note]: ../images/note.png

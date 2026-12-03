@@ -1,18 +1,20 @@
 # Harmony API
 
-Types and members are generated from Harmony's public API. Use the navigation to find a type, the member index to jump within a class, or search across both guides and API reference.
+This reference is generated from the source code of Harmony. It lists every public type with its members. Use the navigation to find a type and the member index to jump within a class. The search covers the guides and this reference.
+
+The reference tells you what exists. If you want to learn how a feature works, start with its guide:
 
 | Task | API | Guide |
 | --- | --- | --- |
 | Apply or remove patches | [Harmony](xref:HarmonyLib.Harmony), [PatchProcessor](xref:HarmonyLib.PatchProcessor) | [Install and apply patches](../articles/basics.md) |
-| Declare a patch target | [HarmonyPatch](xref:HarmonyLib.HarmonyPatch), [HarmonyMethod](xref:HarmonyLib.HarmonyMethod) | [Annotations](../articles/annotations.md) |
-| Patch a selected operation | [HarmonyInfix](xref:HarmonyLib.HarmonyInfix), [InnerTarget](xref:HarmonyLib.InnerTarget) | [Infix](../articles/patching-infix.md) |
-| Find a member with reflection | [AccessTools](xref:HarmonyLib.AccessTools), [Traverse](xref:HarmonyLib.Traverse) | [Utilities](../articles/utilities.md) |
-| Match and edit instructions | [CodeMatcher](xref:HarmonyLib.CodeMatcher), [CodeInstruction](xref:HarmonyLib.CodeInstruction) | [Transpilers](../articles/patching-transpiler.md) |
+| Tell Harmony which method to patch | [HarmonyPatch](xref:HarmonyLib.HarmonyPatch), [HarmonyMethod](xref:HarmonyLib.HarmonyMethod) | [Annotations and targets](../articles/annotations.md) |
+| Patch an operation inside a method | [HarmonyInfix](xref:HarmonyLib.HarmonyInfix), [InnerTarget](xref:HarmonyLib.InnerTarget) | [Patch an operation](../articles/patching-infix.md) |
+| Find a member with reflection | [AccessTools](xref:HarmonyLib.AccessTools), [Traverse](xref:HarmonyLib.Traverse) | [Reflection and logging](../articles/utilities.md) |
+| Find and change IL instructions | [CodeMatcher](xref:HarmonyLib.CodeMatcher), [CodeInstruction](xref:HarmonyLib.CodeInstruction) | [Rewrite instructions](../articles/patching-transpiler.md) |
 
 ## Browse by purpose
 
-These entry points cover the most common tasks. The navigation includes the full generated reference.
+The following lists group the types that you need most often. The navigation contains all types.
 
 ### Basics
 

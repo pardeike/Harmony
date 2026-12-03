@@ -14,18 +14,17 @@ namespace HarmonyLib
 		/// 
 		public MethodInfo method; // need to be called 'method'
 
-		/// <summary>The Infix call selector, see <see cref="InnerMethod"/></summary>
+		/// <summary>For an Infix, the method call inside the outer method that the patch applies to, see <see cref="InnerMethod"/></summary>
 		/// 
 		public InnerMethod innerMethod;
 
-		/// <summary>The Infix member-operation or literal selector, see <see cref="InnerTarget"/></summary>
-		/// <remarks>If <see cref="innerMethod"/> or a <see cref="HarmonyInfix"/> declaration also selects a target, all must select the same operation and positions.
-		/// Otherwise patching throws ArgumentException.</remarks>
+		/// <summary>For an Infix, the operation inside the outer method that the patch applies to (a call, a property or field access, a construction or a literal), see <see cref="InnerTarget"/></summary>
+		/// <remarks>If <see cref="innerMethod"/> or a <see cref="HarmonyInfix"/> annotation defines a target too, all of them must define the same operation and the same positions.
+		/// Otherwise patching throws an ArgumentException</remarks>
 		/// 
 		public InnerTarget innerTarget;
 
-		/// <summary>The body searched by an Infix; null keeps the declared method</summary>
-		/// <remarks>See <see cref="HarmonyInfix.OuterBody"/>.</remarks>
+		/// <summary>For an Infix, the method body in which Harmony searches for the target (null means the declared method), see <see cref="HarmonyInfix.OuterBody"/></summary>
 		/// 
 		public InfixOuterBody? infixOuterBody;
 
@@ -69,7 +68,8 @@ namespace HarmonyLib
 		/// 
 		public bool? debug;
 
-		/// <summary>Skip reference-type compatibility checks for this patch, including references produced by boxing. Structural and role-specific checks still apply. Transpilers reject it.</summary>
+		/// <summary>Turns off the type checks of reference types for the injections of this patch (including values that get boxed)</summary>
+		/// <remarks>All checks that are not about the type of a reference still apply. Harmony rejects this setting on a transpiler</remarks>
 		/// 
 		public bool? uncheckedReferenceBinding;
 

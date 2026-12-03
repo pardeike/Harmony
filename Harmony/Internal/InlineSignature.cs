@@ -7,41 +7,44 @@ using System.Runtime.InteropServices;
 namespace HarmonyLib
 {
 	/// <summary>
-	/// A mutable signature used as the operand of a <c>calli</c> instruction.
-	/// Parameter and return entries are <see cref="Type"/>, nested <see cref="InlineSignature"/>, or <see cref="ModifierType"/> objects.
+	/// A mutable representation of an inline signature, similar to Mono.Cecil's CallSite.
+	/// It is the operand of a <c>calli</c> instruction and can be used by transpilers.
+	/// A parameter or return entry is a <see cref="Type"/>, a nested <see cref="InlineSignature"/> or a <see cref="ModifierType"/>
 	/// </summary>
 	///
 	public class InlineSignature : ICallSiteGenerator
 	{
-		/// <summary>Whether the call receives an instance. Unless <see cref="ExplicitThis"/> is set, the instance is not listed in <see cref="Parameters"/>.</summary>
+		/// <summary>True if the call takes an instance, see <see cref="System.Reflection.CallingConventions.HasThis"/></summary>
+		/// <remarks>The instance is not listed in <see cref="Parameters"/>, unless <see cref="ExplicitThis"/> is set</remarks>
 		///
 		public bool HasThis { get; set; } = false;
 
-		/// <summary>Whether the first entry in <see cref="Parameters"/> explicitly describes the instance. Requires <see cref="HasThis"/>.</summary>
+		/// <summary>True if the first entry in <see cref="Parameters"/> describes the instance, see <see cref="System.Reflection.CallingConventions.ExplicitThis"/> (requires <see cref="HasThis"/>)</summary>
 		///
 		public bool ExplicitThis { get; set; } = false;
 
-		/// <summary>The calling convention. <see cref="CallingConvention.Winapi"/> means default managed, not default unmanaged.
-		/// Other named values mean their unmanaged conventions; other metadata conventions use their numeric value plus one.</summary>
-		/// <remarks>Preserve this historical encoding when re-emitting an operand. For new unmanaged calls, specify the actual convention, such as Cdecl or StdCall.</remarks>
+		/// <summary>The calling convention, see <see cref="System.Runtime.InteropServices.CallingConvention"/></summary>
+		/// <remarks>For historical reasons, <see cref="CallingConvention.Winapi"/> means the default managed convention and not the default unmanaged one.
+		/// The other named values mean their unmanaged conventions. Any other metadata convention is stored as its numeric value plus one.
+		/// Keep this encoding when you emit an operand again. For a new unmanaged call, specify the actual convention, such as Cdecl or StdCall</remarks>
 		///
 		public CallingConvention CallingConvention { get; set; } = CallingConvention.Winapi;
 
-		/// <summary>The parameter types or function-pointer signatures</summary>
+		/// <summary>The list of all parameter types or function pointer signatures received by the call site</summary>
 		///
 		public List<object> Parameters { get; set; } = [];
 
-		/// <summary>The return type or function-pointer signature</summary>
+		/// <summary>The return type or function pointer signature returned by the call site</summary>
 		///
 		public object ReturnType { get; set; } = typeof(void);
 
-		/// <summary>Stack values consumed by <c>calli</c>, including the function pointer and any implicit instance.</summary>
-		/// <remarks>An explicit instance is counted once, through <see cref="Parameters"/>.</remarks>
+		/// <summary>The number of stack values that <c>calli</c> consumes (including the function pointer and an implicit instance)</summary>
+		/// <remarks>An explicit instance is counted once because it is part of <see cref="Parameters"/></remarks>
 		///
 		public int PopCount => Parameters.Count + (HasThis && !ExplicitThis ? 1 : 0) + 1;
 
-		/// <summary>Stack values produced by <c>calli</c>: zero for <see cref="void"/>, otherwise one.</summary>
-		/// <remarks>Modifiers do not change the count. A function-pointer return counts as one pointer, regardless of its signature.</remarks>
+		/// <summary>The number of stack values that <c>calli</c> produces (zero for <see cref="void"/>, otherwise one)</summary>
+		/// <remarks>Modifiers do not change the count. A returned function pointer counts as one value, whatever its signature is</remarks>
 		///
 		public int PushCount
 		{
@@ -101,7 +104,8 @@ namespace HarmonyLib
 		}
 
 		/// <summary>
-		/// A mutable type with an optional <c>modopt</c> or required <c>modreq</c> modifier.
+		/// A mutable representation of a parameter type with an attached type modifier,
+		/// similar to Mono.Cecil's OptionalModifierType / RequiredModifierType and C#'s modopt / modreq
 		/// </summary>
 		/// 
 		public class ModifierType

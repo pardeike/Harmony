@@ -41,7 +41,7 @@ namespace HarmonyLib
 		///
 		public readonly bool debug;
 
-		/// <summary>Whether this registration skips reference-type compatibility checks, including references produced by boxing.</summary>
+		/// <summary>A flag that turns off the type checks of reference types for the injections of this patch (including values that get boxed)</summary>
 		///
 		[OptionalField]
 		public readonly bool uncheckedReferenceBinding;
@@ -60,8 +60,8 @@ namespace HarmonyLib
 		[OptionalField]
 		public readonly InnerMethod innerMethod;
 
-		/// <summary>For an infix patch on a field access, object construction or literal, this defines the selected operation</summary>
-		/// <remarks>Method calls and property accessors use <see cref="innerMethod"/>, and this field is null.</remarks>
+		/// <summary>For an infix patch on a field access, an object construction or a literal, this defines the operation that we will apply the patch to</summary>
+		/// <remarks>For a method call or a property accessor this field is null and <see cref="innerMethod"/> defines the target</remarks>
 		///
 		[OptionalField]
 		public readonly InnerTarget innerTarget;
@@ -181,8 +181,9 @@ namespace HarmonyLib
 			return parameters.Length == 1 && parameters[0].ParameterType == typeof(MethodBase);
 		}
 
-		/// <summary>Determines whether patches have the same callback. Infix records compare stored module and method identity,
-		/// without resolving the callback, and are distinct from ordinary patch records. Owners and selectors are not compared.</summary>
+		/// <summary>Determines whether patches are equal</summary>
+		/// <remarks>Two patches are equal if they have the same patch method. The owner and the inner target are not compared.
+		/// An infix patch never equals an ordinary patch. It is compared by its stored module and method, without loading the patch method</remarks>
 		/// <param name="obj">The other patch</param>
 		/// <returns>true if equal</returns>
 		///

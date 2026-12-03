@@ -1,48 +1,50 @@
 # Guides
 
-Install Harmony and choose a patch type, or jump to the feature you need.
+If you are new to Harmony, read the first three pages in order. After that, pick the page for the patch type or the topic you need.
 
 ## Start here
 
-- [Introduction](intro.md): how Harmony works and what your runtime needs to support.
-- [Install and apply patches](basics.md): add the library, register patches, and remove them.
-- [Choose a patch type](patching.md): find the right API for the change you want to make.
-- [What's new in v3](new.md): Infix, generated bodies, state across await and yield, and runtime hosts.
+- [Introduction](intro.md): what Harmony does and what your runtime must support.
+- [Install and apply patches](basics.md): add the library, apply your patches and remove them again.
+- [Choose a patch type](patching.md): find the patch type that fits the change you want to make.
+- [What's new in v3](new.md): Infix, iterators and async methods, .NET 11 and runtime hosts.
 
 ## Patch methods
 
-- [Prefix](patching-prefix.md): change arguments, supply a result, or skip the original.
-- [Postfix](patching-postfix.md): read or change the result after completion or a skip.
-- [Finalizer](patching-finalizer.md): run cleanup on success or failure and handle exceptions.
-- [Reverse patch](reverse-patching.md): call a frozen copy of an implementation from your own stub.
+- [Prefix](patching-prefix.md): run code before the original, change its arguments or skip it.
+- [Postfix](patching-postfix.md): run code after the original and read or change its result.
+- [Finalizer](patching-finalizer.md): run cleanup code after success or failure and handle exceptions.
+- [Reverse patch](reverse-patching.md): call a copy of an original method through your own stub.
 
 ## Infix
 
-- [Patch an operation](patching-infix.md): apply prefixes, postfixes, and finalizers inside a method.
-- [Recipes and instruction edits](patching-infix-authoring.md): insert, replace, or remove operations and manage groups of patches.
-- [Limits and unusual cases](patching-infix-limits.md): understand selection, argument scope, and state lifetime.
+- [Patch an operation](patching-infix.md): apply a prefix, postfix or finalizer to one operation inside a method.
+- [Iterators and async methods](patching-infix-async.md): patch code that the compiler moved, and keep values across `yield` and `await`.
+- [Recipes and instruction edits](patching-infix-authoring.md): insert, replace or remove instructions and manage groups of patches.
+- [Limits and unusual cases](patching-infix-limits.md): what an Infix cannot select and where it can surprise you.
 
 ## Transpilers
 
-- [Rewrite instructions](patching-transpiler.md): edit a method's compiled instructions.
-- [CodeInstruction](patching-transpiler-codes.md): work with operands, labels, and exception boundaries.
-- [CodeMatcher](patching-transpiler-matcher.md): find instruction patterns and edit them.
+- [Rewrite instructions](patching-transpiler.md): change the IL code of a method, with a tutorial.
+- [CodeInstruction](patching-transpiler-codes.md): work with operands, labels and exception boundaries.
+- [CodeMatcher](patching-transpiler-matcher.md): find a sequence of instructions and edit it.
 
 ## Coordinate your patches
 
-- [Annotations and targets](annotations.md): declare target methods and organize patch classes.
-- [Injected values](patching-injections.md): access arguments, results, instances, and shared state.
-- [Ordering and priorities](priorities.md): control the order of patches from different authors.
-- [Execution flow](execution.md): see how Harmony combines the patches on a method.
-- [Prepare, target, and clean up](patching-auxiliary.md): control patch installation with helper methods.
+- [Annotations and targets](annotations.md): tell Harmony which methods you patch and organize your patch classes.
+- [Injected values](patching-injections.md): get arguments, results, instances and state into your patch methods.
+- [Injection checks](patching-injection-checks.md): what Harmony checks when you patch, and how you turn a check off.
+- [Ordering and priorities](priorities.md): control the order of your patches and the patches of other mods.
+- [Execution flow](execution.md): see how Harmony combines all patches of a method.
+- [Prepare, target, and clean up](patching-auxiliary.md): take part in the patching with helper methods.
 
 ## Extend Harmony
 
-- [Host Harmony in a runtime](hosting.md): let a runtime that replaces method bodies install patches instead of the detour.
+- [Host Harmony in a runtime](hosting.md): for runtimes that replace method bodies themselves and want to install the patches without the detour.
 
 ## Reference guides
 
-- [Reflection and logging](utilities.md): find members, read private values, and write diagnostic logs.
-- [Runtime edge cases](patching-edgecases.md): account for inlining, generics, and native methods.
+- [Reflection and logging](utilities.md): find members, read private values and write a log file.
+- [Runtime edge cases](patching-edgecases.md): inlining, generics, native methods and other things that can get in your way.
 
-For public types, signatures, and parameters, use the [API reference](../api/index.md).
+For types, signatures and parameters, use the [API reference](../api/index.md).

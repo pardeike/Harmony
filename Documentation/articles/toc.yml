@@ -21,6 +21,8 @@
 - name: Infix
 - name: Patch an operation
   href: patching-infix.md
+- name: Iterators and async methods
+  href: patching-infix-async.md
 - name: Recipes and instruction edits
   href: patching-infix-authoring.md
 - name: Limits and unusual cases
@@ -37,6 +39,8 @@
   href: annotations.md
 - name: Injected values
   href: patching-injections.md
+- name: Injection checks
+  href: patching-injection-checks.md
 - name: Ordering and priorities
   href: priorities.md
 - name: Execution flow

@@ -24,13 +24,14 @@ namespace HarmonyLib
 		static readonly bool? validateStackFromEnvironment = ParseSwitch(ReadEnvironment("HARMONY_VALIDATE_STACK"));
 		static bool validateStack = true;
 
-		/// <summary>Whether Harmony rejects a method body in which the paths that reach an instruction have different stack depths, or an instruction pops more than the stack holds</summary>
+		/// <summary>Set to false to stop Harmony from checking the stack depth of the methods it builds, or set the environment variable HARMONY_VALIDATE_STACK to '0'</summary>
 		/// <value>True by default</value>
 		/// <remarks>
-		/// <para>ECMA-335 forbids both, but some runtimes accept such IL. Mono accepts a depth difference at a <c>leave</c>, and other runtimes accept more.
-		/// Set this to false to leave the decision to the runtime. Harmony then sizes the stack for the deepest path.</para>
+		/// <para>With the check on, Harmony rejects a method in which two paths reach the same instruction with different stack depths, or in which an instruction takes more from the stack than the stack holds.
+		/// ECMA-335 forbids both, but some runtimes accept such IL. Mono accepts a depth difference at a <c>leave</c>, and other runtimes accept more.
+		/// If you set this to false, the runtime decides and Harmony sizes the stack for the deepest path.</para>
 		/// <para>The environment variable HARMONY_VALIDATE_STACK overrides this property when it is set to 1, 0, true or false.</para>
-		/// <para>Only Harmony's own method body writer checks the stack. It runs on .NET Core and .NET 5 or later. On .NET Framework and Mono the runtime checks the IL.</para>
+		/// <para>Harmony only checks the stack on .NET Core and .NET 5 or later, where it writes the method body itself. On .NET Framework and Mono the runtime checks the IL.</para>
 		/// <para>A jump to a label that no instruction carries is always rejected, because that jump has no target.</para>
 		/// </remarks>
 		///
@@ -105,8 +106,8 @@ namespace HarmonyLib
 			// Switches.SetSwitchValue(Switches.DMDType, "cecil");
 		}
 
-		/// <summary>Infers the calling assembly and applies its annotated patches</summary>
-		/// <remarks>Caller inlining or tail calls can select the wrong assembly. Use <see cref="PatchAll(Assembly)"/> with an explicit assembly.</remarks>
+		/// <summary>Searches the current assembly for Harmony annotations and uses them to create patches</summary>
+		/// <remarks>This method can pick the wrong assembly when its caller gets inlined or uses a tail call. Use <see cref="PatchAll(Assembly)"/> and pass the assembly yourself</remarks>
 		///
 		[Obsolete("Automatic assembly detection can fail after inlining or tail calls. Use PatchAll(Assembly) with an explicit assembly.")]
 		[MethodImpl(MethodImplOptions.NoInlining)]
@@ -136,8 +137,8 @@ namespace HarmonyLib
 		///
 		public void PatchAll(Assembly assembly) => AccessTools.GetTypesFromAssembly(assembly).DoIf(type => type.HasHarmonyAttribute(), type => CreateClassProcessor(type).Patch());
 
-		/// <summary>Infers the calling assembly and applies its annotated patches without categories</summary>
-		/// <remarks>Caller inlining or tail calls can select the wrong assembly. Use <see cref="PatchAllUncategorized(Assembly)"/> with an explicit assembly.</remarks>
+		/// <summary>Searches the current assembly for HarmonyPatch-annotated classes/structs without category annotations and uses them to create patches</summary>
+		/// <remarks>This method can pick the wrong assembly when its caller gets inlined or uses a tail call. Use <see cref="PatchAllUncategorized(Assembly)"/> and pass the assembly yourself</remarks>
 		///
 		[Obsolete("Automatic assembly detection can fail after inlining or tail calls. Use PatchAllUncategorized(Assembly) with an explicit assembly.")]
 		[MethodImpl(MethodImplOptions.NoInlining)]
@@ -152,9 +153,9 @@ namespace HarmonyLib
 			patchClasses.DoIf(patchClass => string.IsNullOrEmpty(patchClass.Category), patchClass => patchClass.Patch());
 		}
 
-		/// <summary>Infers the calling assembly and applies its annotated patches in a category</summary>
+		/// <summary>Searches the current assembly for Harmony annotations with a specific category and uses them to create patches</summary>
 		/// <param name="category">Name of patch category</param>
-		/// <remarks>Caller inlining or tail calls can select the wrong assembly. Use <see cref="PatchCategory(Assembly, string)"/> with an explicit assembly.</remarks>
+		/// <remarks>This method can pick the wrong assembly when its caller gets inlined or uses a tail call. Use <see cref="PatchCategory(Assembly, string)"/> and pass the assembly yourself</remarks>
 		///
 		[Obsolete("Automatic assembly detection can fail after inlining or tail calls. Use PatchCategory(Assembly, string) with an explicit assembly.")]
 		[MethodImpl(MethodImplOptions.NoInlining)]
@@ -203,7 +204,8 @@ namespace HarmonyLib
 		/// <param name="postfix">An optional postfix method wrapped in a <see cref="HarmonyMethod"/> object</param>
 		/// <param name="transpiler">An optional transpiler method wrapped in a <see cref="HarmonyMethod"/> object</param>
 		/// <param name="finalizer">An optional finalizer method wrapped in a <see cref="HarmonyMethod"/> object</param>
-		/// <returns>The replacement method that was created to patch the original method. An open generic definition installed by a registered <see cref="MethodBodyPatching"/> installer has no callable copy: the definition itself is returned, or null for a constructor.</returns>
+		/// <returns>The replacement method that was created to patch the original method</returns>
+		/// <remarks>If a runtime host installs the method through a generic definition with its <see cref="MethodBodyPatching"/> installer, there is no replacement method. You then get the original that you passed, or null for a constructor</remarks>
 		///
 		public MethodInfo Patch(MethodBase original, HarmonyMethod prefix = null, HarmonyMethod postfix = null, HarmonyMethod transpiler = null, HarmonyMethod finalizer = null/*, HarmonyMethod infix = null*/)
 		{
@@ -260,9 +262,9 @@ namespace HarmonyLib
 			_ = processor.Unpatch(patch);
 		}
 
-		/// <summary>Infers the calling assembly and unpatches its annotated types in a category. Fully unpatching is not supported. Be careful, unpatching is global</summary>
+		/// <summary>Searches the current assembly for types with a specific category annotation and uses them to unpatch existing patches. Fully unpatching is not supported. Be careful, unpatching is global</summary>
 		/// <param name="category">Name of patch category</param>
-		/// <remarks>Caller inlining or tail calls can select the wrong assembly. Use <see cref="UnpatchCategory(Assembly, string)"/> with an explicit assembly.</remarks>
+		/// <remarks>This method can pick the wrong assembly when its caller gets inlined or uses a tail call. Use <see cref="UnpatchCategory(Assembly, string)"/> and pass the assembly yourself</remarks>
 		///
 		[Obsolete("Automatic assembly detection can fail after inlining or tail calls. Use UnpatchCategory(Assembly, string) with an explicit assembly.")]
 		[MethodImpl(MethodImplOptions.NoInlining)]

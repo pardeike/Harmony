@@ -6,6 +6,8 @@ This theme layers Harmony's design over DocFX's `modern` template. DocFX still g
 
 ## Articles and navigation
 
+Write articles, figure texts and XML comments as `Documentation/STYLE.md` describes. That guide is mandatory.
+
 Edit the guides in `Documentation/articles/` and their order in `articles/toc.yml`. Match each navigation label to the page title. Keep existing filenames and heading anchors when restructuring. If a heading changes, retain its previous identifier with an empty HTML anchor.
 
 Use sentence case for headings. Capitalize Infix as the feature name; use lowercase prefix, postfix, transpiler, finalizer, and reverse patch in prose. Preserve capitalization in API identifiers. Use the page title when a link names a guide, or describe the specific section it opens.
@@ -50,14 +52,13 @@ Keep new diagrams close to the example they explain. Use the existing `patch-fig
 From the repository root, with the .NET SDK and Python 3.9 or newer:
 
 ```shell
-dotnet tool install -g docfx --version 2.78.5
-dotnet build -c Debug -f net48 ./Lib.Harmony/Lib.Harmony.csproj
-docfx Documentation/docfx.json
-python3 Documentation/verify_site.py docs
-python3 -m http.server 8080 --directory docs
+./scripts/docs.sh
+python3 -m http.server 8080 --directory artifacts/docs/site/docs
 ```
 
-`verify_site.py` checks every generated HTML page's local links, assets, and fragments. It tolerates DocFX's repeated empty overload-group anchors. With `--before /path/to/earlier/build`, it also checks for lost pages, article anchors, API identifiers, code examples, and signatures. Use that option for template migrations; omit it when intentionally changing examples or the API.
+`scripts/docs.sh` installs the pinned DocFX into `artifacts/tools`, builds `Lib.Harmony` for net48, builds the site into `artifacts/docs/site/docs` and runs `verify_site.py`. It prints `ok` on success. On failure, it prints the failed step and the path of the full log. Set `HARMONY_DOTNET` to select the SDK executable.
+
+`verify_site.py` checks every generated HTML page's local links, assets, and fragments. It tolerates DocFX's repeated empty overload-group anchors. With `./scripts/docs.sh --before /path/to/earlier/build`, it also checks for lost pages, article anchors, API identifiers, code examples, and signatures. Use that option for template migrations and restructured articles. Omit it when you change examples or the API on purpose.
 
 For layout changes, check the landing page, an illustrated article, a long API class, and an enum at desktop and mobile widths. Exercise search, the API filter, member links, copy buttons, version switching, and mobile navigation. Copying falls back to selecting the code when the browser denies clipboard access.
 

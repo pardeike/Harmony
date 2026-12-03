@@ -34,7 +34,8 @@ namespace HarmonyLib
 			this.original = original;
 		}
 
-		/// <summary>Replaces the pending prefix; installed patches are unchanged</summary>
+		/// <summary>Adds a prefix</summary>
+		/// <remarks>A processor holds one prefix. If you add another one before you call Patch(), it replaces the first. Patches that are already applied stay as they are</remarks>
 		/// <param name="prefix">The prefix as a <see cref="HarmonyMethod"/></param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
@@ -45,7 +46,8 @@ namespace HarmonyLib
 			return this;
 		}
 
-		/// <summary>Replaces the pending prefix; installed patches are unchanged</summary>
+		/// <summary>Adds a prefix</summary>
+		/// <remarks>A processor holds one prefix. If you add another one before you call Patch(), it replaces the first. Patches that are already applied stay as they are</remarks>
 		/// <param name="fixMethod">The prefix method</param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
@@ -54,7 +56,8 @@ namespace HarmonyLib
 			return AddPrefix(new HarmonyMethod(fixMethod));
 		}
 
-		/// <summary>Replaces the pending postfix; installed patches are unchanged</summary>
+		/// <summary>Adds a postfix</summary>
+		/// <remarks>A processor holds one postfix. If you add another one before you call Patch(), it replaces the first. Patches that are already applied stay as they are</remarks>
 		/// <param name="postfix">The postfix as a <see cref="HarmonyMethod"/></param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
@@ -65,7 +68,8 @@ namespace HarmonyLib
 			return this;
 		}
 
-		/// <summary>Replaces the pending postfix; installed patches are unchanged</summary>
+		/// <summary>Adds a postfix</summary>
+		/// <remarks>A processor holds one postfix. If you add another one before you call Patch(), it replaces the first. Patches that are already applied stay as they are</remarks>
 		/// <param name="fixMethod">The postfix method</param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
@@ -74,7 +78,8 @@ namespace HarmonyLib
 			return AddPostfix(new HarmonyMethod(fixMethod));
 		}
 
-		/// <summary>Replaces the pending transpiler; installed patches are unchanged</summary>
+		/// <summary>Adds a transpiler</summary>
+		/// <remarks>A processor holds one transpiler. If you add another one before you call Patch(), it replaces the first. Patches that are already applied stay as they are</remarks>
 		/// <param name="transpiler">The transpiler as a <see cref="HarmonyMethod"/></param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
@@ -85,7 +90,8 @@ namespace HarmonyLib
 			return this;
 		}
 
-		/// <summary>Replaces the pending transpiler; installed patches are unchanged</summary>
+		/// <summary>Adds a transpiler</summary>
+		/// <remarks>A processor holds one transpiler. If you add another one before you call Patch(), it replaces the first. Patches that are already applied stay as they are</remarks>
 		/// <param name="fixMethod">The transpiler method</param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
@@ -94,7 +100,8 @@ namespace HarmonyLib
 			return AddTranspiler(new HarmonyMethod(fixMethod));
 		}
 
-		/// <summary>Replaces the pending finalizer; installed patches are unchanged</summary>
+		/// <summary>Adds a finalizer</summary>
+		/// <remarks>A processor holds one finalizer. If you add another one before you call Patch(), it replaces the first. Patches that are already applied stay as they are</remarks>
 		/// <param name="finalizer">The finalizer as a <see cref="HarmonyMethod"/></param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
@@ -105,7 +112,8 @@ namespace HarmonyLib
 			return this;
 		}
 
-		/// <summary>Replaces the pending finalizer; installed patches are unchanged</summary>
+		/// <summary>Adds a finalizer</summary>
+		/// <remarks>A processor holds one finalizer. If you add another one before you call Patch(), it replaces the first. Patches that are already applied stay as they are</remarks>
 		/// <param name="fixMethod">The finalizer method</param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
@@ -114,8 +122,9 @@ namespace HarmonyLib
 			return AddFinalizer(new HarmonyMethod(fixMethod));
 		}
 
-		/// <summary>Appends a pending inner prefix</summary>
-		/// <param name="innerPrefix">The callback with an explicit target or <see cref="HarmonyInfix"/> declaration</param>
+		/// <summary>Adds an inner prefix</summary>
+		/// <remarks>Unlike the ordinary patch types, a processor can hold many inner patches. Each call adds one more, even for the same method</remarks>
+		/// <param name="innerPrefix">The inner prefix as a <see cref="HarmonyMethod"/>. Its inner target comes from <see cref="HarmonyMethod.innerMethod"/>, <see cref="HarmonyMethod.innerTarget"/> or a <see cref="HarmonyInfix"/> annotation on the method</param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
 		public PatchProcessor AddInnerPrefix(HarmonyMethod innerPrefix)
@@ -124,8 +133,9 @@ namespace HarmonyLib
 			return this;
 		}
 
-		/// <summary>Appends a pending inner prefix</summary>
-		/// <param name="fixMethod">The callback with a <see cref="HarmonyInfix"/> target</param>
+		/// <summary>Adds an inner prefix</summary>
+		/// <remarks>Unlike the ordinary patch types, a processor can hold many inner patches. Each call adds one more, even for the same method</remarks>
+		/// <param name="fixMethod">The inner prefix method, annotated with <see cref="HarmonyInfix"/></param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
 		public PatchProcessor AddInnerPrefix(MethodInfo fixMethod)
@@ -133,8 +143,9 @@ namespace HarmonyLib
 			return AddInnerPrefix(new HarmonyMethod(fixMethod));
 		}
 
-		/// <summary>Appends a pending inner postfix</summary>
-		/// <param name="innerPostfix">The callback with an explicit target or <see cref="HarmonyInfix"/> declaration</param>
+		/// <summary>Adds an inner postfix</summary>
+		/// <remarks>Unlike the ordinary patch types, a processor can hold many inner patches. Each call adds one more, even for the same method</remarks>
+		/// <param name="innerPostfix">The inner postfix as a <see cref="HarmonyMethod"/>. Its inner target comes from <see cref="HarmonyMethod.innerMethod"/>, <see cref="HarmonyMethod.innerTarget"/> or a <see cref="HarmonyInfix"/> annotation on the method</param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
 		public PatchProcessor AddInnerPostfix(HarmonyMethod innerPostfix)
@@ -143,8 +154,9 @@ namespace HarmonyLib
 			return this;
 		}
 
-		/// <summary>Appends a pending inner postfix</summary>
-		/// <param name="fixMethod">The callback with a <see cref="HarmonyInfix"/> target</param>
+		/// <summary>Adds an inner postfix</summary>
+		/// <remarks>Unlike the ordinary patch types, a processor can hold many inner patches. Each call adds one more, even for the same method</remarks>
+		/// <param name="fixMethod">The inner postfix method, annotated with <see cref="HarmonyInfix"/></param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
 		public PatchProcessor AddInnerPostfix(MethodInfo fixMethod)
@@ -152,8 +164,9 @@ namespace HarmonyLib
 			return AddInnerPostfix(new HarmonyMethod(fixMethod));
 		}
 
-		/// <summary>Appends a pending inner finalizer</summary>
-		/// <param name="innerFinalizer">The callback with an explicit target or <see cref="HarmonyInfix"/> declaration</param>
+		/// <summary>Adds an inner finalizer</summary>
+		/// <remarks>Unlike the ordinary patch types, a processor can hold many inner patches. Each call adds one more, even for the same method</remarks>
+		/// <param name="innerFinalizer">The inner finalizer as a <see cref="HarmonyMethod"/>. Its inner target comes from <see cref="HarmonyMethod.innerMethod"/>, <see cref="HarmonyMethod.innerTarget"/> or a <see cref="HarmonyInfix"/> annotation on the method</param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
 		public PatchProcessor AddInnerFinalizer(HarmonyMethod innerFinalizer)
@@ -162,8 +175,9 @@ namespace HarmonyLib
 			return this;
 		}
 
-		/// <summary>Appends a pending inner finalizer</summary>
-		/// <param name="fixMethod">The callback with a <see cref="HarmonyInfix"/> target</param>
+		/// <summary>Adds an inner finalizer</summary>
+		/// <remarks>Unlike the ordinary patch types, a processor can hold many inner patches. Each call adds one more, even for the same method</remarks>
+		/// <param name="fixMethod">The inner finalizer method, annotated with <see cref="HarmonyInfix"/></param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
 		public PatchProcessor AddInnerFinalizer(MethodInfo fixMethod) => AddInnerFinalizer(new HarmonyMethod(fixMethod));
@@ -179,11 +193,11 @@ namespace HarmonyLib
 			}
 		}
 
-		/// <summary>Installs the pending configuration alongside existing patches and rebuilds the method</summary>
-		/// <remarks>Retains the configuration. Repeated calls add registrations; they do not replace earlier installations.
-		/// All pending patches must resolve to one method body, and later calls must keep that body. Otherwise this throws ArgumentException.
-		/// Use separate processors for different bodies, for example when an Infix uses <see cref="InfixOuterBody.Auto"/>.</remarks>
-		/// <returns>The generated replacement method. An open generic definition installed by a registered <see cref="MethodBodyPatching"/> installer has no callable copy: the definition itself is returned, or null for a constructor.</returns>
+		/// <summary>Applies all registered patches</summary>
+		/// <remarks>The patches are added to the patches that the method already has. The processor keeps its configuration, so if you call this again, it adds the same patches again and does not replace the earlier ones.
+		/// All patches of a processor must end up in the same method body, and later calls must stay with that body. Otherwise this throws an ArgumentException.
+		/// Use a separate processor for each body, for example when an Infix uses <see cref="InfixOuterBody.Auto"/></remarks>
+		/// <returns>The generated replacement method. If a runtime host installs the method through a generic definition with its <see cref="MethodBodyPatching"/> installer, there is no replacement method and you get the original itself, or null for a constructor</returns>
 		///
 		public MethodInfo Patch()
 		{

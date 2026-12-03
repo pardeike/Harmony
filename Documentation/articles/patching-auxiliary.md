@@ -4,21 +4,21 @@
 
 <div id="patching"></div>
 
-Annotation patch classes can define helpers to prepare and clean up patching, or choose target methods in code.
+If you patch manually, you are in full control. You decide when to patch and you handle your own state and resources. With annotations, Harmony does the patching for you. So you need another way to take part in that process. For this, a patch class can contain a few helper methods with special names. They let you run code before and after the patching of that class. They also let you choose the methods to patch with code instead of annotations.
 
-Helpers accept these optional arguments, matched by type rather than name:
+Each of these helper methods can take up to three optional arguments. Harmony injects them by type, so you can call them anything you like:
 
 - `MethodBase original` - the current original being patched
 - `Harmony harmony` - the current Harmony instance
 - `Exception ex` - only valid in `Cleanup` and receives a possible exception
 
-Here is a simple example that patches a method inside a private type:
+Here is a simple example that patches a method inside a private type. The patch class has no annotation that names the original. It finds the type and the method with reflection in `TargetMethod`:
 
 [!code-csharp[example](../examples/basics.cs?name=target_method)]
 
 ## Prepare
 
-Harmony looks for a preparation method with one of these forms:
+Before the patching, Harmony gives you a chance to prepare your state. For this, Harmony searches for a method called
 
 ```csharp
 static void Prepare(...)
@@ -31,11 +31,13 @@ static void MyInitializer(MethodBase original, ...)
 static bool MyInitializer(MethodBase original, ...)
 ```
 
-`Prepare` runs first with `original = null` for the whole class, then for each target method. Returning `false` skips the class or that target, respectively.
+Harmony calls `Prepare` more than once. That is why it is a good idea to inject `original`. The first call comes before any patching in the class starts, and `original` is `null`. After that, Harmony calls it once for each method it is about to patch, and `original` tells you which one.
+
+`Prepare` can return a `bool` to stop the patching. If it returns `false` in the first call, Harmony skips the whole class. If it returns `false` for one of the methods, Harmony skips only that method.
 
 ## TargetMethod
 
-To choose the target in code instead of annotations, define:
+Most of the time, you define the method you want to patch with `HarmonyPatch` annotations on the class. Sometimes that is not enough and you have to calculate the method with code. For this, Harmony searches for a method called
 
 ```csharp
 static MethodBase TargetMethod(...)
@@ -44,11 +46,11 @@ static MethodBase TargetMethod(...)
 static MethodBase CalculateMethod(...)
 ```
 
-Return the target's `MethodBase`, never `null`. Use `Prepare()` to skip patching conditionally.
+This method returns the `MethodBase` of the method to patch. It must never return `null`. If you want to skip the patching under some condition, use `Prepare()` for that.
 
 ## TargetMethods
 
-To apply the same patches to several targets, return an enumeration of `MethodBase`:
+If you want to apply the same patches to several methods, use `TargetMethods`. It works like `TargetMethod`, except that it returns an enumeration of `MethodBase` instead of a single one:
 
 ```csharp
 static IEnumerable<MethodBase> TargetMethods(...)
@@ -61,11 +63,11 @@ A typical implementation would `yield` the results like this:
 
 [!code-csharp[example](../examples/patching-auxiliary.cs?name=yield)]
 
-Do not use an empty enumeration to skip patching; use `Prepare()` instead.
+Do not return an empty enumeration to skip the patching. Use `Prepare()` for that too.
 
 ## Cleanup
 
-For cleanup after patching, define:
+After the patching, Harmony gives you a chance to clean up your state. For this, Harmony searches for a method called
 
 ```csharp
 static void Cleanup(...)
@@ -78,6 +80,6 @@ static void MyCleanup(MethodBase original, ...)
 static Exception MyCleanup(MethodBase original, ...)
 ```
 
-`Cleanup` runs after each target, then once for the whole class with `original = null`.
+`Cleanup` is the mirror image of `Prepare`. Harmony calls it after each method of the patch class, with `original` set to that method. It also does so for a method that `Prepare` has skipped. Then it calls `Cleanup` one last time for the whole class, with `original` set to `null`. If the first `Prepare` call skipped the whole class, only this last call happens.
 
-Inject `Exception` to inspect a patching failure; a `HarmonyException` may provide more details. Return an exception to replace it, or `null` to suppress it.
+`Cleanup` is also the place to deal with an error that happens during patching. Inject an `Exception` to learn what went wrong. If you can cast it to `HarmonyException`, you may get more details. Finally, you can give `Cleanup` the return type `Exception`. Then you return an exception to replace the error, or `null` to suppress it. A `Cleanup` that returns `void` leaves the error as it is.

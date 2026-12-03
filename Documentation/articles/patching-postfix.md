@@ -2,41 +2,49 @@
 
 <div id="patching"></div>
 
-A postfix runs after the original completes or is skipped. It is commonly used to:
+A postfix is a method that is executed after the original method. It also runs when a prefix has skipped the original. It is commonly used to:
 
 - read or change the result of the original method
 - access the arguments of the original method
-- run even when a prefix skips the original
+- run code even when a prefix skips the original
 - read custom state from the prefix
 
 See the [runtime flow](patching.md#runtime-flow) for how prefixes, postfixes, and finalizers fit together.
 
 ## Reading or changing the result
 
-Use `__result` to read the result, or `ref __result` to change it. Its type must match the original return type or be assignable from it.
+When a postfix runs, the result already exists. It comes from the original, or from the prefix that skipped the original. If a prefix skips the original and sets no result, you get the default value of the return type. To read the result, add a parameter called `__result` to your postfix. To change it, declare that parameter with `ref`. Its type must match the return type of the original or be assignable from it.
 
 [!code-csharp[example](../examples/patching-postfix.cs?name=result)]
 
+With this patch, `GetName()` returns `"bar"` whenever the original result is `"foo"`. All other results stay as they are.
+
 ## Pass-through postfixes
 
-A **pass-through** postfix has a non-void return type matching its first parameter's type. Harmony passes the current result to that parameter and uses the returned value as the new result. Other parameters follow normal injection rules.
+There is a second way to change the result. It is called a **pass-through** postfix. Such a postfix does not return `void`. It returns a value, and the return type is the same as the type of its first parameter. Harmony passes the current result into that first parameter. Whatever the postfix returns becomes the new result. All other parameters follow the normal injection rules. Harmony runs the postfixes that return `void` first and the pass-through postfixes after them.
 
-This is useful for transforming an `IEnumerable<T>` with `yield`, since C# iterator methods cannot have `ref` parameters.
+Why are there two ways? Because `ref` is not always possible. A C# iterator method, which is a method that uses `yield`, cannot have `ref` parameters. With a pass-through postfix, you can still take an `IEnumerable<T>` and change it with `yield`:
 
 [!code-csharp[example](../examples/patching-postfix.cs?name=passthrough)]
 
+With these two patches, `GetName()` returns `"Hello David"`. `GetNumbers()` returns 0, 20, 30 and 99 where the original returns 1, 2 and 3.
+
 ## Reading original arguments
 
-Use names or attributes to access original arguments and private fields. See [Injections](patching-injections.md), or this example:
+A postfix can access the arguments of the original, and even its private fields. You do this by naming convention or with attributes. You can read all about it in [Injected values](patching-injections.md). Here is a simple example:
 
 [!code-csharp[example](../examples/patching-postfix.cs?name=args)]
+
+After each call to `Test`, this postfix writes the value of `counter` to the log.
 
 <div id="postfixes-always-run"></div>
 
 ## Postfixes and skipped originals
 
-Skipping the original does not skip postfixes. An exception from a prefix, the original, or an earlier postfix does. Use a [finalizer](patching-finalizer.md) for cleanup that must also run on failure.
+Harmony does not skip a postfix when a prefix skips the original. That makes a postfix a good place for code that should run in both cases. It is good style to use postfixes wherever you can, because they lead to patches that work well together with other mods.
+
+But don't mistake this for a guarantee. An exception does stop a postfix from running. It does not matter whether a prefix, the original or an earlier postfix throws it. If you have cleanup code that must also run on failure, use a [finalizer](patching-finalizer.md).
 
 ## Passing state between prefix and postfix
 
-See [Passing state between prefix and postfix](patching-prefix.md#passing-state-between-prefix-and-postfix).
+A postfix can read the `__state` that the prefix in the same class has set. See [Passing state between prefix and postfix](patching-prefix.md#passing-state-between-prefix-and-postfix).

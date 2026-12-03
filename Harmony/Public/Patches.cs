@@ -32,7 +32,7 @@ namespace HarmonyLib
 		/// 
 		public readonly ReadOnlyCollection<Patch> InnerPostfixes;
 
-		/// <summary>A collection of inner finalizer patches</summary>
+		/// <summary>A collection of inner finalizer <see cref="Patch"/></summary>
 		/// 
 		public readonly ReadOnlyCollection<Patch> InnerFinalizers;
 
@@ -66,14 +66,14 @@ namespace HarmonyLib
 		public Patches(Patch[] prefixes, Patch[] postfixes, Patch[] transpilers, Patch[] finalizers, Patch[] innerprefixes, Patch[] innerpostfixes)
 			: this(prefixes, postfixes, transpilers, finalizers, innerprefixes, innerpostfixes, []) { }
 
-		/// <summary>Creates a group containing ordinary and inner patches</summary>
-		/// <param name="prefixes">Ordinary prefixes</param>
-		/// <param name="postfixes">Ordinary postfixes</param>
-		/// <param name="transpilers">Transpilers</param>
-		/// <param name="finalizers">Ordinary finalizers</param>
-		/// <param name="innerprefixes">Inner prefixes</param>
-		/// <param name="innerpostfixes">Inner postfixes</param>
-		/// <param name="innerfinalizers">Inner finalizers</param>
+		/// <summary>Creates a group of patches</summary>
+		/// <param name="prefixes">An array of prefixes as <see cref="Patch"/></param>
+		/// <param name="postfixes">An array of postfixes as <see cref="Patch"/></param>
+		/// <param name="transpilers">An array of transpilers as <see cref="Patch"/></param>
+		/// <param name="finalizers">An array of finalizers as <see cref="Patch"/></param>
+		/// <param name="innerprefixes">An array of inner prefixes as <see cref="Patch"/></param>
+		/// <param name="innerpostfixes">An array of inner postfixes as <see cref="Patch"/></param>
+		/// <param name="innerfinalizers">An array of inner finalizers as <see cref="Patch"/></param>
 		/// 
 		public Patches(Patch[] prefixes, Patch[] postfixes, Patch[] transpilers, Patch[] finalizers, Patch[] innerprefixes, Patch[] innerpostfixes, Patch[] innerfinalizers)
 		{

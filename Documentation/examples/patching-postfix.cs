@@ -77,7 +77,7 @@ namespace Patching_Postfix
 		[HarmonyPatch(typeof(OriginalCode), nameof(OriginalCode.Test))]
 		class Patch
 		{
-			static void Prefix(int counter) => FileLog.Log("counter = " + counter);
+			static void Postfix(int counter) => FileLog.Log("counter = " + counter);
 		}
 		// </args>
 	}

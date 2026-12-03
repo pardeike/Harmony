@@ -7,17 +7,17 @@ using System.Threading;
 
 namespace HarmonyLib
 {
-	/// <summary>Connects Harmony's existing patch construction to an optional method-body source and installer.</summary>
+	/// <summary>Lets a runtime host install patched methods itself, instead of Harmony's detour</summary>
 	/// <remarks>
-	/// A host registers each part once during initialization, before patching starts. An unregistered part keeps Harmony's default.
-	/// Null registers nothing. Non-null registration after any host-owned target is pinned throws InvalidOperationException.
-	/// A second non-null registration of the same part also throws InvalidOperationException.
-	/// Targets already pinned to the default detour do not prevent registration and keep that installer.
-	/// <see cref="SetEligibility"/> selects the methods the host owns. Without it the other parts have no effect.
-	/// The host owns discovery, installation and recovery. Harmony never retries a failed installation through another mechanism. Unpatching installs a rebuilt replacement.
-	/// Existing targets keep their selected installation mechanism. Only Harmony copies implementing this protocol can cooperate on host-owned targets.
-	/// The contract addresses a runtime that replaces a method's IL body through tokens of the method's own module, with Harmony as one rewriter among others.
-	/// A host reads the baseline that excludes its own installed body, imports values into that module, and installs under Harmony's patch lock.
+	/// This class is for the maintainer of a runtime, a game engine or a mod loader that can replace the IL body of a method. A patch author does not need it.
+	/// The host registers up to three parts, each one once during startup and before any patching: the check for the methods it owns (<see cref="SetEligibility"/>), the reader of their unpatched body (<see cref="SetBodySource"/>) and the installer (<see cref="SetInstaller"/>).
+	/// A part that is not registered keeps Harmony's default, and null registers nothing. Without <see cref="SetEligibility"/> the other two parts have no effect.
+	/// Registering the same part a second time throws an InvalidOperationException. So does registering a part after Harmony has assigned a method to the host.
+	/// Methods that already use the default detour do not prevent a registration, and they keep the detour.
+	/// The host reads the body without its own installed patches, imports values as tokens of the method's own module and installs while Harmony holds its patch lock.
+	/// Discovery, installation and recovery are the job of the host. Harmony never retries a failed installation in another way, and a method keeps the way of installation it started with. Unpatching installs a rebuilt body.
+	/// Only Harmony copies that implement this protocol can work together on methods that the host owns.
+	/// The article "Host Harmony in a runtime" describes the complete contract.
 	/// </remarks>
 	///
 	public static class MethodBodyPatching
@@ -60,75 +60,53 @@ namespace HarmonyLib
 		// Test support: observes each constructed body before its installer runs. The callback generates a callable copy on demand.
 		internal static Action<MethodBase, Func<MethodInfo>> observeBody;
 
-		/// <summary>Registers the check that selects the methods the host owns.</summary>
-		/// <param name="accepts">A side-effect-free eligibility check. False retains Harmony's ordinary mechanisms. Null keeps the default: the host owns no method.</param>
+		/// <summary>Registers the check that decides which methods the host owns</summary>
+		/// <param name="accepts">A check without side effects. If it returns false for a method, Harmony patches that method in its ordinary way. Null keeps the default, which is that the host owns no method</param>
 		/// <remarks>
-		/// With an installer, a fully open generic definition selects definition-wide installation.
-		/// A closed instantiation of a definition the host accepts installs through that definition. The check is asked about the definition, not the instantiation.
-		/// Its prefix, postfix and finalizer patches run under a type guard in the definition's body.
-		/// With a transpiler or an Infix patch, the instantiation gets a closed body of its own, built from the definition's patches and its own, which the definition's body enters under that guard.
-		/// A definition cannot join instantiations that Harmony's ordinary detour already holds.
-		/// Without an installer, generic targets keep Harmony's ordinary behavior and the check can receive a closed instantiation directly.
-		/// With an installer, accepting a partially open target throws NotSupportedException before pinning.
-		/// Eligibility runs under Harmony's shared patch lock and must not wait for another thread that uses Harmony.
+		/// With an installer, generic methods work differently. If the host accepts a fully open generic definition, Harmony installs one body for all its instantiations.
+		/// For a closed instantiation, Harmony asks the check about the definition and not about the instantiation, and installs through that definition.
+		/// The prefixes, postfixes and finalizers of an instantiation run under a type guard in the body of the definition.
+		/// An instantiation with a transpiler or an Infix patch gets a closed body of its own. Harmony builds it from the patches of the definition and its own patches, and the body of the definition calls it under that guard.
+		/// A definition cannot join instantiations that already use Harmony's ordinary detour.
+		/// If the host accepts a partially open method, Harmony throws a NotSupportedException before it assigns the method to the host.
+		/// Without an installer, generic methods keep Harmony's ordinary behavior and the check can receive a closed instantiation directly.
+		/// The check runs while Harmony holds its shared patch lock. It must not wait for another thread that uses Harmony.
 		/// </remarks>
 		///
 		public static void SetEligibility(Func<MethodBase, bool> accepts) => Register(0, accepts);
 
-		/// <summary>Registers the reader of an owned method's baseline body.</summary>
-		/// <param name="readBody">Reads the latest baseline body, excluding the installed replacement. Tokens use the target module. Null keeps reflection.</param>
+		/// <summary>Registers the reader for the unpatched body of a method that the host owns</summary>
+		/// <param name="readBody">Returns the latest body without the installed replacement. Its tokens belong to the module of the method. Null keeps reflection</param>
 		/// <remarks>
-		/// The reader can receive a constructed view of an owned definition, with that view's generic context.
-		/// Read a pipeline input or original image if reflection returns the installed body.
-		/// Construction calls the reader under Harmony's shared patch lock. Standalone body reads can call it outside that lock, concurrently with installation.
-		/// The reader must support those concurrent calls. When holding Harmony's lock, it must not wait for another Harmony thread.
+		/// If reflection returns the installed body in your runtime, read your pipeline input or the original assembly image instead.
+		/// The reader can receive a constructed view of a generic definition that the host owns. Return the body in the generic context of that view.
+		/// Harmony calls the reader under its shared patch lock while it builds a patched method. Other body reads can call it outside of that lock, at the same time as an installation.
+		/// The reader must support those concurrent calls. While Harmony holds its lock, the reader must not wait for another thread that uses Harmony.
 		/// </remarks>
 		///
 		public static void SetBodySource(Func<MethodBase, MethodBody> readBody) => Register(1, readBody);
 
-		/// <summary>Registers the installer of an owned method's replacement.</summary>
-		/// <param name="install">Installs the replacement or its complete CLI body. The third argument writes the body using a host token importer. Null keeps Harmony's ordinary detour.</param>
+		/// <summary>Registers the installer for the replacement of a method that the host owns</summary>
+		/// <param name="install">Installs the replacement. It receives the original, a callable replacement method and a writer that returns the complete CLI body. Null keeps Harmony's ordinary detour</param>
 		/// <remarks>
-		/// Harmony holds its shared patch lock while install runs. The installer must not wait for another thread that uses Harmony.
-		/// The installer must not call patch, unpatch, reverse-patch or rebuild operations. Re-entry into the same target or generic family throws InvalidOperationException.
-		/// <see cref="Instantiations"/> remains available during installation. The synchronous writer and importer also run under the patch lock.
-		/// Once the registered installer starts, failure retains the target and family pins without publishing candidate patch records.
-		/// If a failed installation leaves an unknown state, the installer must refuse further updates to that target.
-		/// The replacement is a callable copy of the patched body. For a definition-wide target it is null: an open generic definition has no callable copy, so the installer writes the body.
-		/// The body writer accepts an importer for Type, MethodBase, FieldInfo, string and standalone signature byte[] values.
-		/// MethodBase values can be DynamicMethod instances. The host owns their token import and lifetime.
-		/// The importer returns zero for a value it cannot import. For a call to a static method without open generic parameters, including a DynamicMethod, Harmony then imports a generated stand-in with the same signature.
-		/// The collectible stand-in remains retained while its callback is live. A module that cannot bind collectible assemblies refuses it too.
-		/// Harmony then offers a permanent stand-in that lives for the process. Unpatching does not unload it.
-		/// Permanent closed-helper stand-ins reuse a delegate field per original, helper site and signature, bounding growth by distinct combinations.
-		/// Successful installation updates the field, including calls from older bodies. Failed installation preserves the previous delegate.
-		/// Ordinary reflection callbacks use module, metadata token, declaring type and method arguments as identity. Distinct dynamic callbacks retain separate permanent entries.
-		/// A refused generated open generic helper is offered again in a permanent assembly with its generic context. These assemblies accumulate across rebuilds.
-		/// A permanent generic helper cannot reference collectible dependencies. Generic helper generation requires collectible AssemblyLoadContext support.
-		/// On .NET Framework and Mono, an Infix patch on a host-owned generic method definition therefore fails before installation.
-		/// Patching throws a HarmonyException with an inner NotSupportedException and records no patch.
-		/// Other open generic callbacks must bind directly. Hosts must resolve HarmonyDynamicMethod_* stand-ins, HarmonyGenerated_* helpers and callback dependencies by exact loaded identity.
-		/// Runtime access checks still apply to private callbacks and Harmony's internal generic guard helpers unless the target module ignores those checks.
-		/// A refused ldtoken, ldftn or ldvirtftn method operand cannot use a stand-in because that would change its identity.
-		/// Other unsupported refusals fail body export. The installer must complete export before it mutates the runtime body.
-		/// A KeyValuePair&lt;Type, bool&gt; with true requests the generic definition instantiated over its own type parameters.
-		/// A KeyValuePair&lt;MemberInfo, bool&gt; with true requests a self-instantiated generic member, including a generic method's own parameters.
-		/// If its declaring type is a generic definition, emit a MemberRef with a self-instantiated TypeSpec parent and the member definition's signature.
-		/// A generic method also requires a MethodSpec. Bare members retain their ordinary metadata meaning.
-		/// For that member marker, a generic method definition also instantiates its own method parameters. An already constructed method keeps its arguments.
-		/// The writer returns a complete CLI body with its header, code and exception sections. Call it at most once, synchronously on the installation thread.
-		/// The net35 and netstandard2.0 Harmony builds cannot export bodies, regardless of the loading runtime.
-		/// Their writer throws NotSupportedException: Exporting a method body requires a modern Harmony target framework.
-		/// An installer can use a non-null callable replacement without invoking the writer.
-		/// Runtime-async targets require the default detour. A registered installer that owns one is rejected before installation.
+		/// The callable replacement is a copy of the patched body. An open generic definition has no such copy, so the replacement is null and the installer must write the body.
+		/// The writer takes the token importer of the host. The importer receives Type, MethodBase (also DynamicMethod), FieldInfo, string and standalone signature byte[] values. It returns a token, or zero for a value it cannot import.
+		/// A KeyValuePair&lt;Type, bool&gt; or a KeyValuePair&lt;MemberInfo, bool&gt; with true asks for a generic definition or member that is instantiated over its own generic parameters.
+		/// The writer returns a complete CLI body with its header, code and exception sections. Call it at most once, synchronously on the installation thread, and complete the export before you change the runtime body.
+		/// The net35 and netstandard2.0 builds of Harmony cannot export a body, whatever runtime loads them. Their writer throws a NotSupportedException. An installer can still use a callable replacement that is not null.
+		/// Harmony holds its shared patch lock while the installer, the writer and the importer run. The installer must not wait for another thread that uses Harmony.
+		/// The installer must not patch, unpatch, reverse patch or rebuild. Re-entering the same method or generic family throws an InvalidOperationException. <see cref="Instantiations"/> stays available.
+		/// If the installer fails, Harmony does not record the new patches, but the method and its generic family stay assigned to the host. If a failure leaves an unknown state, the installer must refuse further updates to that method.
+		/// A runtime-async method needs Harmony's ordinary detour. If the host owns such a method and has an installer, Harmony rejects the patch before the installation.
+		/// The article "Host Harmony in a runtime" describes the rest of the contract: token import in detail, stand-ins for refused calls, generic helpers and access checks.
 		/// </remarks>
 		///
 		public static void SetInstaller(Action<MethodBase, MethodInfo, Func<Func<object, int>, byte[]>> install) => Register(2, install);
 
-		/// <summary>Lists the closed instantiations that install through a generic definition, including one whose installation is in progress.</summary>
-		/// <param name="definition">A generic definition the host owns.</param>
-		/// <returns>The instantiations pinned to the definition's installer. Instantiations that Harmony's ordinary detour holds are not included.</returns>
-		/// <remarks>An installer can compile each of them after it writes the definition's body.</remarks>
+		/// <summary>Lists the closed instantiations that are installed through a generic definition</summary>
+		/// <param name="definition">A generic definition that the host owns</param>
+		/// <returns>The instantiations that use the installer of the definition, including one that is being installed right now. Instantiations that use Harmony's ordinary detour are not included</returns>
+		/// <remarks>An installer can compile each of them after it has written the body of the definition</remarks>
 		///
 		public static IEnumerable<MethodBase> Instantiations(MethodBase definition)
 		{
@@ -137,14 +115,14 @@ namespace HarmonyLib
 				return [.. Targets.Where(target => target.Value && !target.Key.ContainsGenericParameters && GenericMethodContext.SameDefinition(definition, target.Key)).Select(target => target.Key)];
 		}
 
-		/// <summary>Rebuilds the installed body of a target from Harmony's current state and installs it again through the target's pinned installer.</summary>
-		/// <param name="method">A patched method, or the stand-in of a reverse patch.</param>
+		/// <summary>Builds the body of a method again from Harmony's current patches and installs it with the installer of that method</summary>
+		/// <param name="method">A patched method, or the stub of a reverse patch</param>
 		/// <remarks>
-		/// After changing a baseline, a host calls this outside installation. Construction and installation hold Harmony's shared patch lock.
-		/// A family definition without patch records rebuilds through a member's records. A pin without rebuild information throws InvalidOperationException.
-		/// A reverse patch uses its active recipe, including on the default detour. A successful ordinary installation supersedes that recipe.
-		/// A failed installation preserves the recipe. Another participating copy's newer reverse recipe is refused by this copy.
-		/// Reverse patches into host-owned generic stand-ins are unsupported, including closed instantiations.
+		/// A host calls this after it changed the unpatched body of a method. Do not call it from an installer. Harmony holds its shared patch lock while it builds and installs.
+		/// A generic definition without patches of its own is rebuilt from the patches of its instantiations. If Harmony has no rebuild information for the method, this throws an InvalidOperationException.
+		/// A reverse patch is rebuilt from its active recipe, also when it uses the default detour. A successful ordinary installation replaces that recipe.
+		/// A failed installation keeps the recipe. This Harmony copy refuses to rebuild a newer reverse patch that another Harmony copy installed.
+		/// Reverse patches into generic stubs that the host owns are not supported, including closed instantiations.
 		/// </remarks>
 		///
 		public static void Rebuild(MethodBase method)
@@ -193,9 +171,9 @@ namespace HarmonyLib
 			}
 		}
 
-		/// <summary>Reads a provider-owned method's baseline, or uses ordinary reflection for other methods.</summary>
-		/// <param name="method">The method whose body is read.</param>
-		/// <returns>The baseline body, or null when the method has no managed body.</returns>
+		/// <summary>Reads the unpatched body of a method that the host owns, or uses ordinary reflection for any other method</summary>
+		/// <param name="method">The method whose body is read</param>
+		/// <returns>The unpatched body, or null if the method has no managed body</returns>
 		internal static MethodBody GetMethodBody(MethodBase method)
 		{
 			if (method is null) throw new ArgumentNullException(nameof(method));
@@ -231,7 +209,7 @@ namespace HarmonyLib
 			}
 		}
 
-		/// <summary>The definition whose installed body carries this closed instantiation's patches, or null.</summary>
+		/// <summary>The definition whose installed body contains the patches of this closed instantiation, or null</summary>
 		internal static MethodBase FamilyOwner(MethodBase method)
 		{
 			if (Installer is null || method.ContainsGenericParameters || !method.IsGenericMethod && method.DeclaringType?.IsGenericType != true) return null;
@@ -239,8 +217,8 @@ namespace HarmonyLib
 			return IsProviderTarget(method) && IsDefinitionWide(owner) ? owner : null;
 		}
 
-		/// <summary>Pins the installer for a target before its replacement is constructed.</summary>
-		/// <returns>True when this call pinned the target. A failure before the host installer runs must release it.</returns>
+		/// <summary>Assigns a method to its installer before Harmony builds the replacement</summary>
+		/// <returns>True if this call made the assignment. A failure before the host installer runs must release it</returns>
 		internal static bool Prepare(MethodBase method, bool reverse = false)
 		{
 			method = Declared(method);
@@ -298,7 +276,7 @@ namespace HarmonyLib
 		static NotSupportedException Conflict(MethodBase method)
 			=> new("Definition-wide and constructed generic targets cannot use different installers: " + method.FullDescription());
 
-		/// <summary>Releases a pin whose first installation attempt failed before anything was installed.</summary>
+		/// <summary>Releases the assignment of a method whose first installation failed before anything was installed</summary>
 		internal static void Release(MethodBase method)
 		{
 			lock (shared)
@@ -314,7 +292,7 @@ namespace HarmonyLib
 			}
 		}
 
-		/// <summary>Pins the default detour for a target installed without preparation, such as a reverse-patch stand-in.</summary>
+		/// <summary>Assigns the default detour to a method that is installed without preparation, such as the stub of a reverse patch</summary>
 		internal static void PinDefault(MethodBase declared)
 		{
 			lock (shared) if (!Targets.ContainsKey(declared)) Targets.Add(declared, false);
@@ -333,8 +311,8 @@ namespace HarmonyLib
 				throw new InvalidOperationException("Cannot re-enter Harmony while installing a body for the same target or generic family: " + method.FullDescription());
 		}
 
-		/// <summary>Installs a replacement through the target's pinned installer: the registered one for a host-owned target, Harmony's detour otherwise.</summary>
-		/// <remarks>The replacement is null for a definition-wide target. Its body is installed into the open definition itself.</remarks>
+		/// <summary>Installs a replacement with the installer that the method is assigned to (the registered one if the host owns the method, otherwise Harmony's detour)</summary>
+		/// <remarks>For an open generic definition the replacement is null. Its body is installed into the definition itself</remarks>
 		internal static void Install(MethodBase method, MethodInfo replacement, DynamicMethodDefinition body, ref bool keepPin)
 		{
 			lock (shared)

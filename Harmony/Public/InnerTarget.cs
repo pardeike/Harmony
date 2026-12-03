@@ -10,27 +10,27 @@ using System.Text.Json.Serialization;
 
 namespace HarmonyLib
 {
-	/// <summary>The operation selected by an Infix declaration</summary>
+	/// <summary>Specifies the type of operation that an Infix patches</summary>
 	///
 	public enum InnerTargetKind
 	{
 		/// <summary>A method call</summary>
 		Method,
-		/// <summary>A property getter, normalized to its accessor method</summary>
+		/// <summary>A property getter (handled as a call to its accessor method)</summary>
 		Getter,
-		/// <summary>A property setter, normalized to its accessor method</summary>
+		/// <summary>A property setter (handled as a call to its accessor method)</summary>
 		Setter,
-		/// <summary>A field value load</summary>
+		/// <summary>A read of a field</summary>
 		FieldRead,
-		/// <summary>A field value store</summary>
+		/// <summary>A write to a field</summary>
 		FieldWrite,
-		/// <summary>Object construction using newobj</summary>
+		/// <summary>An object construction with newobj</summary>
 		Constructor,
-		/// <summary>A string or numeric literal load</summary>
+		/// <summary>A string or number literal</summary>
 		Constant
 	}
 
-	/// <summary>Selects occurrences of a member operation or literal load inside an outer method</summary>
+	/// <summary>Occurrences of an operation (a call, a property or field access, a construction or a literal) inside some outer method</summary>
 	///
 	[Serializable]
 #if NET5_0_OR_GREATER
@@ -52,15 +52,15 @@ namespace HarmonyLib
 		[NonSerialized]
 		object constantValue;
 
-		/// <summary>One-based matches; negative positions count from the end, and empty selects all</summary>
-		/// <remarks>Counts operations after transpilers, before Infix insertion. Zero, null and missing positions are invalid; at least one match is required.
-		/// Installation copies the selector and positions, so later edits do not affect installed patches.</remarks>
+		/// <summary>Which occurrences (1-based) of the operation, negative numbers are counting from the end, empty array means all occurrences</summary>
+		/// <remarks>Harmony counts the operations after all transpilers and before any Infix adds its code. Zero, null and a position without a match are invalid, and there must be at least one match.
+		/// Harmony copies the target and its positions when you patch, so a later change does not affect applied patches</remarks>
 		///
 		public int[] positions;
 
-		/// <summary>Selects an exact method or explicit generic method family</summary>
-		/// <param name="method">The selected method</param>
-		/// <param name="positions">One-based occurrences, negative from the end, or empty for all</param>
+		/// <summary>Creates an InnerTarget for the calls to a method</summary>
+		/// <param name="method">The called method. A generic definition stands for all its constructions</param>
+		/// <param name="positions">Which occurrences (1-based), negative numbers count from the end, empty means all</param>
 		///
 		public InnerTarget(MethodInfo method, params int[] positions) : this(new InnerMethod(method, positions)) { }
 
@@ -72,19 +72,19 @@ namespace HarmonyLib
 			positions = method.positions;
 		}
 
-		/// <summary>Selects a property getter or setter as its actual accessor method</summary>
-		/// <param name="property">The selected property</param>
+		/// <summary>Creates an InnerTarget for the calls to the getter or setter of a property</summary>
+		/// <param name="property">The property</param>
 		/// <param name="kind">Getter or Setter</param>
-		/// <param name="positions">One-based occurrences, negative from the end, or empty for all</param>
+		/// <param name="positions">Which occurrences (1-based), negative numbers count from the end, empty means all</param>
 		///
 		public InnerTarget(PropertyInfo property, InnerTargetKind kind, params int[] positions)
 			: this(Accessor(property, kind), positions) { }
 
-		/// <summary>Selects loads or stores of a field</summary>
-		/// <param name="field">The selected field, optionally on a generic type definition</param>
+		/// <summary>Creates an InnerTarget for the reads or writes of a field</summary>
+		/// <param name="field">The field (it can belong to a generic type definition)</param>
 		/// <param name="kind">FieldRead or FieldWrite</param>
-		/// <param name="positions">One-based occurrences, negative from the end, or empty for all</param>
-		/// <remarks>Throws ArgumentException for a literal field, a FieldWrite of a readonly field, or an instance field of a value type.</remarks>
+		/// <param name="positions">Which occurrences (1-based), negative numbers count from the end, empty means all</param>
+		/// <remarks>Throws an ArgumentException for a literal field, for a FieldWrite of a readonly field and for an instance field of a value type</remarks>
 		///
 		public InnerTarget(FieldInfo field, InnerTargetKind kind, params int[] positions) : this((MemberInfo)field, kind, positions)
 		{
@@ -93,10 +93,10 @@ namespace HarmonyLib
 			Validate();
 		}
 
-		/// <summary>Selects newobj instructions using the specified constructor</summary>
-		/// <param name="constructor">The selected instance constructor</param>
-		/// <param name="positions">One-based occurrences, negative from the end, or empty for all</param>
-		/// <remarks>Only newobj instructions match. Base-constructor initialization through call is not selected. A static constructor throws ArgumentException.</remarks>
+		/// <summary>Creates an InnerTarget for the object constructions (newobj) that use a constructor</summary>
+		/// <param name="constructor">The instance constructor</param>
+		/// <param name="positions">Which occurrences (1-based), negative numbers count from the end, empty means all</param>
+		/// <remarks>Only newobj instructions match. A constructor that calls its base constructor uses a call instruction, and that does not match. A static constructor throws an ArgumentException</remarks>
 		///
 		public InnerTarget(ConstructorInfo constructor, params int[] positions) : this(constructor, InnerTargetKind.Constructor, positions) => Validate();
 
@@ -127,10 +127,10 @@ namespace HarmonyLib
 			this.positions = (int[])positions.Clone();
 		}
 
-		/// <summary>Selects exact string, int, long, float, or double literal loads; floating-point identity preserves every bit</summary>
-		/// <param name="value">A non-null string, int, long, float, or double</param>
-		/// <param name="positions">One-based occurrences, negative from the end, or empty for all</param>
-		/// <returns>The literal selector</returns>
+		/// <summary>Creates an InnerTarget for a string, int, long, float or double literal with exactly this value</summary>
+		/// <param name="value">A non-null string, int, long, float or double. Floating-point values are compared bit by bit</param>
+		/// <param name="positions">Which occurrences (1-based), negative numbers count from the end, empty means all</param>
+		/// <returns>The inner target for the literal</returns>
 		///
 		public static InnerTarget Constant(object value, params int[] positions) => new(value, positions);
 
@@ -150,14 +150,14 @@ namespace HarmonyLib
 			this.constantData = constantData;
 		}
 
-		/// <summary>The normalized operation; property accessors are Method targets</summary>
+		/// <summary>The type of operation (a property getter or setter reports Method)</summary>
 		///
 #if NET5_0_OR_GREATER
 		[JsonIgnore]
 #endif
 		public InnerTargetKind Kind => kind;
 
-		/// <summary>The exact selected member or explicit declaring-type family; null for a literal</summary>
+		/// <summary>The method, constructor or field of the operation (it can belong to a generic definition), or null for a literal</summary>
 		///
 #if NET5_0_OR_GREATER
 		[JsonIgnore]
@@ -171,7 +171,7 @@ namespace HarmonyLib
 			}
 		}
 
-		/// <summary>The selected literal value, or null for a member target</summary>
+		/// <summary>The value of the literal, or null if the operation uses a member</summary>
 		///
 #if NET5_0_OR_GREATER
 		[JsonIgnore]
@@ -286,10 +286,10 @@ namespace HarmonyLib
 		internal bool EquivalentTo(InnerTarget other) => Equals(other)
 			&& positions.Distinct().OrderBy(position => position).SequenceEqual(other.positions.Distinct().OrderBy(position => position));
 
-		/// <summary>Compares operation selectors independently of occurrence positions</summary>
-		/// <param name="obj">The other selector</param>
-		/// <returns>True if both select the same operation</returns>
-		/// <remarks>Compares stored identities without resolving loaded modules. Registration validates live targets separately.</remarks>
+		/// <summary>Determines whether two inner targets define the same operation (positions are not compared)</summary>
+		/// <param name="obj">The other inner target</param>
+		/// <returns>True if both define the same operation</returns>
+		/// <remarks>This compares the stored identities and does not load any module. Harmony validates the real target separately when you patch</remarks>
 		///
 		public override bool Equals(object obj)
 		{
@@ -301,7 +301,7 @@ namespace HarmonyLib
 				: memberToken == other.memberToken && moduleGUID == other.moduleGUID && typeFamily == other.typeFamily && typeArguments.SequenceEqual(other.typeArguments));
 		}
 
-		/// <summary>Returns the operation selector hash independently of occurrence positions</summary>
+		/// <summary>Returns the hash code of the operation (positions are not included)</summary>
 		/// <returns>A hash code</returns>
 		///
 		public override int GetHashCode()
