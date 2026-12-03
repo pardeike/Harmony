@@ -139,7 +139,7 @@ MethodBase original // [OPTIONAL]
 <pre><code class="lang-csharp" name="example">static FieldInfo f_someField = AccessTools.Field(typeof(SomeType), nameof(SomeType.someField));
 static MethodInfo m_MyExtraMethod = SymbolExtensions.GetMethodInfo(() =&gt; Tools.MyExtraMethod());
 
-// looks for STDFLD someField and inserts CALL MyExtraMethod before it
+// looks for STFLD someField and inserts CALL MyExtraMethod before it
 static IEnumerable&lt;CodeInstruction&gt; Transpiler(IEnumerable&lt;CodeInstruction&gt; instructions)
 {
     var found = false;
@@ -153,11 +153,11 @@ static IEnumerable&lt;CodeInstruction&gt; Transpiler(IEnumerable&lt;CodeInstruct
         yield return instruction;
     }
     if (found is false)
-        ReportError(&quot;Cannot find &lt;Stdfld someField&gt; in OriginalType.OriginalMethod&quot;);
+        ReportError(&quot;Cannot find &lt;Stfld someField&gt; in OriginalType.OriginalMethod&quot;);
 }
 </code></pre>
-<p>This transpiler looks at each instruction of the original. In front of the instruction that stores a value into <code>someField</code>, it adds a call to <code>MyExtraMethod</code>. That method takes no arguments and returns nothing. So the call leaves the stack as it is, and the store still finds its values there. All other instructions pass through unchanged. If it never finds that instruction, it reports an error. Without that check, you would not notice that your transpiler stopped working after a game update.</p>
-<p>A transpiler has no access to runtime state. It runs while Harmony builds the method and not during a call. So there are no arguments and no local variables that it could read. What it can do is insert code that reads them later, when the method runs.</p>
+<p>This transpiler looks at each instruction of the original. In front of the instruction that stores a value into <code>someField</code>, it adds a call to <code>MyExtraMethod</code>. That method takes no arguments and returns nothing. So the call leaves the stack as it is, and the store still finds its values there. All other instructions pass through unchanged. If it never finds that instruction, it calls <code>ReportError</code>. That name stands for your own way to report the problem, for example a log entry or an exception. Without that check, you would not notice that your transpiler stopped working after a game update.</p>
+<p>A transpiler runs while Harmony builds the method and not during a call. It is ordinary code, so it can read what exists at that moment, for example a setting of your mod. But the arguments and the local variables of a later call do not exist yet. What a transpiler can do is insert code that reads them later, when the method runs.</p>
 <p>Harmony does not run your transpiler only once. Every time the patches of the method change, Harmony builds the replacement again. Then it runs all transpilers of that method again, one after the other. Each transpiler receives the output of the one before it.</p>
 <h2 id="basic-transpiler-tutorial">Basic Transpiler Tutorial</h2>
 <p><em>Note: this tutorial uses a method from an older version of the game RimWorld. The techniques apply to any other game and to other .NET applications. The code and the paths of a current game version may differ.</em></p>
@@ -305,7 +305,7 @@ IL_00ac: ...codes...
 <p><strong>10) Apply the edit</strong></p>
 <p>The strategy: <em>Search for a <code>ret</code>. From there, search until the next <code>ret</code> and look for the string &quot;TooBigCaravanMassUsage&quot;. If you find it, remove everything from right after the first <code>ret</code> up to and including the second <code>ret</code></em>:</p>
 <pre><code class="lang-csharp" name="example">[HarmonyPatch(typeof(Dialog_FormCaravan))]
-[HarmonyPatch(nameof(Dialog_FormCaravan.CheckForErrors))]
+[HarmonyPatch(&quot;CheckForErrors&quot;)]
 public static class Dialog_FormCaravan_CheckForErrors_Patch
 {
     static IEnumerable&lt;CodeInstruction&gt; Transpiler(IEnumerable&lt;CodeInstruction&gt; instructions)

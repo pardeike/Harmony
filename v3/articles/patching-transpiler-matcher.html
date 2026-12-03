@@ -131,7 +131,8 @@ public static class DamageHandler_Apply_Patch
 }
 </code></pre>
 <p><code>MatchStartForward</code> moves the cursor to the call. <code>Set</code> then turns that instruction into a call to <code>MyDeathHandler</code>. The instruction stays where it is, so a branch that jumps to it still arrives at the right place. This works because <code>MyDeathHandler</code> takes the same values from the stack as <code>Kill()</code> did: the <code>DamageHandler</code> instance and the <code>Player</code>.</p>
-<p>Keep in mind that the original no longer calls <code>Kill()</code> at this place. So <code>MyDeathHandler</code> has to call <code>handler.Kill(player)</code> itself and raise the event before or after it.</p>
+<p>Two methods in the example are left for you to fill in. <code>TargetMethods()</code> returns the <code>Apply</code> methods that you want to change. To try the patch on one method first, add <code>AccessTools.DeclaredMethod(typeof(DamageHandler), nameof(DamageHandler.Apply), new[] { typeof(Player) })</code> to <code>result</code>. The argument types make the lookup work when <code>Apply</code> has overloads. <code>MyDeathHandler</code> contains your own code. Keep in mind that the original no longer calls <code>Kill()</code> at this place. So <code>MyDeathHandler</code> has to call <code>handler.Kill(player)</code> itself and raise the event before or after it.</p>
+<p>Apply the class with <code>PatchAll()</code> or with <code>harmony.CreateClassProcessor(typeof(DamageHandler_Apply_Patch)).Patch()</code>. From then on, each time <code>Apply</code> reaches that place, it calls <code>MyDeathHandler</code> instead of <code>Kill()</code>. Code that calls <code>Kill()</code> directly is not affected.</p>
 <p>The line in between is just as important. <code>ThrowIfInvalid()</code> throws an exception if the search found nothing. A game update can change <code>Apply()</code> so that your pattern no longer matches. With this check, you learn right away which patch needs a revision. If you do not want an exception, use <code>ReportFailure()</code>. It reports the failure to a logger that you pass, and it returns a boolean.</p>
 <p>There is also <code>ThrowIfNotMatchForward()</code>. From a valid cursor position, it checks whether the pattern matches somewhere ahead. It does not move the cursor. In the following variant, <code>Start()</code> sets that position, and <code>MatchStartForward()</code> then moves to the match:</p>
 <pre><code class="lang-csharp" name="example">codeMatcher.Start().ThrowIfNotMatchForward(&quot;Could not find call to DamageHandler.Kill&quot;,
@@ -175,7 +176,7 @@ public static class DamageHandler_Apply_Patch
     }
 }
 </code></pre>
-<p><code>Kill()</code> could also be called more than once. For this, use <code>Repeat()</code>. It runs your action for each match and passes the current matcher to it. Optionally, you can give it a second action that is called if nothing matches. That action receives an error message:</p>
+<p><code>Kill()</code> could also be called more than once. For this, use <code>Repeat()</code>. It runs your action for each match and passes the current matcher to it. After your action, it searches again from the current position. So your action must move past the match or change it, as <code>SetAndAdvance()</code> does in the example. Otherwise the search finds the same instruction again and never ends. Optionally, you can give <code>Repeat()</code> a second action that is called if nothing matches. That action receives an error message:</p>
 <pre><code class="lang-csharp" name="example">[HarmonyPatch]
 public static class DamageHandler_Apply_Patch
 {

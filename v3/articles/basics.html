@@ -111,7 +111,7 @@
 <h3 id="manual-dll-adding">Manual dll adding</h3>
 <p>To add Harmony manually to your Visual Studio project, right-click <code>References</code> in the solution explorer and choose <code>Add Reference</code>. In the Reference Manager, browse for 0Harmony.dll and add it.</p>
 <h3 id="adding-using-nuget">Adding using nuget</h3>
-<p>To add Harmony with nuget, right-click <code>References</code> in the solution explorer and choose <code>Manage NuGet Packages</code>. Then search for <code>Lib.Harmony</code> and install it.</p>
+<p>To add Harmony with nuget, right-click <code>References</code> in the solution explorer and choose <code>Manage NuGet Packages</code>. Then search for <code>Lib.Harmony</code> and install it. If the version you want is a prerelease, turn on the option that includes prerelease versions first.</p>
 <h3 id="import">Import</h3>
 <p>Once you reference Harmony correctly, you can import its namespace. That gives you code completion, which is a good way to discover the API:</p>
 <pre><code class="lang-csharp" name="example">using HarmonyLib;
@@ -228,7 +228,7 @@ harmony.Patch(original, prefix: new HarmonyMethod(prefix), transpiler: new Harmo
     before = [&quot;that.other.harmony.user&quot;]
 };
 </code></pre>
-<p>A common mistake is a failed lookup. If reflection does not find the original or one of your patch methods, you get <code>null</code>, and passing a <code>null</code> method causes an error. So check what you get back. <a href="utilities.html#accesstools">AccessTools</a> makes these lookups easier.</p>
+<p>A common mistake is a failed lookup. If reflection does not find the original or one of your patch methods, you get <code>null</code>. <code>Patch()</code> throws for an original that is <code>null</code>, and <code>new HarmonyMethod(patchMethod)</code> throws for a patch method that is <code>null</code>. So check what you get back. If you do not need one of the patch types, leave that argument out. <a href="utilities.html#accesstools">AccessTools</a> makes these lookups easier.</p>
 <h3 id="checking-for-existing-patches">Checking for existing patches</h3>
 <p>Harmony knows about every patch in the current AppDomain, yours and those of others. You can ask it in several ways.</p>
 <p>To get all patched methods, call <code>GetAllPatchedMethods()</code>:</p>
@@ -248,40 +248,41 @@ var patches = Harmony.GetPatchInfo(original);
 if (patches is null) return; // not patched
 
 // get a summary of all different Harmony ids involved
-FileLog.Log(&quot;all owners: &quot; + patches.Owners);
+FileLog.Log(&quot;all owners: &quot; + string.Join(&quot;, &quot;, patches.Owners));
 
-// get info about all Prefixes/Postfixes/Transpilers
+// get info about all Prefixes (same for Postfixes, Transpilers and Finalizers)
 foreach (var patch in patches.Prefixes)
 {
     FileLog.Log(&quot;index: &quot; + patch.index);
     FileLog.Log(&quot;owner: &quot; + patch.owner);
     FileLog.Log(&quot;patch method: &quot; + patch.PatchMethod);
     FileLog.Log(&quot;priority: &quot; + patch.priority);
-    FileLog.Log(&quot;before: &quot; + patch.before);
-    FileLog.Log(&quot;after: &quot; + patch.after);
+    FileLog.Log(&quot;before: &quot; + string.Join(&quot;, &quot;, patch.before));
+    FileLog.Log(&quot;after: &quot; + string.Join(&quot;, &quot;, patch.after));
 }
 </code></pre>
 <p>Sometimes you need to know if another mod is loaded. The best way is to look up one of its types by name. If you instead want to know whether a certain Harmony id has applied any patches so far, use <code>HasAnyPatches()</code>:</p>
 <pre><code class="lang-csharp" name="example">if (Harmony.HasAnyPatches(&quot;their.harmony.id&quot;)) { }
 </code></pre>
-<p>Finally, you can get an overview of the Harmony versions in use. For each Harmony id that has active patches, <code>VersionInfo()</code> tells you which Harmony version the assembly of those patches references. That can differ from the version that the runtime actually loaded. The <code>out</code> parameter gives you the version of the Harmony that answers your call:</p>
+<p>Finally, you can get an overview of the Harmony versions in use. For each Harmony id that has active patches, <code>VersionInfo()</code> tells you which Harmony version the assembly of those patches references. If the patches of one id come from several assemblies, it looks at one of them only. An id is missing from the result if that assembly does not reference <code>0Harmony</code> directly. The referenced version can differ from the version that the runtime actually loaded. The <code>out</code> parameter gives you the version of the Harmony that answers your call:</p>
 <pre><code class="lang-csharp" name="example">var dict = Harmony.VersionInfo(out var myVersion);
 FileLog.Log(&quot;My version: &quot; + myVersion);
 foreach (var entry in dict)
 {
     var id = entry.Key;
     var version = entry.Value;
-    FileLog.Log(&quot;Mod &quot; + id + &quot; uses Harmony version &quot; + version);
+    FileLog.Log(&quot;Mod &quot; + id + &quot; references Harmony version &quot; + version);
 }
 </code></pre><h3 id="unpatching">Unpatching</h3>
 <p>Once Harmony has patched a method, it rebuilds that method every time its patches change. It always starts from the original IL code and applies the patches that remain. In that sense, you cannot truly <em>unpatch</em> a method. You can only patch it with fewer patches. Even if you remove every patch, the method stays a Harmony replacement. It just behaves like the original again.</p>
 <p>You can remove all patches of one Harmony id, or the patches of everybody:</p>
-<pre><code class="lang-csharp" name="example">// every patch on every method ever patched (including others patches):
-var harmony = new Harmony(&quot;my.harmony.id&quot;);
-harmony.UnpatchAll();
+<pre><code class="lang-csharp" name="example">var harmony = new Harmony(&quot;my.harmony.id&quot;);
 
-// only the patches that one specific Harmony instance did:
-harmony.UnpatchAll(&quot;their.harmony.id&quot;);
+// only the patches that one specific Harmony id did (here: your own):
+harmony.UnpatchAll(harmony.Id);
+
+// or every patch on every method ever patched (including others patches):
+harmony.UnpatchAll();
 </code></pre>
 <p><img src="../images/note.png" alt="note"> Be careful with <code>UnpatchAll()</code>. Without an id, it removes the patches of all mods, not only yours.</p>
 <p>Besides that, you can remove specific patches too:</p>

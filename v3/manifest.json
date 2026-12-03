@@ -1129,6 +1129,26 @@
     },
     {
       "type": "Conceptual",
+      "source_relative_path": "articles/hosting-generics.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/hosting-generics.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/hosting-tokens.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/hosting-tokens.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
       "source_relative_path": "articles/hosting.md",
       "output": {
         ".html": {
@@ -1193,6 +1213,16 @@
       "output": {
         ".html": {
           "relative_path": "articles/patching-finalizer.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/patching-infix-arguments.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/patching-infix-arguments.html"
         }
       },
       "version": ""

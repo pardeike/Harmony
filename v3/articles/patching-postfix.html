@@ -103,7 +103,7 @@
 </ul>
 <p>See the <a href="patching.html#runtime-flow">runtime flow</a> for how prefixes, postfixes, and finalizers fit together.</p>
 <h2 id="reading-or-changing-the-result">Reading or changing the result</h2>
-<p>When a postfix runs, the result already exists. It comes from the original, or from the prefix that skipped the original. If a prefix skips the original and sets no result, you get the default value of the return type. To read the result, add a parameter called <code>__result</code> to your postfix. To change it, declare that parameter with <code>ref</code>. Its type must match the return type of the original or be assignable from it.</p>
+<p>When a postfix runs, the result already exists. It comes from the original, or from the prefix that skipped the original. If a prefix skips the original and no prefix sets a result, you get the default value of the return type. To read the result, add a parameter called <code>__result</code> to your postfix and give it the return type of the original. To change it, declare that parameter with <code>ref</code>. If the original returns <code>string</code>, that is <code>string __result</code> to read and <code>ref string __result</code> to change.</p>
 <pre><code class="lang-csharp" name="example">public class OriginalCode
 {
     public string GetName() =&gt; name; // ...

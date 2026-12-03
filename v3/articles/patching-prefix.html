@@ -125,7 +125,7 @@ class Patch
 <p>With this patch, every call to <code>Test</code> logs its <code>counter</code>. The original then receives <code>&quot;test&quot;</code> as its <code>name</code>, whatever the caller passed.</p>
 <p>Arguments are not the only thing you can get this way. The page <a href="patching-injections.html">Injected values</a> lists everything Harmony can hand to your patch.</p>
 <h2 id="changing-the-result-and-skipping-the-original">Changing the result and skipping the original</h2>
-<p>A prefix runs before the original, so there is no result yet. But the prefix can supply one. Add <code>ref __result</code> to its parameters and assign your value. The type must match the return type of the original or be assignable from it.</p>
+<p>A prefix runs before the original, so there is no result yet. But the prefix can supply one. Add <code>ref __result</code> to its parameters and assign your value. Give it the return type of the original, for example <code>ref string __result</code> if the original returns <code>string</code>.</p>
 <p>Setting the result is only half of the work. If the original still runs, it overwrites your value. So you have to skip the original too. To do that, give your prefix the return type <code>bool</code>. If it returns <code>false</code>, Harmony skips the original. If it returns <code>true</code>, the prefixes after yours decide whether the original runs.</p>
 <p><img src="../images/note.png" alt="note"> Skip the original only if you really want to replace what it does. For a small change or a side effect, a postfix or a transpiler is the better choice. They let several mods change the same original without a fight over how it should behave.</p>
 <pre><code class="lang-csharp" name="example">public class OriginalCode
@@ -171,8 +171,8 @@ class Patch
 <p>Harmony cannot know what your code does, so it only looks at the signature of each prefix. This is a signature check, not an analysis of your code. A prefix counts as able to affect the original if</p>
 <ul>
 <li>it returns <code>bool</code>, or</li>
-<li>it has a parameter with <code>ref</code> or <code>out</code>, or</li>
-<li>it has a parameter of a reference type, like a class or <code>string</code></li>
+<li>it has a parameter with <code>ref</code>, <code>out</code> or <code>in</code>, or</li>
+<li>it has a parameter of a reference type, like a class or <code>string</code>, or of a pointer type</li>
 </ul>
 <p>The injections <code>__instance</code>, <code>__originalMethod</code> and <code>__state</code> are exceptions. They never count in this check. For an <a href="patching-infix.html">Infix</a>, the same is true for <code>__originalMember</code>.</p>
 <p>For example, <code>static void Prefix(int counter)</code> always runs. It returns nothing and only receives a copy of a number. <code>static void Prefix(string name)</code> does not run after a skip, because <code>string</code> is a reference type.</p>

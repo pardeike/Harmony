@@ -96,7 +96,7 @@
 <div id="infix-and-instruction-edits"></div>
 <p>An Infix puts a prefix, a postfix or a finalizer around an operation. Some changes do not have that shape. If you want to insert, replace or remove instructions that follow a pattern, use a <a href="patching-transpiler.html">transpiler</a> with a <a href="patching-transpiler-matcher.html">CodeMatcher</a>. This page has a recipe for each of the common edits. The last recipe shows a group of Infix patches that you add and remove together.</p>
 <p>You can use both on the same method, so it helps to know the order. The transpilers run first, in their usual order. An Infix selects its operation from their finished output, and only then inserts its own code. Even a transpiler with <code>Priority.Last</code> runs before every Infix.</p>
-<p>All examples on this page are compiled and tested. They use a small class <code>Probe</code> with a few static methods: <code>Tick()</code>, <code>Before()</code>, <code>After()</code>, <code>Replacement()</code>, <code>Enter()</code> and <code>Exit()</code>. Each of them takes no arguments, returns nothing and records its name. Two helpers keep the recipes short. <code>Recipes.Method(name)</code> finds a method of <code>Probe</code>, and <code>Recipes.Call(name)</code> creates the instruction that calls it.</p>
+<p>All examples on this page are compiled and tested. They come from <a href="https://github.com/pardeike/Harmony/blob/v3/Documentation/examples/patching-infix-authoring.cs">one example file</a>, which you can add to a project to run them. They use a small class <code>Probe</code> with a few static methods: <code>Tick()</code>, <code>Before()</code>, <code>After()</code>, <code>Replacement()</code>, <code>Enter()</code> and <code>Exit()</code>. Each of them takes no arguments, returns nothing and records its name. Two helpers keep the recipes short. <code>Recipes.Method(name)</code> finds a method of <code>Probe</code>, and <code>Recipes.Call(name)</code> creates the instruction that calls it.</p>
 <h2 id="scope-of-these-examples">Scope of these examples</h2>
 <p>The recipes are made for simple method bodies. They refuse a body that has exception regions, or that uses instruction prefixes such as <code>constrained.</code> and <code>tail.</code>:</p>
 <pre><code class="lang-csharp" name="scope">static List&lt;CodeInstruction&gt; SimpleBody(IEnumerable&lt;CodeInstruction&gt; instructions)
@@ -109,7 +109,11 @@
 </code></pre>
 <p>Such bodies need more care. You have to keep the exception regions, the branch destinations and the instruction prefixes correct. It is not enough to move every exception marker onto an instruction that you insert. If Infix supports the operation, use an Infix and let Harmony handle this.</p>
 <h2 id="insert-before-and-after-a-match">Insert before and after a match</h2>
-<p>This recipe surrounds the first call to <code>Tick</code> with a call to <code>Before</code> and a call to <code>After</code>. Take a method <code>ThreeCalls</code> that calls <code>Tick</code> three times. Without the transpiler, a call to it records <code>tick, tick, tick</code>. With the transpiler, it records <code>before, tick, after, tick, tick</code>:</p>
+<p>This recipe surrounds the first call to <code>Tick</code> with a call to <code>Before</code> and a call to <code>After</code>. Take the method <code>Probe.ThreeCalls</code>, which calls <code>Tick</code> three times. Without the transpiler, a call to it records <code>tick, tick, tick</code> in <code>Probe.Events</code>. To try the recipe, apply it to that method:</p>
+<pre><code class="lang-csharp">harmony.Patch(Recipes.Method(nameof(Probe.ThreeCalls)),
+	transpiler: new HarmonyMethod(typeof(Recipes), nameof(Recipes.AroundFirst)));
+</code></pre>
+<p>After that, a call records <code>before, tick, after, tick, tick</code>. This is the transpiler:</p>
 <pre><code class="lang-csharp" name="around">public static IEnumerable&lt;CodeInstruction&gt; AroundFirst(IEnumerable&lt;CodeInstruction&gt; instructions)
 {
     var matcher = new CodeMatcher(SimpleBody(instructions))

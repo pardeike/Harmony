@@ -94,7 +94,7 @@
 <h1 id="finalizer">Finalizer</h1>
 
 <div id="patching"></div>
-<p>A finalizer is a method that makes Harmony wrap the original and all other patches in a try/catch block. It can receive a thrown exception and even suppress it or return a different one.</p>
+<p>A finalizer is a method that makes Harmony wrap the prefixes, the original and the postfixes in a try/catch block. It can receive an exception that one of them throws, and it can even suppress it or return a different one.</p>
 <p>This is what sets it apart from a postfix. A postfix does not run after an exception. A finalizer always runs, also when a prefix, the original or a postfix throws. That makes it a very good candidate for code that has to run regardless of what happens.</p>
 <p>Finalizers are commonly used to:</p>
 <ul>
@@ -103,7 +103,7 @@
 <li>run cleanup code on success and on failure</li>
 </ul>
 <p>See the <a href="patching.html#runtime-flow">runtime flow</a> for how prefixes, postfixes, and finalizers fit together.</p>
-<p>Two things decide what your finalizer does. The first is the special parameter <code>Exception __exception</code>. It gives you the exception that was thrown, or <code>null</code> if everything went well. The second is the return type. A <code>void</code> finalizer only observes. A finalizer that returns <code>Exception</code> tells Harmony which exception to throw instead. The following sections show each combination.</p>
+<p>Two things decide what your finalizer does. The first is the special parameter <code>Exception __exception</code>. It gives you the current exception. For the first finalizer, that is the exception that was thrown, or <code>null</code> if everything went well. A later finalizer sees what the finalizers before it left. The second is the return type. A <code>void</code> finalizer leaves the exception as it is. A finalizer that returns <code>Exception</code> tells Harmony which exception to throw instead. The following sections show each combination.</p>
 <h2 id="suppressing-any-exceptions">Suppressing any exceptions</h2>
 <p>To suppress an exception, give your finalizer the return type <code>Exception</code> and return <code>null</code>. If no other finalizer supplies an exception of its own, Harmony throws nothing, and the caller never learns that something went wrong.</p>
 <pre><code class="lang-csharp" name="example">public class OriginalCode
@@ -125,7 +125,7 @@ class Patch
 </code></pre>
 <p>With this patch, a call to <code>MightFail()</code> returns normally, although the original throws.</p>
 <h2 id="observing-exceptions">Observing exceptions</h2>
-<p>If you only want to know about an exception without altering it, write a <code>void</code> finalizer with the parameter <code>Exception __exception</code>. That parameter is <code>null</code> if no exception occurred. Your finalizer returns nothing, so it does not change the exception.</p>
+<p>If you only want to know about an exception without altering it, write a <code>void</code> finalizer with the parameter <code>Exception __exception</code>. That parameter is <code>null</code> if there is no exception. Your finalizer returns nothing, so it does not change the exception.</p>
 <pre><code class="lang-csharp" name="example">public class OriginalCode
 {
     public void MightFail()
@@ -172,7 +172,6 @@ class Patch
 <p>With this patch, the caller of <code>MightFail()</code> gets a <code>MyException</code>. Its <code>InnerException</code> is the <code>InvalidOperationException</code> from the original.</p>
 <h2 id="running-cleanup-code">Running cleanup code</h2>
 <p>A finalizer is the right place for cleanup that must run on success and on failure. Think of it as the <code>finally</code> block that the original method does not have.</p>
-<p>Keep one thing in mind. Your finalizer can run twice for the same call. That happens when the original succeeds and one of the finalizers then throws. Harmony calls all finalizers again, this time with that exception. So code that releases a resource has to cope with a second call. See <a href="execution.html#with-finalizer-patches">finalizer execution</a> for the reason.</p>
 <pre><code class="lang-csharp" name="example">public class OriginalCode
 {
     public static StreamWriter sharedWriter;
@@ -194,6 +193,7 @@ class Patch
 }
 </code></pre>
 <p>The finalizer flushes the writer after each call to <code>WriteData</code>, whether the call failed or not. It returns <code>__exception</code> unchanged, so a failure still reaches the caller.</p>
+<p><img src="../images/note.png" alt="note"> Your finalizer can run twice for the same call. That happens when the call had no exception so far, also after a skipped original, and one of the finalizers then throws. Harmony starts the list of finalizers again from the beginning, this time with that exception. Every finalizer that already ran now runs a second time. So code that releases a resource has to cope with a second call. See <a href="execution.html#with-finalizer-patches">finalizer execution</a> for the reason.</p>
 <p>Besides <code>__exception</code>, a finalizer can receive the same injected values as a postfix.</p>
 
 </article>

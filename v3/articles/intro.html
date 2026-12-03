@@ -177,7 +177,8 @@
     }
 }
 </code></pre>
-<p>Now you patch it with Harmony annotations. The prefix runs before <code>DoSomething</code> and sets <code>isRunning</code> to true. If <code>counter</code> is above 100, the prefix returns false and that skips the original. Otherwise it sets <code>counter</code> back to zero. The postfix runs after <code>DoSomething</code> and doubles the result:</p>
+<p>Now you patch it with Harmony annotations. The prefix runs before <code>DoSomething</code> and sets <code>isRunning</code> to true. If <code>counter</code> is above 100, the prefix returns false and that skips the original. Otherwise it sets <code>counter</code> back to zero. The postfix runs after <code>DoSomething</code> and doubles the result.</p>
+<p>The patch methods get what they need through parameters with special names. <code>__instance</code> is the object that <code>DoSomething</code> was called on. <code>___counter</code>, with three underscores, is the private field <code>counter</code> of that object. <code>__result</code> is the return value. The <code>ref</code> keyword lets a patch change the value:</p>
 <pre><code class="lang-csharp" name="example">// your code, most likely in your own dll
 
 using HarmonyLib;

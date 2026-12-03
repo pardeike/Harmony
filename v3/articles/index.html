@@ -111,6 +111,7 @@
 <h2 id="infix">Infix</h2>
 <ul>
 <li><a href="patching-infix.html">Patch an operation</a>: apply a prefix, postfix or finalizer to one operation inside a method.</li>
+<li><a href="patching-infix-arguments.html">Arguments and state</a>: choose between the values of the operation and the values of the outer method, and keep a value for a later operation.</li>
 <li><a href="patching-infix-async.html">Iterators and async methods</a>: patch code that the compiler moved, and keep values across <code>yield</code> and <code>await</code>.</li>
 <li><a href="patching-infix-authoring.html">Recipes and instruction edits</a>: insert, replace or remove instructions and manage groups of patches.</li>
 <li><a href="patching-infix-limits.html">Limits and unusual cases</a>: what an Infix cannot select and where it can surprise you.</li>
@@ -133,6 +134,8 @@
 <h2 id="extend-harmony">Extend Harmony</h2>
 <ul>
 <li><a href="hosting.html">Host Harmony in a runtime</a>: for runtimes that replace method bodies themselves and want to install the patches without the detour.</li>
+<li><a href="hosting-tokens.html">Import tokens</a>: for host authors. What the token importer receives and what happens when it refuses a value.</li>
+<li><a href="hosting-generics.html">Generics under a host</a>: one body for all instantiations of a generic method, and the rules for generic patch methods.</li>
 </ul>
 <h2 id="reference-guides">Reference guides</h2>
 <ul>

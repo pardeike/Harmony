@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html data-bs-theme="light" lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>Import tokens | Harmony 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Import tokens | Harmony 3 ">
+      
+      
+      <link rel="icon" href="../images/harmony-logo.png">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      <meta name="docfx:disablenewtab" content="true">
+      <meta name="docfx:disabletocfilter" content="true">
+      <meta name="docfx:docurl" content="https://github.com/pardeike/Harmony/blob/v3/Documentation/articles/hosting-tokens.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+  </head>
+
+  <body class="tex2jax_ignore harmony" data-bs-theme="light" data-layout="" data-yaml-mime="">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/harmony-logo.png" alt="Harmony">
+            Harmony
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar"></div>
+            <form class="search" role="search" id="search">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <input class="form-control" id="search-query" type="search" disabled placeholder="Search documentation" autocomplete="off" aria-label="Search documentation">
+            </form>
+          </div>
+          <details class="version-picker">
+            <summary>Harmony 3 <span aria-hidden="true">⌄</span></summary>
+            <div class="version-menu">
+              <a href="https://harmony.pardeike.net/v2/">Harmony 2.x <span>Stable</span></a>
+              <a href="../index.html" aria-current="true">Harmony <span>3</span></a>
+            </div>
+          </details>
+          <a class="github-button" href="https://github.com/pardeike/Harmony/tree/v3">GitHub</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Browse documentation</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <a class="toc-overview" href="../index.html">Overview</a>
+            <nav class="toc" id="toc" aria-label="Documentation"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list" aria-hidden="true"></i><span>Browse</span>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article id="main-content" tabindex="-1" data-uid="">
+          <span id="_content"></span>
+          
+<h1 id="import-tokens">Import tokens</h1>
+
+<p>This page belongs to <a href="hosting.html">Host Harmony in a runtime</a> and uses its terms. The <strong>host</strong> is the runtime that installs method bodies itself. This page describes the token importer that a host passes to the body writer, what Harmony does when the importer refuses a value, and which access checks remain.</p>
+<h2 id="what-the-importer-receives">What the importer receives</h2>
+<p>A method body refers to types, methods, fields and strings by metadata tokens, and a token is valid in one module only. So when Harmony writes a body, it asks your importer for the token of each value. Your runtime implements the importer and the installation with its own metadata APIs:</p>
+<pre><code class="lang-csharp" name="runtime">// Implement these operations with your runtime's metadata and body-replacement APIs.
+// This contract does not supply a metadata emitter or simulate installation.
+public abstract class MyRuntime
+{
+    public abstract bool CanReplaceBody(MethodBase method);
+
+    // Create a real token in this module. Return zero if any dependency cannot bind.
+    // Handle generic markers and all referenced signature types, not only the outer assembly.
+    public abstract int TokenFor(Module module, object value);
+
+    // Install synchronously. Throw on failure, and quarantine unknown runtime state.
+    public abstract void ReplaceBody(MethodBase method, byte[] body);
+}
+</code></pre>
+<p>The body writer passes the following values to the importer. Return a token that is valid in the module of the installation. Return <code>0</code> if the value, or a dependency that it needs, cannot be bound.</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Type</code></td>
+<td>A type token, including arrays, pointers, and constructed generic types.</td>
+</tr>
+<tr>
+<td><code>MethodBase</code></td>
+<td>A method or constructor, possibly a <code>DynamicMethod</code>.</td>
+</tr>
+<tr>
+<td><code>FieldInfo</code></td>
+<td>A field.</td>
+</tr>
+<tr>
+<td><code>string</code></td>
+<td>A string literal.</td>
+</tr>
+<tr>
+<td><code>byte[]</code></td>
+<td>A standalone signature for locals or <code>calli</code>, already containing imported tokens.</td>
+</tr>
+<tr>
+<td><code>KeyValuePair&lt;Type, bool&gt;</code> with <code>true</code></td>
+<td>A generic definition instantiated over its own type parameters.</td>
+</tr>
+<tr>
+<td><code>KeyValuePair&lt;MemberInfo, bool&gt;</code> with <code>true</code></td>
+<td>A member on its self-instantiated declaring type, or a generic method instantiated over its own parameters.</td>
+</tr>
+</tbody>
+</table>
+<p>The last two rows are markers. They occur in bodies that cover a whole generic definition. A bare member keeps its ordinary metadata meaning. For the member marker, do this:</p>
+<ul>
+<li>Use the signature of the definition.</li>
+<li>If the declaring type is a generic definition, emit a MemberRef. Its parent is the TypeSpec of that type, instantiated over its own type parameters.</li>
+<li>For a generic method, emit a MethodSpec too. A generic method definition uses its own parameters. A method that is already constructed keeps its arguments.</li>
+</ul>
+<p>Check all dependencies that a value references, including the types in its signature and the arguments of constructed generics. It is not enough to check the assembly of the member itself. In the <a href="hosting.html#register-a-host">registration example</a>, <code>MyHost.Import</code> rejects members of a collectible assembly before it asks the runtime for a token. Your implementation of <code>TokenFor</code> must also reject the dependencies that its module cannot reference.</p>
+<h2 id="refused-calls-and-stand-ins">Refused calls and stand-ins</h2>
+<p>Your importer refuses a value by returning <code>0</code>. For a refused call, Harmony tries to help. If the called method is static and has no open generic parameters, Harmony offers a <strong>stand-in</strong>. That is another method with the same signature that forwards the call through a delegate. This includes calls to patch methods that are a <code>DynamicMethod</code>.</p>
+<p>Harmony offers a stand-in in two steps:</p>
+<ol>
+<li>The first stand-in is collectible. It stays alive as long as its patch method is alive. If your host imports a patch method directly, the host owns the lifetime of that patch method.</li>
+<li>If your module cannot reference a collectible assembly, return <code>0</code> for that stand-in too. Harmony then offers a permanent stand-in that stays for the lifetime of the process.</li>
+</ol>
+<p>Permanent stand-ins are reused where that is possible:</p>
+<ul>
+<li>The permanent stand-ins for generated closed helpers reuse one delegate field for each combination of original, helper site and signature. A successful installation updates that field. A failed installation keeps the previous delegate. Older bodies that call the same stand-in also see the delegate of the latest successful installation.</li>
+<li>An ordinary patch method that comes from reflection is identified by its module, its metadata token, its declaring type and its method arguments.</li>
+<li>Unrelated dynamic methods keep separate permanent stand-ins.</li>
+</ul>
+<p>So the number of stand-ins for closed helpers is bounded by the distinct combinations of original, site and signature. It does not grow with the number of rebuilds. New dynamic patch methods still add permanent entries, and unpatching does not unload permanent assemblies.</p>
+<p>Some things cannot have a delegate stand-in:</p>
+<ul>
+<li>Generated open generic helpers. If the importer refuses such a helper, Harmony offers a permanent assembly that contains its generic context. These assemblies can accumulate across rebuilds. A permanent helper cannot reference a collectible dependency. Harmony rejects that case and names the dependency.</li>
+<li>Other open generic patch methods. They must bind directly.</li>
+<li>A method operand of <code>ldtoken</code>, <code>ldftn</code> or <code>ldvirtftn</code>. A forwarding method would change the identity of the method, so the export fails if the importer refuses such an operand.</li>
+</ul>
+<p>Other refusals that Harmony does not support fail the export too.</p>
+<p>Generating generic helpers needs a runtime that supports a collectible <code>AssemblyLoadContext</code>. On .NET Framework and Mono, <code>Patch()</code> refuses an Infix patch on a generic method definition. It throws a <code>HarmonyException</code> whose inner <code>NotSupportedException</code> names this requirement. This happens before the installation, and Harmony does not record the patch.</p>
+<p>If your host resolves assemblies by name, it must resolve the <code>HarmonyDynamicMethod_*</code> stand-ins and the <code>HarmonyGenerated_*</code> permanent helpers. It must also resolve the assemblies of the patch methods and all other dependencies of the body. If assembly names overlap, preserve the exact identities that are loaded.</p>
+<h2 id="access-checks">Access checks</h2>
+<p>The runtime still checks access for the calls in an installed body. A host that uses hot reload or ReJIT must account for two things: private patch methods, and Harmony's internal <code>GenericFamily</code> helpers for guards and conversions. Public patch methods alone do not solve the access to those internal helpers.</p>
+<p>The module host in the tests emits <code>IgnoresAccessChecksTo</code> attributes for its references. The hot reload tests run in an assembly that is a friend of Harmony, and they use patch methods that their originals can access. So those tests do not prove that an arbitrary application module can call private patch methods or internal helpers. For your own host, check that the target method can access every member that the installed body calls. Where the normal access rules forbid a call, the host runtime or the target module needs a mechanism to ignore those access checks.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/pardeike/Harmony/blob/v3/Documentation/articles/hosting-tokens.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix" aria-label="On this page"></nav>
+        <div class="version-note">Harmony 3<p>For Harmony 2, read the <a href="https://harmony.pardeike.net/v2/">2.x documentation</a>.</p></div>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>By Andreas Pardeike · <a href="https://github.com/pardeike/Harmony/blob/v3/LICENSE">MIT license</a></span><nav aria-label="Footer"><a href="https://harmony.pardeike.net/v2/">2.x docs</a><a href="https://harmony.pardeike.net/v3/">3.x docs</a><a href="https://discord.gg/xXgghXR">Discord</a><a href="https://github.com/pardeike/Harmony/issues">Report an issue</a></nav>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -113,12 +113,12 @@
 <tr>
 <td>Read or change a result</td>
 <td><a href="patching-postfix.html">Postfix</a></td>
-<td>After each call, also when the original was skipped</td>
+<td>After the original returns, also when a prefix skipped it</td>
 </tr>
 <tr>
 <td>Clean up on failure or handle an exception</td>
 <td><a href="patching-finalizer.html">Finalizer</a></td>
-<td>Around the method and all its patches</td>
+<td>When a call of the method finishes or throws</td>
 </tr>
 <tr>
 <td>Change a selected call, field access, or other operation</td>
@@ -172,7 +172,7 @@ The class can be static or not, public or private. It doesn't matter. To make Ha
 Harmony combines the target annotations on the class with those on each patch method. For example, you can put the declaring type on the class and the method name on a patch method. See <a href="annotations.html#combining-annotations">combining annotations</a>.</p>
 <h2 id="patch-methods">Patch methods</h2>
 <p>Harmony identifies your patch methods and their helper methods <strong>by name</strong>. If you prefer to name your methods differently, use attributes to tell Harmony what they are:</p>
-<pre><code class="lang-csharp">[HarmonyPatch(...)]
+<pre><code class="lang-csharp">[HarmonyPatch(typeof(SomeGameClass), &quot;SomeMethod&quot;)]
 class Patch
 {
 	static void Prefix()
@@ -188,21 +188,22 @@ class Patch
 }
 </code></pre>
 <p>If you patch manually, the names of your methods don't matter at all. You get the <code>MethodInfo</code> of each patch method yourself, wrap it in a <code>HarmonyMethod</code> and pass it to <code>Patch()</code>.</p>
-<p><img src="../images/note.png" alt="note"> Patch methods <em>must</em> be static but you can define them public or private. They cannot be dynamic methods but you can write static patch factory methods that return dynamic methods.</p>
-<pre><code class="lang-csharp">[HarmonyPatch(...)]
+<p><img src="../images/note.png" alt="note"> Patch methods <em>must</em> be static but you can define them public or private. They cannot be dynamic methods but you can write static patch factory methods that return dynamic methods. Harmony calls the factory each time it builds the replacement and uses the method that the factory returns:</p>
+<pre><code class="lang-csharp">[HarmonyPatch(typeof(SomeGameClass), &quot;SomeMethod&quot;)]
 class Patch
 {
-	// the return type of factory methods can be either MethodInfo or DynamicMethod
+	// a factory is static, takes the original as its only argument
+	// and returns either a MethodInfo or a DynamicMethod
 	[HarmonyPrefix]
 	static MethodInfo PrefixFactory(MethodBase originalMethod)
 	{
-		// return an instance of MethodInfo or an instance of DynamicMethod
+		// choose or create the prefix for this original
+		return AccessTools.Method(typeof(Patch), nameof(MyPrefix));
 	}
 
-	[HarmonyPostfix]
-	static MethodInfo PostfixFactory(MethodBase originalMethod)
+	static void MyPrefix()
 	{
-		// return an instance of MethodInfo or an instance of DynamicMethod
+		// the prefix that the factory returns
 	}
 }
 </code></pre>
@@ -230,7 +231,7 @@ class Patch
 <h3 id="transpiler">Transpiler</h3>
 <p>A transpiler changes the IL instructions of the original method. Use it in the advanced case where the other patch types cannot express your change.</p>
 <h3 id="finalizer">Finalizer</h3>
-<p>A finalizer is a method that executes after all postfixes. Harmony wraps the original method, all prefixes and all postfixes in try/catch logic. It then calls the finalizer either with <code>null</code> (no exception) or with the exception that occurred. It is commonly used to:</p>
+<p>A finalizer is a method that executes when the prefixes, the original and the postfixes have finished, or when one of them throws. Harmony wraps the original method, all prefixes and all postfixes in try/catch logic. It then calls the finalizer either with <code>null</code> (no exception) or with the exception that occurred. It is commonly used to:</p>
 <ul>
 <li>run cleanup code on success and on failure</li>
 <li>handle exceptions and suppress them</li>

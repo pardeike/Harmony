@@ -131,6 +131,7 @@ class Main
 }
 </code></pre>
 <p>The body of the stub is not important, because Harmony replaces it. The example just throws an exception in it.</p>
+<p>The reverse patch is applied like every other annotated patch, with <code>harmony.PatchAll(assembly)</code> for your whole assembly or with <code>harmony.CreateClassProcessor(typeof(Patch)).Patch()</code> for this class. If you call <code>MyTest</code> before that, you get the <code>NotImplementedException</code> of the stub. After that, the call runs the code of <code>OriginalCode.Test</code> on the instance that you pass as the first argument. In the example, <code>originalInstance</code> stands for an object of <code>OriginalCode</code> that you already have, for example from a field of the game. The class is private, so the stub declares it as <code>object</code>.</p>
 <h2 id="types-of-reverse-patches">Types of reverse patches</h2>
 <p>The <code>[HarmonyReversePatch]</code> attribute comes in two variants:</p>
 <pre><code class="lang-csharp">[HarmonyReversePatch(HarmonyReversePatchType.Original)]
@@ -143,7 +144,7 @@ class Main
 <p>The real power of a reverse patch shows when you add a <strong>reverse patch transpiler</strong>. It changes the IL code that Harmony copies into your stub. With it, you can cut out just the part of a foreign method that you need.</p>
 <p><strong>Example</strong>
 Let's say the original is a long method and somewhere in it, it calculates a checksum. You want that calculation and nothing else. Instead of copying decompiled code into your mod, you reverse patch the method into a stub called <code>Checksum(...)</code>. A transpiler removes everything that has nothing to do with the checksum.</p>
-<p>To do this, you need to know how IL works, because the code that remains must fit your stub. Look at what the remaining code takes from the stack and what it leaves there. That defines your signature. If it takes a string and leaves an integer, your stub could be <code>static int Checksum(string txt)</code>.</p>
+<p>To do this, you need to know how IL works, because the code that remains must fit your stub. Look at which arguments the remaining code loads and what it leaves on the stack when it returns. That defines your signature. If it loads a string argument and leaves an integer, your stub could be <code>static int Checksum(string txt)</code>.</p>
 <p>To define a reverse patch transpiler, you put a transpiler <strong>into</strong> your stub:</p>
 <pre><code class="lang-csharp" name="example">private class OriginalClass
 {
@@ -193,7 +194,7 @@ public class Patch
     }
 }
 </code></pre>
-<p>In this example, the original first joins the parts of a string and then appends more to it. The transpiler in the stub keeps the code up to the <code>Join()</code> and removes the rest. It also changes <code>ldarg.1</code> into <code>ldarg.0</code>. The original is an instance method, so its string is argument 1. The stub is static, so there the string is argument 0.</p>
+<p>In this example, the original first joins the parts of a string and then appends more to it. The transpiler in the stub keeps the code up to the <code>Join()</code> and removes the rest. It also changes <code>ldarg.1</code> into <code>ldarg.0</code>. The original is an instance method, so its string is argument 1. The stub is static, so there the string is argument 0. After the reverse patch is applied, <code>Patch.StringOperation(&quot;ab-cd&quot;)</code> returns <code>&quot;abcd&quot;</code>.</p>
 
 </article>
 

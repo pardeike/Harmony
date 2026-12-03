@@ -111,7 +111,7 @@ class MyPatches
     }
 }
 </code></pre>
-<p>The annotations on the class give Harmony enough information to find the original method. Inside the class, you define any combination of <strong>Prefix</strong>, <strong>Postfix</strong>, <strong>Finalizer</strong> or <strong>Transpiler</strong> methods. Harmony finds them by their names. If you annotate those methods, you can give them other names.</p>
+<p>The annotations on the class give Harmony enough information to find the original method. Inside the class, you define any combination of <strong>Prefix</strong>, <strong>Postfix</strong>, <strong>Finalizer</strong> or <strong>Transpiler</strong> methods. Harmony finds them by their names. If you want another name, annotate the method with its patch type. For example, <code>[HarmonyPostfix]</code> makes a method called <code>LogResult</code> a postfix.</p>
 <h3 id="patch-classes">Patch classes</h3>
 <p><strong>Patch classes</strong> can be public, private, static or not. <strong>Patch methods</strong> can be public or private but <strong>must be static</strong>, because the patched original has no reference to an instance of your patch class. An ordinary patch can also come from a static <a href="patching.html#patch-methods">factory method</a> that returns a <code>DynamicMethod</code>. Infix patches cannot use a factory.</p>
 <h5 id="limitations">Limitations</h5>
@@ -137,7 +137,7 @@ class MyPatches
 [HarmonyPatch(string methodName, params Type[] argumentTypes)]
 </code></pre>
 <p><strong>Method Type annotation</strong></p>
-<pre><code class="lang-csharp">// Defines the type (Method, Getter, Setter, Constructor) to be patched
+<pre><code class="lang-csharp">// Defines the type (Normal, Getter, Setter, Constructor ...) to be patched
 [HarmonyPatch(MethodType methodType)]
 </code></pre>
 <p><strong>Arguments annotation</strong></p>
@@ -210,7 +210,7 @@ class MyPatches
 <pre><code class="lang-csharp">[HarmonyPatch(typeof(TestClass&lt;string&gt;), &quot;AddItem&quot;)]
 </code></pre>
 <h4 id="patching-multiple-methods">Patching multiple methods</h4>
-<p>If you want to apply one patch to many methods and still use annotations, combine them with <code>TargetMethod()</code> or <code>TargetMethods()</code>. The following patch class adds a prefix to every method that matches. The prefix uses <code>__args</code> and <code>__originalMethod</code> to handle all of them with the same code:</p>
+<p>If you want to apply one patch to many methods and still use annotations, add <code>TargetMethods()</code> to your patch class and return the methods that you want to patch. The class then only has an empty <code>[HarmonyPatch]</code>, because the method names come from <code>TargetMethods()</code>. In the example, <code>someAssembly</code> stands for the assembly that you want to search. The following patch class adds a prefix to every method that matches. The prefix uses <code>__args</code> and <code>__originalMethod</code> to handle all of them with the same code:</p>
 <pre><code class="lang-csharp" name="example">[HarmonyPatch] // make sure Harmony inspects the class
 class MyPatches
 {

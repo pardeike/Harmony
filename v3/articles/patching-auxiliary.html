@@ -98,7 +98,7 @@
 <p>If you patch manually, you are in full control. You decide when to patch and you handle your own state and resources. With annotations, Harmony does the patching for you. So you need another way to take part in that process. For this, a patch class can contain a few helper methods with special names. They let you run code before and after the patching of that class. They also let you choose the methods to patch with code instead of annotations.</p>
 <p>Each of these helper methods can take up to three optional arguments. Harmony injects them by type, so you can call them anything you like:</p>
 <ul>
-<li><code>MethodBase original</code> - the current original being patched</li>
+<li><code>MethodBase original</code> - the current original being patched. It is <code>null</code> in <code>TargetMethod</code> and <code>TargetMethods</code>, because they run before Harmony knows the original</li>
 <li><code>Harmony harmony</code> - the current Harmony instance</li>
 <li><code>Exception ex</code> - only valid in <code>Cleanup</code> and receives a possible exception</li>
 </ul>
@@ -137,6 +137,7 @@ static bool MyInitializer(MethodBase original, ...)
 </code></pre>
 <p>Harmony calls <code>Prepare</code> more than once. That is why it is a good idea to inject <code>original</code>. The first call comes before any patching in the class starts, and <code>original</code> is <code>null</code>. After that, Harmony calls it once for each method it is about to patch, and <code>original</code> tells you which one.</p>
 <p><code>Prepare</code> can return a <code>bool</code> to stop the patching. If it returns <code>false</code> in the first call, Harmony skips the whole class. If it returns <code>false</code> for one of the methods, Harmony skips only that method.</p>
+<p>A <a href="reverse-patching.html">reverse patch</a> in the class is different. Harmony applies it after the first call and before the calls for the single methods. So only the first call can prevent it.</p>
 <h2 id="targetmethod">TargetMethod</h2>
 <p>Most of the time, you define the method you want to patch with <code>HarmonyPatch</code> annotations on the class. Sometimes that is not enough and you have to calculate the method with code. For this, Harmony searches for a method called</p>
 <pre><code class="lang-csharp">static MethodBase TargetMethod(...)
@@ -162,7 +163,7 @@ static IEnumerable&lt;MethodBase&gt; CalculateMethods(...)
     // you could also iterate using reflections over many methods
 }
 </code></pre>
-<p>Do not return an empty enumeration to skip the patching. Use <code>Prepare()</code> for that too.</p>
+<p>Do not return an empty enumeration to skip the patching. Harmony then looks for the original in the annotations and fails if there is none. Use the first call of <code>Prepare()</code> for that too, the one where <code>original</code> is <code>null</code>. It happens before Harmony asks for the targets.</p>
 <h2 id="cleanup">Cleanup</h2>
 <p>After the patching, Harmony gives you a chance to clean up your state. For this, Harmony searches for a method called</p>
 <pre><code class="lang-csharp">static void Cleanup(...)
@@ -174,7 +175,7 @@ static void MyCleanup(...)
 static void MyCleanup(MethodBase original, ...)
 static Exception MyCleanup(MethodBase original, ...)
 </code></pre>
-<p><code>Cleanup</code> is the mirror image of <code>Prepare</code>. Harmony calls it after each method of the patch class, with <code>original</code> set to that method. It also does so for a method that <code>Prepare</code> has skipped. Then it calls <code>Cleanup</code> one last time for the whole class, with <code>original</code> set to <code>null</code>. If the first <code>Prepare</code> call skipped the whole class, only this last call happens.</p>
+<p><code>Cleanup</code> is the mirror image of <code>Prepare</code>. Harmony calls it after each original that the patch class tries to patch, with <code>original</code> set to that method. It also does so for an original that <code>Prepare</code> has skipped. A reverse patch gets no call of its own. Then it calls <code>Cleanup</code> one last time for the whole class, with <code>original</code> set to <code>null</code>. If the first <code>Prepare</code> call skipped the whole class, only this last call happens.</p>
 <p><code>Cleanup</code> is also the place to deal with an error that happens during patching. Inject an <code>Exception</code> to learn what went wrong. If you can cast it to <code>HarmonyException</code>, you may get more details. Finally, you can give <code>Cleanup</code> the return type <code>Exception</code>. Then you return an exception to replace the error, or <code>null</code> to suppress it. A <code>Cleanup</code> that returns <code>void</code> leaves the error as it is.</p>
 
 </article>
