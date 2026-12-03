@@ -11,7 +11,7 @@ inputs:
     description: 'The architecture to use'
     required: true
   runtime-type:
-    description: 'Values: "dotnet", "mono", "fx"'
+    description: 'Values: "dotnet", "mono", "fx", "fx-2025". Windows runs "fx" and "fx-2025" on .NET Framework and has no Mono lane.'
     required: true
   target_framework:
     description: 'The target framework to use'
@@ -35,12 +35,6 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Get Program Files path for ${{inputs.architecture}}
-      uses: ./.github/actions/get-program-files
-      id: get-program-files
-      with:
-        architecture: ${{inputs.architecture}}
-
     - name: Set Test Args
       id: test-args
       run: |
@@ -86,27 +80,21 @@ runs:
         }
       shell: pwsh
 
-    - name: Perform Tests Windows FX/Mono
-      if: ${{inputs.os == 'windows' && (inputs.runtime-type == 'fx' || inputs.runtime-type == 'mono')}}
+    - name: Perform Tests Windows FX
+      if: ${{inputs.os == 'windows' && inputs.runtime-type != 'dotnet'}}
       env:
-        # Runtime detection tests compare against this. VSTest starts the net4x test host on the .NET Framework CLR,
-        # also when vstest.console itself runs on Mono, so the Windows Mono lanes test on .NET Framework.
+        # Runtime detection tests compare against this.
         HARMONY_EXPECTED_RUNTIME: netframework
       run: |
         . ./.github/scripts/Test-Frameworks.ps1
-        $mono = "${{steps.get-program-files.outputs.path}}/Mono/bin/mono.exe"
-       
+
         $vspath = vswhere -latest -property installationPath
         $vstest = join-path $vspath "Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe"
         $runSettingsArgs = @(
           'NUnit.DefaultTestNamePattern={C}:{m}{a}'
           'RunConfiguration.TargetPlatform=${{inputs.architecture}}'
         )
-        $testTimeout = if ("${{inputs.runtime-type}}" -eq "mono") {
-          [TimeSpan]::FromMinutes(3)
-        } else {
-          [TimeSpan]::FromMinutes(5)
-        }
+        $testTimeout = [TimeSpan]::FromMinutes(5)
 
         function Invoke-VSTest($fileName, [string[]]$arguments, $trxPath, $targetFramework) {
           $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
@@ -118,17 +106,6 @@ runs:
 
           $process = [System.Diagnostics.Process]::Start($startInfo)
           if (-not $process.WaitForExit([int]$testTimeout.TotalMilliseconds)) {
-            if ("${{inputs.runtime-type}}" -eq "mono" -and (Test-TrxSucceeded $trxPath)) {
-              Write-Warning "Mono VSTest did not exit after successful $targetFramework test run; terminating the stuck process and continuing."
-              try {
-                $process.Kill($true)
-              } catch {
-                $process.Kill()
-              }
-              $process.WaitForExit()
-              return
-            }
-
             try {
               $process.Kill($true)
             } catch {
@@ -157,10 +134,6 @@ runs:
           )
           $testArguments += "--"
           $testArguments += $runSettingsArgs
-          if ("${{inputs.runtime-type}}" -eq "mono") {
-            $testCommand = $mono
-            $testArguments = @($vstest) + $testArguments
-          }
           Invoke-VSTest -fileName $testCommand -arguments $testArguments -trxPath $trxPath -targetFramework $target_framework
         }
       shell: pwsh

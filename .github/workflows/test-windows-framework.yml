@@ -3,6 +3,11 @@ name: Template Testing Windows .NET Framework
 on:
   workflow_call:
     inputs:
+      image:
+        required: false
+        type: string
+        default: windows-2022
+        description: 'The Windows runner image to use'
       architecture:
         required: true
         type: string
@@ -46,7 +51,7 @@ env:
 jobs:
   windows-net-framework:
     name: ${{ inputs.build_configuration }}
-    runs-on: windows-2022
+    runs-on: ${{inputs.image}}
     continue-on-error: ${{inputs.experimental}}
     timeout-minutes: 10
     steps:
@@ -75,7 +80,8 @@ jobs:
         with:
           os: windows
           architecture: ${{inputs.architecture}}
-          runtime-type: fx
+          # The runtime type names the reports. It keeps the reports of the two Windows images apart.
+          runtime-type: ${{inputs.image == 'windows-2025' && 'fx-2025' || 'fx'}}
           target_framework: ${{inputs.target_framework}}
           target_framework_array: ${{inputs.target_framework_array}}
           build_configuration: ${{inputs.build_configuration}}

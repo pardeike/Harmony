@@ -1091,8 +1091,14 @@ namespace HarmonyLibTests.Patching
 				Assert.That(HarmonyLib.MethodBodyPatching.Instantiations(definition), Is.Empty);
 				var first = Mixed<int>();
 				var sibling = Mixed<string>();
-				if ((first != 2 || sibling != 2) && (IntPtr.Size == 4 || Environment.Version.Major == 3))
-					Assert.Ignore("Generic instantiation detours are not reliable on x86 or .NET Core 3.x.");
+#if NETCOREAPP
+				var arm64 = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64;
+#else
+				var arm64 = false;
+#endif
+				// On ARM64, the detour reaches a shared generic instantiation on .NET 11 but not on .NET 10.
+				if ((first != 2 || sibling != 2) && (IntPtr.Size == 4 || Environment.Version.Major == 3 || arm64 && Environment.Version.Major < 11))
+					Assert.Ignore("Generic instantiation detours are not reliable on x86, on .NET Core 3.x or on ARM64 before .NET 11.");
 				Assert.That(first, Is.EqualTo(2));
 				Assert.That(sibling, Is.EqualTo(2));
 			}

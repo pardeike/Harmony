@@ -40,13 +40,13 @@ env:
   BUILD_CONFIGURATIONS:                 "['Debug', 'Release']"
   BUILD_CONFIGURATIONS_WITH_REF:        "['Debug', 'Release']"
   DOTNET_TARGET_FRAMEWORKS:             "['netcoreapp3.0', 'netcoreapp3.1', 'net5.0', 'net6.0', 'net7.0', 'net8.0', 'net9.0', 'net10.0', 'net11.0']"
-  DOTNET_TARGET_FRAMEWORKS_MACOS_ARM64: "['net6.0', 'net7.0', 'net8.0', 'net9.0', 'net10.0', 'net11.0']"
+  DOTNET_TARGET_FRAMEWORKS_ARM64:       "['net6.0', 'net7.0', 'net8.0', 'net9.0', 'net10.0', 'net11.0']"
   FRAMEWORK_TARGET_FRAMEWORKS:          "['net35', 'net452', 'net472', 'net48']"
 
 jobs:
 
   ci-contract:
-    name: CI result completeness
+    name: CI self-test
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
@@ -57,7 +57,7 @@ jobs:
 
   # https://stackoverflow.com/a/77549656
   variables:
-    name: Preparing # variable accessibility workaround for jobs
+    name: Setup # variable accessibility workaround for jobs
     runs-on: ubuntu-22.04
     outputs:
       EXPERIMENTAL: ${{env.EXPERIMENTAL}}
@@ -66,7 +66,7 @@ jobs:
       BUILD_CONFIGURATIONS: ${{env.BUILD_CONFIGURATIONS}}
       BUILD_CONFIGURATIONS_WITH_REF: ${{env.BUILD_CONFIGURATIONS_WITH_REF}}
       DOTNET_TARGET_FRAMEWORKS: ${{env.DOTNET_TARGET_FRAMEWORKS}}
-      DOTNET_TARGET_FRAMEWORKS_MACOS_ARM64: ${{env.DOTNET_TARGET_FRAMEWORKS_MACOS_ARM64}}
+      DOTNET_TARGET_FRAMEWORKS_ARM64: ${{env.DOTNET_TARGET_FRAMEWORKS_ARM64}}
       FRAMEWORK_TARGET_FRAMEWORKS: ${{env.FRAMEWORK_TARGET_FRAMEWORKS}}
     steps:
       - name: Compute outputs
@@ -77,7 +77,7 @@ jobs:
           echo "BUILD_CONFIGURATIONS=${{env.BUILD_CONFIGURATIONS}}" >> $GITHUB_OUTPUT
           echo "BUILD_CONFIGURATIONS_WITH_REF=${{env.BUILD_CONFIGURATIONS_WITH_REF}}" >> $GITHUB_OUTPUT
           echo "DOTNET_TARGET_FRAMEWORKS=${{env.DOTNET_TARGET_FRAMEWORKS}}" >> $GITHUB_OUTPUT
-          echo "DOTNET_TARGET_FRAMEWORKS_MACOS_ARM64=${{env.DOTNET_TARGET_FRAMEWORKS_MACOS_ARM64}}" >> $GITHUB_OUTPUT
+          echo "DOTNET_TARGET_FRAMEWORKS_ARM64=${{env.DOTNET_TARGET_FRAMEWORKS_ARM64}}" >> $GITHUB_OUTPUT
           echo "FRAMEWORK_TARGET_FRAMEWORKS=${{env.FRAMEWORK_TARGET_FRAMEWORKS}}" >> $GITHUB_OUTPUT
 
   # Ideally we should be able to build binaries on Ubuntu to all platforms to test
@@ -115,33 +115,18 @@ jobs:
       manual_build: ${{needs.variables.outputs.PREBUILD != 'true'}}
 
   windows-framework:
-    name: Win Fwk ${{matrix.architecture}}${{matrix.build_configuration && ''}}
+    name: Win Fwk ${{matrix.architecture}} ${{matrix.image == 'windows-2025' && '2025' || '2022'}}${{matrix.build_configuration && ''}}
     needs: [variables, build-binaries]
     strategy:
       fail-fast: false
       matrix:
+        image: ['windows-2022', 'windows-2025']
         architecture: ['x86', 'x64']
         target_framework: ${{fromJson((needs.variables.outputs.PARALLEL == 'true' && needs.variables.outputs.FRAMEWORK_TARGET_FRAMEWORKS) || '[""]')}}
         build_configuration: ${{fromJson(needs.variables.outputs.BUILD_CONFIGURATIONS)}}
     uses: ./.github/workflows/test-windows-framework.yml
     with:
-      architecture: ${{matrix.architecture}}
-      target_framework: ${{matrix.target_framework}}
-      target_framework_array: ${{needs.variables.outputs.FRAMEWORK_TARGET_FRAMEWORKS}}
-      build_configuration: ${{matrix.build_configuration}}
-      manual_build: ${{needs.variables.outputs.PREBUILD != 'true'}}
-
-  windows-mono:
-    name: Win Mono ${{matrix.architecture}}${{matrix.build_configuration && ''}}
-    needs: [variables, build-binaries]
-    strategy:
-      fail-fast: false
-      matrix:
-        architecture: ['x86', 'x64']
-        target_framework: ${{fromJson((needs.variables.outputs.PARALLEL == 'true' && needs.variables.outputs.FRAMEWORK_TARGET_FRAMEWORKS) || '[""]')}}
-        build_configuration: ${{fromJson(needs.variables.outputs.BUILD_CONFIGURATIONS)}}
-    uses: ./.github/workflows/test-windows-mono.yml
-    with:
+      image: ${{matrix.image}}
       architecture: ${{matrix.architecture}}
       target_framework: ${{matrix.target_framework}}
       target_framework_array: ${{needs.variables.outputs.FRAMEWORK_TARGET_FRAMEWORKS}}
@@ -165,6 +150,27 @@ jobs:
       architecture: ${{matrix.architecture}}
       target_framework: ${{matrix.target_framework }}
       target_framework_array: ${{needs.variables.outputs.DOTNET_TARGET_FRAMEWORKS}}
+      build_configuration: ${{matrix.build_configuration}}
+      manual_build: ${{needs.variables.outputs.PREBUILD != 'true'}}
+
+  ubuntu-macos-arm64-dotnet:
+    name: ${{ matrix.image.os == 'ubuntu' && 'Ubuntu' || 'macOS' }} .NET ${{ matrix.architecture }}${{ matrix.build_configuration && '' }}
+    needs: [variables, build-binaries]
+    strategy:
+      fail-fast: false
+      matrix:
+        # Standard runners with ARM64 hardware. They are free for public repositories.
+        image: [ { os: 'ubuntu', code: 'ubuntu-24.04-arm' }, { os: 'macos', code: 'macos-latest' } ]
+        architecture: ['arm64']
+        target_framework: ${{fromJson((needs.variables.outputs.PARALLEL == 'true' && needs.variables.outputs.DOTNET_TARGET_FRAMEWORKS_ARM64) || '[""]')}}
+        build_configuration: ${{fromJson(needs.variables.outputs.BUILD_CONFIGURATIONS)}}
+    uses: ./.github/workflows/test-unix-dotnet.yml
+    with:
+      os: ${{matrix.image.os}}
+      image: ${{matrix.image.code}}
+      architecture: ${{matrix.architecture}}
+      target_framework: ${{matrix.target_framework }}
+      target_framework_array: ${{needs.variables.outputs.DOTNET_TARGET_FRAMEWORKS_ARM64}}
       build_configuration: ${{matrix.build_configuration}}
       manual_build: ${{needs.variables.outputs.PREBUILD != 'true'}}
 
@@ -208,7 +214,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [ { os: 'ubuntu', code: 'ubuntu-22.04' }, { os: 'macos', code: 'macos-latest' } ]
+        image: [ { os: 'ubuntu', code: 'ubuntu-24.04-arm' }, { os: 'macos', code: 'macos-latest' } ]
         architecture: ['arm64']
         target_framework: ${{fromJson((needs.variables.outputs.PARALLEL == 'true' && needs.variables.outputs.FRAMEWORK_TARGET_FRAMEWORKS) || '[""]')}}
         build_configuration: ${{fromJson(needs.variables.outputs.BUILD_CONFIGURATIONS)}}
@@ -224,12 +230,12 @@ jobs:
 
 
   compatibility:
-    name: Compatibility
+    name: Compat
     uses: ./.github/workflows/test-compatibility.yml
 
   test-results:
     name: Test Results
-    needs: [variables, windows-dotnet, windows-framework, windows-mono, ubuntu-macos-x64-dotnet, ubuntu-macos-x64-mono, ubuntu-macos-arm64-mono, ubuntu-hot-reload, compatibility]
+    needs: [variables, windows-dotnet, windows-framework, ubuntu-macos-x64-dotnet, ubuntu-macos-arm64-dotnet, ubuntu-macos-x64-mono, ubuntu-macos-arm64-mono, ubuntu-hot-reload, compatibility]
     if: always()
     uses: ./.github/workflows/test-result-upload.yml
     with:
@@ -237,7 +243,7 @@ jobs:
 
   cleanup-build-output:
     name: Cleanup Build Output
-    needs: [test-results, build-binaries, windows-dotnet, windows-framework, windows-mono, ubuntu-macos-x64-dotnet, ubuntu-macos-x64-mono, ubuntu-macos-arm64-mono, ubuntu-hot-reload, compatibility]
+    needs: [test-results, build-binaries, windows-dotnet, windows-framework, ubuntu-macos-x64-dotnet, ubuntu-macos-arm64-dotnet, ubuntu-macos-x64-mono, ubuntu-macos-arm64-mono, ubuntu-hot-reload, compatibility]
     runs-on: ubuntu-22.04
     if: always() && github.event_name != 'pull_request'
     permissions:

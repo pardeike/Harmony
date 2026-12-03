@@ -13,7 +13,7 @@ env:
 
 jobs:
   v3:
-    name: Ubuntu .NET x64 / ${{ matrix.framework }} ${{ matrix.backend }} / source baselines
+    name: Infix / ${{ matrix.framework }} ${{ matrix.backend }}
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     strategy:
@@ -167,7 +167,7 @@ jobs:
           retention-days: 14
 
   coreclr:
-    name: Ubuntu .NET x64 / ${{ matrix.framework }} ${{ matrix.backend }} / ${{ matrix.old }}
+    name: ${{ matrix.old }} / ${{ matrix.framework }} ${{ matrix.backend }}
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     strategy:
@@ -221,7 +221,7 @@ jobs:
           retention-days: 14
 
   mono:
-    name: Ubuntu Mono x64 / net472 / ${{ matrix.old }}
+    name: ${{ matrix.old }} / net472 Mono
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     strategy:
@@ -265,7 +265,7 @@ jobs:
           retention-days: 14
 
   framework:
-    name: Win Fwk x64 / net472 / 2.4.2
+    name: 2.4.2 / net472 Fwk
     runs-on: windows-2022
     timeout-minutes: 20
     steps:
