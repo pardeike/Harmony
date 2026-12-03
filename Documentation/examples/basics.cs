@@ -78,17 +78,17 @@ namespace Basics
 				if (patches is null) return; // not patched
 
 				// get a summary of all different Harmony ids involved
-				FileLog.Log("all owners: " + patches.Owners);
+				FileLog.Log("all owners: " + string.Join(", ", patches.Owners));
 
-				// get info about all Prefixes/Postfixes/Transpilers
+				// get info about all Prefixes (same for Postfixes, Transpilers and Finalizers)
 				foreach (var patch in patches.Prefixes)
 				{
 					FileLog.Log("index: " + patch.index);
 					FileLog.Log("owner: " + patch.owner);
 					FileLog.Log("patch method: " + patch.PatchMethod);
 					FileLog.Log("priority: " + patch.priority);
-					FileLog.Log("before: " + patch.before);
-					FileLog.Log("after: " + patch.after);
+					FileLog.Log("before: " + string.Join(", ", patch.before));
+					FileLog.Log("after: " + string.Join(", ", patch.after));
 				}
 				// </patch_info>
 			}
@@ -105,7 +105,7 @@ namespace Basics
 			{
 				var id = entry.Key;
 				var version = entry.Value;
-				FileLog.Log("Mod " + id + " uses Harmony version " + version);
+				FileLog.Log("Mod " + id + " references Harmony version " + version);
 			}
 			// </version>
 		}
@@ -113,12 +113,13 @@ namespace Basics
 		void Unpatch()
 		{
 			// <unpatch>
-			// every patch on every method ever patched (including others patches):
 			var harmony = new Harmony("my.harmony.id");
-			harmony.UnpatchAll();
 
-			// only the patches that one specific Harmony instance did:
-			harmony.UnpatchAll("their.harmony.id");
+			// only the patches that one specific Harmony id did (here: your own):
+			harmony.UnpatchAll(harmony.Id);
+
+			// or every patch on every method ever patched (including others patches):
+			harmony.UnpatchAll();
 			// </unpatch>
 
 			// <unpatch_one>

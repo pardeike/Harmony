@@ -19,11 +19,13 @@ The reason is that your compiler resolves `base.SomeMethod()`. It creates IL cod
 
 [!code-csharp[example](../examples/patching-edgecases.cs?name=example)]
 
+With this patch class applied, a call to `Method()` on a `SubClass` prints `base`, because the prefix calls the copy of the base implementation. The override itself still runs and returns its own result.
+
 See this [gist](https://gist.github.com/pardeike/45196a8b8ef331f38b14e1a7e5ee1782) for an example and a comparison.
 
 ## Runtime async in .NET 11
 
-Until .NET 11, an async method was the work of the C# compiler. The compiler moved your code into a hidden class, called a state machine, and its method `MoveNext`. In .NET 11, the runtime can do this work itself. Such a method is called a runtime-async method. Its code stays in the method you see, and there is no `MoveNext`.
+Until .NET 11, an async method was the work of the C# compiler. The compiler moved your code into a hidden type, called a state machine, and its method `MoveNext`. In .NET 11, the runtime can do this work itself. Such a method is called a runtime-async method. Its code stays in the method you see, and there is no `MoveNext`.
 
 Harmony can patch a runtime-async method if it is concrete and not generic, and if its declaring type is not generic. The return type can be `Task`, `Task<T>`, `ValueTask` or `ValueTask<T>`. It does not matter how the caller is compiled. Your patch runs for ordinary callers and for runtime-async callers.
 
@@ -63,21 +65,21 @@ Nothing of this changes the methods you know. Ordinary methods that return a tas
 Generics can be difficult to patch. In general, expect generic methods and methods of generic classes to be shared between different types of `T` during runtime. This means that by patching one method, the method will be patched for all types of `T`. Depending on the type of generic and your .NET runtime, this can be worked around in a few ways:
 
 *  If the generic includes a value type, such as `int`, in most (but not all) cases, the method will not be shared. Patching a method which uses a value type parameter will patch only that specific method. Conversely, patching a generic with an object type will _not_ patch the value type method, so both may have to be patched.
-*  If the method is a non-generic non-static method of a generic class, you can check the generic type using `__instance` (such as `__instance.GetType().DeclaringType.GenericTypeArguments`), and adjust your code's behavior depending on the type.
+*  If the method is a non-generic non-static method of a generic class, you can check the generic type using `__instance` (such as `__instance.GetType().GenericTypeArguments`), and adjust your code's behavior depending on the type. If the instance can be of a subclass, go up through `BaseType` until you reach the generic class.
 *  If the method is a generic method of a non-generic class, you may be able to examine the method's arguments, if any argument contains `T`. Also, generic type data will be lost (if `Method<T>` is patched using `Method<string>`, `Method<object>` will become `Method<string>`)
 *  If the method is a static non-generic method of a generic class, generic type data will be lost (see above).
 
-These limits come from the way Harmony normally patches, which is a detour. Things are different if your application runs on a [runtime host](hosting.md) that installs method bodies itself. The following rules only apply in that case.
+These limits come from the way Harmony normally patches, which is a detour. Things are different if your application runs on a [runtime host](hosting.md) that installs method bodies itself. The following rules only apply in that case. [Generics under a host](hosting-generics.md) has the details.
 
 If the host has registered an installer and accepts the fully open generic definition, Harmony installs one body for the whole family of that definition. A patch on the definition then reaches every instantiation. A patch on a closed instantiation runs only for that instantiation. If the host declines the method, or has no installer, you get the detour behavior from above.
 
 An instantiation that has a transpiler or an Infix patch gets its own closed helper body. The patches of the definition apply inside that helper too. So a transpiler on the definition must be able to handle closed IL, where types and operands are already substituted. The call into the helper adds one stack frame. Code that inspects the stack or depends on its caller can see that.
 
-Harmony sorts the patches of the definition and of the instantiation together, by priority and by before/after, separately for each patch type. Their indices can interleave, so the patches of the definition do not always run first. If priority and index are equal, the patch of the definition runs first. `__state` stays separate for each patch class and each original it was applied to.
+Harmony sorts the patches of the definition and of the instantiation together, by priority and by before/after, separately for each patch type. Their indices can interleave, so the patches of the definition do not always run first. If priority and index are equal, the patch of the definition runs first, unless a before/after rule says otherwise. Postfixes that return `void` still run before all pass-through postfixes. `__state` stays separate for each patch class and each original it was applied to.
 
-For a generic patch method, apply its generic definition. Its generic parameters must come in the required order, first those of the declaring type and then those of the method, and its constraints must be compatible. Harmony rejects a generic patch method that you constructed yourself, for definitions and for instantiations that are installed through a family. If you need a fixed instantiation of your patch method, use a patch factory. An injection on the definition must be valid for every type that is permitted. Injections and pass-through results on an instantiation are checked against the closed types. See the [rules for generic patch methods](hosting.md#generic-callbacks).
+For a generic patch method, apply its generic definition. Its generic parameters must come in the required order, first those of the declaring type and then those of the method, and its constraints must be compatible. Harmony rejects a generic patch method that you constructed yourself, for definitions and for instantiations that are installed through a family. If you need a fixed instantiation of your patch method, use a patch factory. An injection on the definition must be valid for every type that is permitted. Injections and pass-through results on an instantiation are checked against the closed types. See the [rules for generic patch methods](hosting-generics.md#generic-patch-methods).
 
-Finally, three things fail. Harmony rejects function pointer signatures in a generic family before it installs anything. It does not support reverse patches into generic methods that the host owns. And a partially open original fails if a host with an installer accepts it.
+Finally, three things fail. If an instantiation needs its own closed body and the signature of the original contains a function pointer, Harmony rejects the patch before it installs anything. It does not support a reverse patch whose stub is a generic method that the host owns. And a partially open original fails if a host with an installer accepts it.
 
 ## Changing the type returned by a constructor
 
@@ -94,9 +96,9 @@ So when the constructor runs, the object is already there, and its type with it.
 
 ## Static Constructors
 
-The static constructor of a class runs as soon as you touch or instantiate that class. Unfortunately, Harmony has to touch the class too. When it asks for some basic information about the class, it triggers the static constructor before the patch happens.
+The static constructor of a class runs as soon as you touch or instantiate that class. Unfortunately, Harmony has to touch the class too. When it prepares the patch, that can trigger the static constructor before the patch happens.
 
-As a result, you cannot patch a static constructor unless you plan to run it again, which often defeats the purpose. There is a side effect as well. Your patches to other methods in such a class run the static constructor at the wrong moment, and that can cause errors. In that case, you need to time your patching. Patch when it is ok to run the static constructor, or when it has already been triggered.
+As a result, a patch on a static constructor often comes too late, unless you plan to run it again, which often defeats the purpose. There is a side effect as well. Your patches to other methods in such a class run the static constructor at the wrong moment, and that can cause errors. In that case, you need to time your patching. Patch when it is ok to run the static constructor, or when it has already been triggered.
 
 ## Native (External) Methods
 
@@ -122,16 +124,22 @@ Related to that, some framework classes like [HttpRequest](https://docs.microsof
 
 ## Methods With Dead Code
 
-In some environments (like Mono), the runtime has strict rules about dead code in the methods it creates. This becomes a problem when you patch a method like the following, because the result is an `InvalidProgramException`:
+In some environments (like Mono), the runtime has strict rules about dead code in the methods it creates. This becomes a problem when you patch a method that always throws:
 
 ```csharp
 public SomeType MyMethod()
 {
-    throw new NotImplementedException()
+    throw new NotImplementedException();
 }
 ```
 
-That method has no `RET` IL code in its body. If you try to patch it, Harmony generates illegal IL. The only solution is a `Transpiler` that turns the method into a correct version with valid IL. You need this even if you only want to add a prefix or a postfix. The way Harmony works, the replacement method must be valid before Harmony can add the calls to your patches to it.
+That method has no `RET` IL code in its body. Nothing can run after the original, and that decides what you can patch:
+
+- A prefix alone works on every runtime.
+- A postfix has no place to run. On Mono, adding it makes Harmony generate illegal IL, and patching fails with an `InvalidProgramException`. Other runtimes accept the patch, but the postfix never runs, because the original always throws.
+- If one of the prefixes returns `bool`, the method gets a path that skips the original. Then a postfix is valid on Mono too, and it runs after a skip.
+
+If you need more than that, write a `Transpiler` that turns the method into a correct version with a valid return.
 
 ## Patching too early: MissingMethodException in Unity
 

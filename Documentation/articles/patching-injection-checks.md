@@ -18,7 +18,7 @@ These checks only catch definite mistakes. A patch that passes them is not prove
 
 The checks follow what Harmony really does when it hands a value to your patch. It can box an argument, which means that it wraps a value type in an object. It does not box fields or state for an ordinary patch. And when it accepts a reference type that only might fit, it passes the reference as it is. It adds no cast and no check at runtime.
 
-Where Harmony cannot be sure, it accepts. This is the case for relationships that involve interfaces, arrays, generic variance and proxies. The checks also bring no new rules for conversions between numbers, enums, pointers or struct layouts.
+Where Harmony cannot be sure, it accepts. This is the case for most relationships that involve interfaces, arrays, generic variance and proxies. An object behind one interface can implement another one too, so Harmony cannot rule that out. It only rejects what is certain. A `string` argument can never be an `IDisposable`, because `string` is sealed and does not implement that interface. The checks also bring no new rules for conversions between numbers, enums, pointers or struct layouts.
 
 A nullable value type is boxed like any other value type. A boxed `int?` is either a boxed `int` or `null`. So you can read an `int?` argument as `object` or as `IComparable`. The other direction does not work. If the original has a reference type argument and you declare it as `int?`, Harmony rejects the patch, because it has no conversion that unboxes.
 
@@ -95,7 +95,11 @@ Harmony rebuilds a method each time its patches change. It does not repeat every
 
 ## Generics
 
-The checks do not change how Harmony handles generics. For closed types, Harmony uses the type relationships that the runtime reports. Where a relationship is open or uncertain, Harmony accepts it. It does not expand generic constraints recursively, so a self-referential type such as `Node<T> where T : Node<T>` needs no special treatment. None of this adds support for patching open generic methods.
+The checks do not change how Harmony handles generics. For closed types, Harmony uses the type relationships that the runtime reports. It does not expand generic constraints recursively, so a self-referential type such as `Node<T> where T : Node<T>` needs no special treatment.
+
+With the ordinary detour, Harmony accepts a relationship that is open or uncertain. This does not add support for patching open generic methods. The detour still needs a closed original.
+
+Under a host, the check is stricter. If a [runtime host](hosting.md) installs one body for a whole generic definition, an injection on that definition must work for every type that is permitted. For example, a `string value` parameter cannot take a `T value` without constraints. See [generic patch methods](hosting-generics.md#generic-patch-methods).
 
 ## Mixed Harmony versions
 

@@ -45,7 +45,7 @@ postfix: True, True
 
 The prefix `Before` runs first because it has the higher priority. It adds a dot to the argument. Then the prefix `Observe` runs. After that, `Decide` runs and receives `"hello."`. The postfix `After` runs last and sees the result.
 
-For `Outer.Run("hello", 0)`, the prefix `Before` sets the result itself and returns `false`. That skips the call to `Decide`, but not the rest of `Run`. `Observe` and `After` still run, because they only observe:
+For `Outer.Run("hello", 0)`, the prefix `Before` sets the result itself and returns `false`. That skips the call to `Decide`, but not the rest of `Run`. The prefix `Observe` still runs, because it returns nothing and only takes a `bool` by value. The postfix `After` runs too, because postfixes also run after a skip:
 
 ```text
 high priority
@@ -60,6 +60,10 @@ An Infix needs two targets. The first target is the outer method. You select it 
 For a call, `[HarmonyInfix]` takes the declaring type and the name of the inner method. Add the argument types that are needed to identify an overload. For `ref`, `out` and pointer parameters, use the usual `ArgumentType[]` variations.
 
 An Infix patch method must be static and non-generic, and its class must be non-generic too. Dynamic patch methods and patch factories are not supported.
+
+<div id="exact-targets-and-generic-families"></div>
+
+If the inner method is generic, you can select one construction of it or the whole family. See [exact targets and generic families](patching-infix-limits.md#exact-targets-and-generic-families).
 
 ### Choosing between several matches
 
@@ -105,51 +109,17 @@ A literal selector accepts a non-null `string`, `int`, `long`, `float` or `doubl
 
 ## Arguments and scope
 
-An operation has its own arguments, its own instance and its own result. So does the outer method. An Infix can inject from both. Without an attribute, an injection belongs to the operation. With `[HarmonyOuter]`, it belongs to the outer method. In the example above, `ref string value` is the argument of `Decide` and `[HarmonyOuter] int mode` is the argument of `Run`.
+An operation can have arguments and an instance. So can the outer method. An Infix can inject from both. Without an attribute, an injection belongs to the operation. With `[HarmonyOuter]`, it belongs to the outer method. In the example above, `ref string value` is the argument of `Decide` and `[HarmonyOuter] int mode` is the argument of `Run`. The result is different. `__result` is always the result of the operation.
 
-Harmony evaluates the arguments of the operation once, before the first Infix prefix runs. All patches at that operation share those values. This has a consequence that is easy to miss:
+There is more to know about this. The page [Infix arguments and state](patching-infix-arguments.md) explains what each injection means in both scopes.
 
-- If the call takes `int value`, a `ref int value` in your patch changes what the call receives. It does not change the variable that the value came from.
-- If the call itself takes `ref int value`, your write reaches that original storage.
-- To change an argument of the outer method, say so with `[HarmonyOuter] ref int value`.
+<div id="capture-at-one-operation-use-at-another"></div>
 
-Here is what each injection means in both scopes:
+If you need a value from one operation at a later operation, see [capture at one operation, use at another](patching-infix-arguments.md#capture-at-one-operation-use-at-another).
 
-| Injection | Default inner scope | `[HarmonyOuter]` scope |
-| --- | --- | --- |
-| Named argument, `__N`, `HarmonyArgument` | Call argument | Outer argument |
-| `__instance` | Call receiver | Outer receiver |
-| `___field` | Field on the call receiver's type | Field on the outer type |
-| `__originalMethod` | Called method or constructor, including generic arguments; unavailable for fields and literals | Outer method |
-| `__originalMember` | Called method, constructor, or field; unavailable for literals | Outer method |
-| `__args` | Mutable call arguments | Mutable outer arguments |
-| `__result`, `__resultRef` | Result or ref-return replacement | Unavailable |
-| `__runOriginal` | Whether the operation runs | Unavailable |
-| `__state` | The state of this patch class for this execution of the operation | Shared with the `__state` of the ordinary patches in this patch class |
-| `__var_N` | Unavailable | Original outer local N |
-| `__var_name` | Unavailable | A named local of this patch class for this call of the outer method |
-| Harmony delegate | Resolve against the call receiver | Resolve against the outer receiver |
-| `__exception` | By-value exception in an inner finalizer | Unavailable |
+<div id="mutable-argument-arrays"></div>
 
-`[HarmonyOuter]` works only in an Infix. Harmony never falls back to the other scope when it does not find a name in the scope you selected.
-
-The inner `__state` starts fresh each time the operation executes, also in each iteration of a loop. The prefixes, postfixes and finalizers of the same patch class share it at that operation. State and named locals that are shared must have the same type everywhere.
-
-Sometimes a real argument has the name of an injection, for example `__result`. To inject that argument, use `[HarmonyArgument("__result", ArgumentMode.Original)]`. Harmony then looks for an argument with exactly that name in the selected scope. The lookup is case-sensitive and ignores all special names.
-
-### Capture at one operation, use at another
-
-Often a value appears early in a method and you need it later, at a place where it is no longer available. With `[HarmonyOuter] __var_name`, one Infix saves a value and another Infix in the same patch class reads it. Think of it as a local variable that you add to the outer method. You choose the name after `__var_`, and you do not need to know the local variables of the original.
-
-In the following example, `Receipt.Line` looks up a unit price and passes only the total on to `Format`. The patch remembers the unit price when `Lookup` returns. Later, it adds that price to the formatted line:
-
-[!code-csharp[capture](../examples/patching-infix.cs?name=capture)]
-
-With this patch, `Receipt.Line("apple", 3)` returns `apple: 6 (3 x 2)`. `Receipt.Line("pear", 1)` still returns `pear: 5`, because the patch only changes lines with a quantity above one.
-
-Each call of the outer method gets its own named locals, and they start with their default value. If the reading patch can run without the writing patch, handle that default. For more values, use more names.
-
-There are two limits. A postfix that runs later can replace a result that you captured, see [captured results](patching-infix-limits.md#a-captured-result-can-later-be-replaced). And an ordinary patch cannot use these named locals. To share state with an ordinary patch, use its `__state` and inject `[HarmonyOuter] __state` in the Infix. This works when both patches run in the same method body. A [runtime-async method](patching-edgecases.md#runtime-async-in-net-11) in .NET 11 keeps the state of the call and the state of the body apart.
+If you want all arguments at once through `__args`, see [mutable argument arrays](patching-infix-arguments.md#mutable-argument-arrays).
 
 ## Ordering, skipping, and exceptions
 
@@ -163,9 +133,9 @@ high prefix → low prefix → call → high postfix → low postfix
 
 Postfixes that return a value run after the void postfixes. As with ordinary [pass-through postfixes](patching-postfix.md#pass-through-postfixes), their first parameter receives the previous result. For an Infix, that parameter and the return type must exactly match the result type of the operation. A result type such as `MethodInfo` is valid too.
 
-Skipping works like it does for a whole method. If a prefix returns `false`, Harmony skips the operation and the later prefixes that can affect it. Prefixes that only observe still run, following the [ordinary prefix rules](patching-prefix.md#what-a-skip-does-to-other-patches). Postfixes run after the operation, whether it ran or was skipped. An exception stops the remaining prefixes and postfixes.
+Skipping works like it does for a whole method. If a prefix returns `false`, Harmony skips the operation and the later prefixes that can affect it. Harmony decides that from the signature of each prefix, following the [ordinary prefix rules](patching-prefix.md#what-a-skip-does-to-other-patches). In the example above, `Observe` still runs. A prefix that takes `string value` would not, also when it only reads it. Postfixes run after the operation, whether it ran or was skipped. An exception stops the remaining prefixes and postfixes.
 
-If you inject `bool __runOriginal` by value, it tells you whether this operation runs. It does not tell you whether a patch on the called method skips the body of that method.
+If you inject `bool __runOriginal` by value, it tells you about this operation. In a prefix, it is `true` as long as no earlier prefix returned `false`, and a later prefix can still skip the operation. In a postfix, it tells you whether the operation ran. It does not tell you whether a patch on the called method skips the body of that method.
 
 ### Inner finalizers
 
@@ -177,7 +147,7 @@ Apply `RecoverPatch` with `CreateClassProcessor(...).Patch()`. After that, `Tota
 
 The finalizer covers the prefixes, the call and the postfixes of this one operation. It does not cover the evaluation of the arguments before it, and it does not cover the code of the outer method after it. An exception that is still there after the finalizer reaches the exception handlers of the outer method.
 
-The fine print of ordinary finalizers applies here too. A finalizer can run again when a finalizer throws, and a failed postfix decides which result is visible. See [Limits](patching-infix-limits.md#virtual-dispatch-and-exceptions-still-matter).
+The fine print of ordinary finalizers applies here too. A finalizer can run again when a finalizer throws. See [finalizers can run again and see an earlier result](patching-infix-limits.md#finalizers-can-run-again-and-see-an-earlier-result). That section has an example, and it shows which result a finalizer sees when a postfix throws.
 
 <div id="manual-registration"></div>
 
@@ -189,53 +159,23 @@ You can also add an Infix without annotations. Create a processor for the outer 
 
 There are two ways to tell Harmony the operation. If you pass a `MethodInfo`, Harmony reads the `[HarmonyInfix]` from that patch method. If you pass a `HarmonyMethod`, you can set its `innerMethod` or `innerTarget`. If you describe the operation in more than one of these places, all of them must select the same operation and the same positions. For a property, a field or a constructor, create an `InnerTarget` from it. For a literal, use `InnerTarget.Constant(value)`.
 
-Harmony copies what you pass. If you change these objects later, it has no effect on the patch.
+Harmony reads these objects when you call `Patch()`. Until then, a change to them still counts. After that, it has no effect on the patch.
 
 ![note] Every `AddInner...` call **adds** a patch, also when you pass the same method again. It does not replace an existing one. A processor keeps its configuration. So if you call `Patch()` on it again, it adds all its patches a second time. Unpatching by method or by owner removes all matching patches.
 
-## Special cases
+<div id="special-cases"></div>
 
-### Exact targets and generic families
+## Supported calls and failures
 
-A generic inner method needs a decision. Do you mean one construction of it or all of them?
-
-- `Container<int>.Use` selects only that construction. It does not select `Container<string>.Use`.
-- The member from `Container<>` selects every `Container<T>.Use`. In the same way, a generic method definition selects all constructions of that method.
-
-The declaring type and the method are separate here. If you open the declaring type, you do not open the generic arguments of the method, and the other way around. Harmony rejects other partially open targets that have free parameters.
-
-If you select a whole family, your patch must work at every selected call. `object value` can observe an `int` and a `string`. `ref int value` cannot edit both. `Positions` counts all matches of the family together. At each selected call, the patches for the exact construction and the patches for the family are ordered together. And if the attribute cannot identify a generic overload, pass its `MethodInfo` with manual patching.
-
-### Mutable argument arrays
-
-`object[] __args` gives you all arguments at once. In an Infix, Harmony writes changed elements back **even without `ref`**. You cannot replace the whole array with `ref object[]`. The receiver of the call is not part of the array.
-
-You can inject the inner array and the outer array together in two cases: the inner call has no `ref`, `out` or `in` parameters, or the outer method has no arguments. In all other cases, the two write-backs could disagree about the same storage, so Harmony rejects the combination. An array together with a typed writer, or with a boxed value that Harmony copies back, can cause the same conflict.
-
-If you only want to observe one scope, use typed parameters by value. If you want to edit both scopes, use typed `ref` parameters. Injections that only observe, or that write to different storage, stay valid. Do not keep `__args` for later calls. Values that cannot be boxed, such as pointers and `Span<T>`, need typed parameters.
-
-### Supported calls and failures
+This section says what an Infix can select. For the special cases of selecting and patching an operation, see [Limits and unusual cases](patching-infix-limits.md).
 
 An Infix leaves the call as it is. Normal `call` and `callvirt` instructions keep their dispatch behavior, and patches on the called method still run. Calls on concrete structs work too, including `constrained.` instance calls.
 
-Some operations cannot be selected:
+Some operations cannot be selected, for example indirect calls (`calli`), tail calls and the `base(...)` call of a constructor. See the [list of operations that you cannot select](patching-infix-limits.md#operations-that-you-cannot-select).
 
-- indirect calls (`calli`)
-- constructor initialization via `call`, such as a `base(...)` call
-- tail calls and varargs calls
-- loading the address of a field
-- writes to a readonly field
-- instance fields of structs
+If patching a method fails, the previous state of that method stays in place. Harmony does not apply a part of its patches. A patch class with several originals patches them one after the other, so the originals that were already done keep their patches. And when you inspect or unpatch a method, that includes all three kinds of Infix patches.
 
-Static fields of structs and reads of readonly fields are supported. Typed pointers and byref-like values work without boxing. C# `delegate*` signatures do not work. See [Limits](patching-infix-limits.md) for the details.
-
-If patching fails, the previous state of the method stays in place. Harmony does not apply a part of your patches. And when you inspect or unpatch a method, that includes all three kinds of Infix patches.
-
-Some rules concern several copies of Harmony in one process:
-
-- An older Harmony that cannot read the Infix patches of a method refuses to rebuild that method. When the last Infix is removed, the method only has ordinary patches again. This does not make a mod that needs the new API types run with an old Harmony only.
-- If several Harmony assemblies update the same method, apply those updates one at a time. Do not update a method from its own `Prepare` method or its own transpiler.
-- For assemblies with the same name and version, see [loader limits](patching-infix-limits.md#assemblies-that-look-identical-to-the-loader).
+If several copies of Harmony run in one process, see [several copies of Harmony](patching-infix-limits.md#several-copies-of-harmony).
 
 ## Iterators and async methods
 

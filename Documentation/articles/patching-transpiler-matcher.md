@@ -16,7 +16,9 @@ You cannot simply patch `Kill()`. Other methods call `Kill()` too, and those cal
 
 `MatchStartForward` moves the cursor to the call. `Set` then turns that instruction into a call to `MyDeathHandler`. The instruction stays where it is, so a branch that jumps to it still arrives at the right place. This works because `MyDeathHandler` takes the same values from the stack as `Kill()` did: the `DamageHandler` instance and the `Player`.
 
-Keep in mind that the original no longer calls `Kill()` at this place. So `MyDeathHandler` has to call `handler.Kill(player)` itself and raise the event before or after it.
+Two methods in the example are left for you to fill in. `TargetMethods()` returns the `Apply` methods that you want to change. To try the patch on one method first, add `AccessTools.DeclaredMethod(typeof(DamageHandler), nameof(DamageHandler.Apply), new[] { typeof(Player) })` to `result`. The argument types make the lookup work when `Apply` has overloads. `MyDeathHandler` contains your own code. Keep in mind that the original no longer calls `Kill()` at this place. So `MyDeathHandler` has to call `handler.Kill(player)` itself and raise the event before or after it.
+
+Apply the class with `PatchAll()` or with `harmony.CreateClassProcessor(typeof(DamageHandler_Apply_Patch)).Patch()`. From then on, each time `Apply` reaches that place, it calls `MyDeathHandler` instead of `Kill()`. Code that calls `Kill()` directly is not affected.
 
 The line in between is just as important. `ThrowIfInvalid()` throws an exception if the search found nothing. A game update can change `Apply()` so that your pattern no longer matches. With this check, you learn right away which patch needs a revision. If you do not want an exception, use `ReportFailure()`. It reports the failure to a logger that you pass, and it returns a boolean.
 
@@ -28,7 +30,7 @@ In this scenario, it is likely that not every method you target calls `Kill()`. 
 
 [!code-csharp[example](../examples/patching-transpiler-codematcher.cs?name=check_matcher)]
 
-`Kill()` could also be called more than once. For this, use `Repeat()`. It runs your action for each match and passes the current matcher to it. Optionally, you can give it a second action that is called if nothing matches. That action receives an error message:
+`Kill()` could also be called more than once. For this, use `Repeat()`. It runs your action for each match and passes the current matcher to it. After your action, it searches again from the current position. So your action must move past the match or change it, as `SetAndAdvance()` does in the example. Otherwise the search finds the same instruction again and never ends. Optionally, you can give `Repeat()` a second action that is called if nothing matches. That action receives an error message:
 
 [!code-csharp[example](../examples/patching-transpiler-codematcher.cs?name=repeat)]
 

@@ -22,6 +22,8 @@ The signature of the stub must fit the code that Harmony copies into it. Without
 
 The body of the stub is not important, because Harmony replaces it. The example just throws an exception in it.
 
+The reverse patch is applied like every other annotated patch, with `harmony.PatchAll(assembly)` for your whole assembly or with `harmony.CreateClassProcessor(typeof(Patch)).Patch()` for this class. If you call `MyTest` before that, you get the `NotImplementedException` of the stub. After that, the call runs the code of `OriginalCode.Test` on the instance that you pass as the first argument. In the example, `originalInstance` stands for an object of `OriginalCode` that you already have, for example from a field of the game. The class is private, so the stub declares it as `object`.
+
 ## Types of reverse patches
 
 The `[HarmonyReversePatch]` attribute comes in two variants:
@@ -44,12 +46,12 @@ The real power of a reverse patch shows when you add a **reverse patch transpile
 **Example**
 Let's say the original is a long method and somewhere in it, it calculates a checksum. You want that calculation and nothing else. Instead of copying decompiled code into your mod, you reverse patch the method into a stub called `Checksum(...)`. A transpiler removes everything that has nothing to do with the checksum.
 
-To do this, you need to know how IL works, because the code that remains must fit your stub. Look at what the remaining code takes from the stack and what it leaves there. That defines your signature. If it takes a string and leaves an integer, your stub could be `static int Checksum(string txt)`.
+To do this, you need to know how IL works, because the code that remains must fit your stub. Look at which arguments the remaining code loads and what it leaves on the stack when it returns. That defines your signature. If it loads a string argument and leaves an integer, your stub could be `static int Checksum(string txt)`.
 
 To define a reverse patch transpiler, you put a transpiler **into** your stub:
 
 [!code-csharp[example](../examples/reverse-patching.cs?name=transpiler)]
 
-In this example, the original first joins the parts of a string and then appends more to it. The transpiler in the stub keeps the code up to the `Join()` and removes the rest. It also changes `ldarg.1` into `ldarg.0`. The original is an instance method, so its string is argument 1. The stub is static, so there the string is argument 0.
+In this example, the original first joins the parts of a string and then appends more to it. The transpiler in the stub keeps the code up to the `Join()` and removes the rest. It also changes `ldarg.1` into `ldarg.0`. The original is an instance method, so its string is argument 1. The stub is static, so there the string is argument 0. After the reverse patch is applied, `Patch.StringOperation("ab-cd")` returns `"abcd"`.
 
 [note]: ../images/note.png

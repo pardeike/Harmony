@@ -19,7 +19,9 @@ There is one fixed rule for postfixes. Those that return `void` run before all [
 
 Example:
 
-Given the following method:
+Two plugins patch the same method of a game. Each plugin is its own assembly, and its `PatchAll` applies the patch classes of that assembly only.
+
+Given the following method in the code of the game. `Bar` is private, so only the game itself calls it. The patches still reach it, because Harmony finds it by its name:
 
 [!code-csharp[example](../examples/priorities.cs?name=foo)]
 
@@ -31,7 +33,7 @@ and **Plugin 2**
 
 [!code-csharp[example](../examples/priorities.cs?name=plugin2)]
 
-a call to `Foo.Bar()` returns "new secret 2", if Plugin 1 patches first. Both plugins use the same priority for their postfix. So the postfix of Plugin 2, which was added later, runs second and overrides the result of the first one.
+when the game calls `Foo.Bar()`, it gets "new secret 2", if Plugin 1 patches first. Both plugins use the same priority for their postfix. So the postfix of Plugin 2, which was added later, runs second and overrides the result of the first one.
 
 As the author of Plugin 1, you can change that. Rewrite your code to
 
@@ -39,4 +41,4 @@ As the author of Plugin 1, you can change that. Rewrite your code to
 
 Now your postfix runs after the one from `net.example.plugin2`. For a postfix, running last means that you have the final say about the result. Alternatively, you could annotate your postfix with `[HarmonyPriority(Priority.Low)]`. That also puts it after the postfix of Plugin 2, which has normal priority.
 
-All priority annotations are also valid on the class. They then apply to all patch methods in that class at the same time.
+All priority annotations are also valid on the class. They then apply to all patch methods in that class at the same time. A patch method can still have its own. Its `HarmonyBefore` or `HarmonyAfter` list then replaces the list of the class.

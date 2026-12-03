@@ -34,9 +34,9 @@ A typical transpiler looks like this:
 
 [!code-csharp[example](../examples/patching-transpiler.cs?name=typical)]
 
-This transpiler looks at each instruction of the original. In front of the instruction that stores a value into `someField`, it adds a call to `MyExtraMethod`. That method takes no arguments and returns nothing. So the call leaves the stack as it is, and the store still finds its values there. All other instructions pass through unchanged. If it never finds that instruction, it reports an error. Without that check, you would not notice that your transpiler stopped working after a game update.
+This transpiler looks at each instruction of the original. In front of the instruction that stores a value into `someField`, it adds a call to `MyExtraMethod`. That method takes no arguments and returns nothing. So the call leaves the stack as it is, and the store still finds its values there. All other instructions pass through unchanged. If it never finds that instruction, it calls `ReportError`. That name stands for your own way to report the problem, for example a log entry or an exception. Without that check, you would not notice that your transpiler stopped working after a game update.
 
-A transpiler has no access to runtime state. It runs while Harmony builds the method and not during a call. So there are no arguments and no local variables that it could read. What it can do is insert code that reads them later, when the method runs.
+A transpiler runs while Harmony builds the method and not during a call. It is ordinary code, so it can read what exists at that moment, for example a setting of your mod. But the arguments and the local variables of a later call do not exist yet. What a transpiler can do is insert code that reads them later, when the method runs.
 
 Harmony does not run your transpiler only once. Every time the patches of the method change, Harmony builds the replacement again. Then it runs all transpilers of that method again, one after the other. Each transpiler receives the output of the one before it.
 

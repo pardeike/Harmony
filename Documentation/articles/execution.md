@@ -1,8 +1,8 @@
 # Execution flow
 
-When you patch a method, you do not override the patches that other users of Harmony applied to it. Harmony keeps all of them. It sorts them with its [ordering rules](priorities.md) and builds one replacement method that contains the original code and the calls to all patches. Each time someone adds or removes a patch, Harmony builds that replacement again.
+When you patch a method, you do not override the patches that other users of Harmony applied to it. Harmony keeps all of them. It sorts them with its [ordering rules](priorities.md) and builds one replacement method that contains the original code and the calls to all prefixes, postfixes and finalizers. Each time someone adds or removes a patch, Harmony builds that replacement again.
 
-Every patch type has its place in the replacement:
+The patch type decides when your patch runs:
 
 **Prefixes** run before the original. A prefix can return `false`. That skips the original, and it also skips the later prefixes that Harmony considers able to affect the original.
 
@@ -24,11 +24,11 @@ The structure of the replacement method is best explained with pseudo code.
 
 The basic logic is simple. Harmony calls all prefixes first, then the original (which transpilers might have changed), and then all postfixes.
 
-A prefix that returns `false` skips the original. It also skips the prefixes that come after it, with one exception. A prefix that can only observe still runs. Harmony decides this from the signature of the prefix. See [What a skip does to other patches](patching-prefix.md#what-a-skip-does-to-other-patches) for the details. Postfixes run after a skip too.
+A prefix that returns `false` skips the original. It also skips the prefixes that come after it, with one exception. A prefix still runs if its signature shows that it cannot change the arguments or the result. Harmony only looks at the signature of the prefix, not at its code. See [What a skip does to other patches](patching-prefix.md#what-a-skip-does-to-other-patches) for the details. Postfixes run after a skip too.
 
 An exception stops this sequence and reaches the caller of the original, unless a finalizer handles it.
 
-In the following pseudo code, the prefixes that always run are called "SimplePrefix". The postfixes show one more rule. Harmony calls the postfixes that return `void` first. After them, it calls the [pass-through postfixes](patching-postfix.md#pass-through-postfixes). Each of them receives the current result and returns the new one:
+In the following pseudo code, the prefixes that always run are called "SimplePrefix". The word `arguments` stands for whatever each patch asks for. It is not an `object[]` parameter. The postfixes show one more rule. Harmony calls the postfixes that return `void` first. After them, it calls the [pass-through postfixes](patching-postfix.md#pass-through-postfixes). Each of them receives the current result and returns the new one:
 
 [!code-csharp[example](../examples/execution_without.cs?name=example)]
 
@@ -42,4 +42,4 @@ As soon as a method has a finalizer, Harmony adds try/catch handling around the 
 
 Look at the `catch` block. Harmony calls the finalizers there if an exception arrives before all of them have finished. That is how it guarantees that they run, also when the original throws. In the `catch` block, Harmony ignores an exception that a finalizer throws and continues with the next finalizer.
 
-This has one side effect. If the original succeeds and a finalizer then throws, all finalizers run a second time. So write your finalizer in a way that tolerates this.
+This has one side effect. If no exception occurred so far and a finalizer then throws, the `catch` block starts the list of finalizers again from the beginning. Those that already ran now run a second time. So write your finalizer in a way that tolerates this.

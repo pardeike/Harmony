@@ -1,6 +1,6 @@
 # Harmony API
 
-This reference is generated from the source code of Harmony. It lists every public type with its members. Use the navigation to find a type and the member index to jump within a class. The search covers the guides and this reference.
+This reference is generated from the source code of Harmony. Use the navigation to find a type and the member index to jump within a class. The search covers the guides and this reference.
 
 The reference tells you what exists. If you want to learn how a feature works, start with its guide:
 
@@ -14,7 +14,7 @@ The reference tells you what exists. If you want to learn how a feature works, s
 
 ## Browse by purpose
 
-The following lists group the types that you need most often. The navigation contains all types.
+The following lists group the types that you need most often. Use the navigation to browse the whole reference.
 
 ### Basics
 

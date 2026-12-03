@@ -19,6 +19,7 @@ If you are new to Harmony, read the first three pages in order. After that, pick
 ## Infix
 
 - [Patch an operation](patching-infix.md): apply a prefix, postfix or finalizer to one operation inside a method.
+- [Arguments and state](patching-infix-arguments.md): choose between the values of the operation and the values of the outer method, and keep a value for a later operation.
 - [Iterators and async methods](patching-infix-async.md): patch code that the compiler moved, and keep values across `yield` and `await`.
 - [Recipes and instruction edits](patching-infix-authoring.md): insert, replace or remove instructions and manage groups of patches.
 - [Limits and unusual cases](patching-infix-limits.md): what an Infix cannot select and where it can surprise you.
@@ -41,6 +42,8 @@ If you are new to Harmony, read the first three pages in order. After that, pick
 ## Extend Harmony
 
 - [Host Harmony in a runtime](hosting.md): for runtimes that replace method bodies themselves and want to install the patches without the detour.
+- [Import tokens](hosting-tokens.md): for host authors. What the token importer receives and what happens when it refuses a value.
+- [Generics under a host](hosting-generics.md): one body for all instantiations of a generic method, and the rules for generic patch methods.
 
 ## Reference guides
 

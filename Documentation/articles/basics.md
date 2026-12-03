@@ -26,7 +26,7 @@ To add Harmony manually to your Visual Studio project, right-click `References` 
 
 ### Adding using nuget
 
-To add Harmony with nuget, right-click `References` in the solution explorer and choose `Manage NuGet Packages`. Then search for `Lib.Harmony` and install it.
+To add Harmony with nuget, right-click `References` in the solution explorer and choose `Manage NuGet Packages`. Then search for `Lib.Harmony` and install it. If the version you want is a prerelease, turn on the option that includes prerelease versions first.
 
 ### Import
 
@@ -122,7 +122,7 @@ Why the extra `HarmonyMethod`? It holds your patch method together with settings
 
 [!code-csharp[example](../examples/basics.cs?name=patch_method)]
 
-A common mistake is a failed lookup. If reflection does not find the original or one of your patch methods, you get `null`, and passing a `null` method causes an error. So check what you get back. [AccessTools](utilities.md#accesstools) makes these lookups easier.
+A common mistake is a failed lookup. If reflection does not find the original or one of your patch methods, you get `null`. `Patch()` throws for an original that is `null`, and `new HarmonyMethod(patchMethod)` throws for a patch method that is `null`. So check what you get back. If you do not need one of the patch types, leave that argument out. [AccessTools](utilities.md#accesstools) makes these lookups easier.
 
 ### Checking for existing patches
 
@@ -144,7 +144,7 @@ Sometimes you need to know if another mod is loaded. The best way is to look up 
 
 [!code-csharp[example](../examples/basics.cs?name=patch_has)]
 
-Finally, you can get an overview of the Harmony versions in use. For each Harmony id that has active patches, `VersionInfo()` tells you which Harmony version the assembly of those patches references. That can differ from the version that the runtime actually loaded. The `out` parameter gives you the version of the Harmony that answers your call:
+Finally, you can get an overview of the Harmony versions in use. For each Harmony id that has active patches, `VersionInfo()` tells you which Harmony version the assembly of those patches references. If the patches of one id come from several assemblies, it looks at one of them only. An id is missing from the result if that assembly does not reference `0Harmony` directly. The referenced version can differ from the version that the runtime actually loaded. The `out` parameter gives you the version of the Harmony that answers your call:
 
 [!code-csharp[example](../examples/basics.cs?name=version)]
 

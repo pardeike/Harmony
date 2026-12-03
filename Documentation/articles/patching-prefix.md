@@ -23,7 +23,7 @@ Arguments are not the only thing you can get this way. The page [Injected values
 
 ## Changing the result and skipping the original
 
-A prefix runs before the original, so there is no result yet. But the prefix can supply one. Add `ref __result` to its parameters and assign your value. The type must match the return type of the original or be assignable from it.
+A prefix runs before the original, so there is no result yet. But the prefix can supply one. Add `ref __result` to its parameters and assign your value. Give it the return type of the original, for example `ref string __result` if the original returns `string`.
 
 Setting the result is only half of the work. If the original still runs, it overwrites your value. So you have to skip the original too. To do that, give your prefix the return type `bool`. If it returns `false`, Harmony skips the original. If it returns `true`, the prefixes after yours decide whether the original runs.
 
@@ -48,8 +48,8 @@ Harmony skips the original. It also skips those later prefixes that could affect
 Harmony cannot know what your code does, so it only looks at the signature of each prefix. This is a signature check, not an analysis of your code. A prefix counts as able to affect the original if
 
 - it returns `bool`, or
-- it has a parameter with `ref` or `out`, or
-- it has a parameter of a reference type, like a class or `string`
+- it has a parameter with `ref`, `out` or `in`, or
+- it has a parameter of a reference type, like a class or `string`, or of a pointer type
 
 The injections `__instance`, `__originalMethod` and `__state` are exceptions. They never count in this check. For an [Infix](patching-infix.md), the same is true for `__originalMember`.
 

@@ -65,7 +65,7 @@ Total(); // Match 3
 
 Let's say one Infix is on the first call and another one is on the second call. The first Infix can skip its call, or it can call `Total` again itself. The second Infix still selects the original second call. When Harmony rebuilds the method, it starts from the original method and runs its transpilers again.
 
-A game update or a transpiler is a different matter. They can change what a position means, and you get no error. So review your targets after an update. If the instructions around your match identify it, a transpiler with `CodeMatcher` and explicit checks is the safer tool.
+A game update or a transpiler is a different matter. They can change which operation a position selects. If the position no longer exists, patching fails. But if it still exists and now points to another operation, Harmony cannot know that, and you get no error. So review your targets after an update. If the instructions around your match identify it, a transpiler with `CodeMatcher` and explicit checks is the safer tool.
 
 ## Literal positions count instructions
 
@@ -77,6 +77,17 @@ for (var i = 0; i < 10; i++)
 This is one instruction that loads the string, and it executes ten times. Position `1` selects every one of those executions. Position `2` is not the second iteration.
 
 A literal matches the compiled value, after the transpilers. The compiler can turn `2 * 3` into one load of `6`, and a common value like `0` can occur in other places. Prefer distinctive values. The [position caveats](#be-careful-with-indices) apply here too.
+
+## Exact targets and generic families
+
+A generic inner method needs a decision. Do you mean one construction of it or all of them?
+
+- `Container<int>.Use` selects only that construction. It does not select `Container<string>.Use`.
+- The member from `Container<>` selects every `Container<T>.Use`. In the same way, a generic method definition selects all constructions of that method.
+
+The declaring type and the method are separate here. If you open the declaring type, you do not open the generic arguments of the method, and the other way around. Harmony rejects other partially open targets that have free parameters.
+
+If you select a whole family, your patch must work at every selected call. `object value` can observe an `int` and a `string`. `ref int value` cannot edit both. `Positions` counts all matches of the family together. At each selected call, the patches for the exact construction and the patches for the family are ordered together. And if the attribute cannot identify a generic overload, pass its `MethodInfo` with manual patching.
 
 ## Generic observation and replacement differ
 
@@ -91,7 +102,7 @@ static int Transform(int result) => result + 1;
 
 ## Inner arguments are already evaluated
 
-For a call `Inner(value)`, Harmony has already evaluated the argument when your Infix runs. A `ref int value` in your patch changes that evaluated argument. It does not change the variable of the outer method. If `Inner` itself takes `ref int value`, your patch and the called method both write to the original storage.
+For a call `Inner(value)`, the argument is already evaluated when your Infix runs. A `ref int value` in your patch changes that evaluated argument. It does not change the variable of the outer method. If `Inner` itself takes `ref int value`, your patch and the called method both write to the original storage.
 
 `[HarmonyOuter]` selects the scope of the outer method. If a name is missing there, Harmony does not fall back to the other scope. A real argument can have the name of an injection, such as `__result`. This is how you inject it in both scopes:
 
@@ -124,40 +135,15 @@ Other state behaves differently. The inner `__state` starts fresh at each execut
 
 ## Persistent state follows one generated execution
 
-`[HarmonyOuter, HarmonyArgument("name", ArgumentMode.Persistent)]` makes a named value survive `await` and `yield`. The page about [iterators and async methods](patching-infix-async.md#keep-your-own-values-across-await-and-yield) shows how to use it. This section lists its limits.
-
-**What you can store.** Persistent state needs an Infix and a value that can be stored on the heap. Ordinary objects and structs work. Pointers, byref-like structs such as `Span<T>` and open generic storage do not. `ref int` is supported, because it refers to the stored `int`. It does not store a managed reference.
-
-**How long a value lives.** That depends on the kind of method:
-
-- In a .NET 11 runtime-async body, one call continues across awaits. Its outer locals and its persistent values survive a suspension. A call that is already in progress finishes with the patches it started with. See [Runtime async in .NET 11](patching-edgecases.md#runtime-async-in-net-11).
-- In a classic state machine, the value follows the generated `MoveNext` body that Harmony recognized. It does not automatically follow calls into lambdas, local functions or the separate cleanup helpers of an iterator.
-- In an ordinary method, the value lives for one call.
-
-**Changing patches while an execution is suspended.**
-
-- If you install a patch after an execution has started, that execution begins with default values the next time it enters the patched body.
-- If you remove persistent patches and install them again, the values start fresh.
-- A compatible rebuild keeps the values of suspended executions.
-- If a replacement patch changes the type of a value, that value starts with the default of the new type the next time it is injected. A patched method that is executing at that moment can finish with its original typed storage.
-
-**Classic async methods.** Harmony adapts the public `AwaitOnCompleted` / `AwaitUnsafeOnCompleted` methods and the completion interfaces of awaiters. It keeps the original builder, the type of the state machine, the task and the way the awaiter handles its result. `Task`, `ValueTask`, async void, pooled `ValueTask` builders and awaiters that only notify have focused test coverage. A custom builder must honor those public contracts, and it must not depend on a specific concrete awaiter type. Harmony rejects extra generic constraints when you patch. Arbitrary custom behavior, or a future compiler that uses a different protocol, is outside of this guarantee. You cannot combine persistent state with an Infix on the suspension or completion bookkeeping of the builder. Select the work around those operations instead.
-
-**Iterators.** An iterator must be a reference type. For the disposal of a synchronous iterator, Harmony adds an ordinary finalizer. You can see it under the internal owner `Harmony.Infix.PersistentState`. Harmony removes it together with the last persistent patch of that body, so do not remove that owner yourself. An async iterator must have `AsyncIteratorMethodBuilder.Complete` calls that Harmony can recognize, also on its disposal path. Harmony rejects a completion layout that it does not recognize.
-
-**Cleanup and memory.** When an execution completes, Harmony releases its references. It does not dispose the objects you stored. An execution that is still suspended keeps its values. A cancellation releases them only when the method actually observes the cancellation and completes. An abandoned enumerator can be collected, even if one of your values refers back to it. But an enumerator that someone keeps and never disposes keeps its values too, and that is intended. Persistent state also adds allocations and an indirection for continuations. So for a value that only needs one call of the body, keep using an ordinary `__var_name` local.
-
-**.NET 3.5.** On the original CLR 2.0 that .NET 3.5 uses, the weak table is a backport. It cannot collect a cycle from a stored value back to its enumerator. Complete those enumerators or dispose them explicitly, or remove their persistent patch. A .NET 3.5 Harmony binary that is hosted by CLR 4 or by a modern Mono uses the native weak table of that runtime and collects normally. On .NET Core and on .NET 5 or later, use the matching CoreCLR build of Harmony. This feature does not make the net35 DLL a substitute for it.
-
-**Older Harmony versions.** Persistent state needs version 4 or later of the format in which Harmony stores its patch information. A runtime-async target needs version 6. An earlier Harmony with Infix support rejects such information before it rebuilds, and older versions also reject the marker on the declaration. This is why the feature is an explicit `ArgumentMode` and not a new attribute property. An older reader could silently ignore a property. The existing loader restrictions still apply. Apply updates from different Harmony assemblies one at a time.
+`[HarmonyOuter, HarmonyArgument("name", ArgumentMode.Persistent)]` makes a named value survive `await` and `yield`. The page about [iterators and async methods](patching-infix-async.md#keep-your-own-values-across-await-and-yield) shows how to use it. Its limits are on that page too: see [rules and limits for persistent values](patching-infix-async.md#rules-and-limits-for-persistent-values).
 
 ## Automatic body selection is opt-in
 
 `[HarmonyInfix(typeof(Helper), "Decide", OuterBody = InfixOuterBody.Auto)]` searches the generated `MoveNext` of a supported iterator or classic async method. For a runtime-async method and for an ordinary method, it searches the declared body. If you patch manually, use `HarmonyMethod.infixOuterBody`. The default is `Declared`.
 
-This choice affects the Infix only. Ordinary patches still target the method that you supply. If the two bodies differ, use separate processors.
+This choice affects the Infix only. Ordinary patches still target the method that you supply. If you patch manually and the two bodies differ, use a separate `PatchProcessor` for each body. An annotated patch class can contain both kinds of patches. Harmony applies each one to its own body.
 
-Inspection and direct unpatching do not redirect either. `GetPatchInfo` or a direct unpatch on the method you see does not reach the generated method. Resolve `MoveNext` with `AccessTools.StateMachineMoveNext(source)` and use that. The processor that installed the patch remembers its target, and `UnpatchAll(owner)` includes generated bodies.
+Inspection and direct unpatching do not redirect either. `GetPatchInfo` or a direct unpatch on the method you see does not reach the generated method. Resolve `MoveNext` with `AccessTools.StateMachineMoveNext(source)` and use that. A manual `PatchProcessor` remembers where it installed its patches, so you can unpatch with that same processor. The class processor of a patch class selects the targets again. `UnpatchAll(owner)` includes generated bodies.
 
 ## Construction has a result, not an incoming object
 
@@ -165,11 +151,24 @@ In `new Widget(NextId())`, `NextId()` runs before your Infix. If you skip the co
 
 The new object is the `__result` of the operation, and there is no incoming `__instance`. If the code that follows needs an object, supply a replacement. The initialization of a base constructor is a `call` and not a `newobj`, so you cannot select it as a construction.
 
+## Operations that you cannot select
+
+An Infix cannot select these operations:
+
+- indirect calls (`calli`)
+- constructor initialization via `call`, such as a `base(...)` call
+- tail calls and varargs calls
+- loading the address of a field
+- writes to a readonly field
+- instance fields of structs
+
+Static fields of structs and reads of readonly fields are supported. Typed pointers and byref-like values work without boxing. C# `delegate*` signatures do not work.
+
 ## Virtual dispatch and exceptions still matter
 
-Select the method that the instruction names. If the instruction names `Base.Draw`, select `Base.Draw`, also when the receiver is a `Derived` at runtime. The call still dispatches to the override of the runtime type, and the Harmony patches of that method still run.
+Select the method that the instruction names. If the instruction names `Base.Draw`, select `Base.Draw`, also when the receiver is a `Derived` at runtime. Harmony keeps the call instruction as it is. A virtual call still dispatches to the override of the runtime type. A direct call such as `base.Draw()` still runs the base implementation. The Harmony patches of the method that the call reaches still run.
 
-Postfixes run after an operation that completed or was skipped. An exception stops the remaining postfixes. A finalizer covers the prefixes, the operation and the postfixes. It can keep, replace or suppress `__exception`. It also runs on success, and then the exception is `null`. If you suppress an exception, the postfixes that it stopped do not run afterwards. And if the operation produced no result, supply one in `__result`.
+Postfixes run after an operation that completed or was skipped. An exception stops the remaining postfixes. A finalizer covers the prefixes, the operation and the postfixes. It can keep, replace or suppress `__exception`. It also runs on success, and then the exception is `null`. If you suppress an exception, the postfixes that it stopped do not run afterwards. If the operation has a result and threw before it produced one, `__result` still holds what it had before the operation. That is the default value, or the value that a prefix put there. Set it if the code that follows needs another value.
 
 The evaluation of the receiver and of the arguments happens before this protection starts. The exception handlers and the finalizers of the outer method still apply. They do not receive an exception that was already caught or suppressed.
 
@@ -184,7 +183,7 @@ static void Finish(Exception __exception)
 }
 ```
 
-Postfixes that return a value only take effect when all of them succeed. Let's say the operation returns `1`, postfix A returns `2` and postfix B throws. A finalizer that suppresses the exception then sees `__result == 1`. Execution continues with `1`, unless the finalizer changes it.
+The value that pass-through postfixes return only becomes the result when all of them succeed. Other effects of a postfix that already ran stay. Let's say the operation returns `1`, postfix A returns `2` and postfix B throws. A finalizer that suppresses the exception then sees `__result == 1`. Execution continues with `1`, unless the finalizer changes it.
 
 ## Indirect-call signatures use a historical convention mapping
 
@@ -193,6 +192,14 @@ An `InlineSignature` describes a `calli` instruction, which is a call through a 
 For historical reasons, it encodes the default **managed** calling convention as `CallingConvention.Winapi`. Here, that value does not mean the default unmanaged convention of the platform. So keep the convention of an operand that Harmony parsed. For a new unmanaged call, specify the actual convention, such as `Cdecl` or `StdCall`. Do not copy `Winapi` from native interop code.
 
 This does not make `calli` a target for an Infix, and it does not remove the import restrictions for function pointers.
+
+## Several copies of Harmony
+
+Some rules concern several copies of Harmony in one process:
+
+- An older Harmony that cannot read the Infix patches of a method refuses to rebuild that method. When the last Infix is removed, the method only has ordinary patches again. This does not make a mod that needs the new API types run with an old Harmony only.
+- If several Harmony assemblies update the same method, apply those updates one at a time. Do not update a method from its own `Prepare` method or its own transpiler.
+- For assemblies with the same name and version, see the next section.
 
 ## Assemblies that look identical to the loader
 

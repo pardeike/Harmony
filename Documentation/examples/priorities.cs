@@ -4,7 +4,7 @@ namespace Priorities
 	using System.Reflection;
 
 	// <foo>
-	class Foo
+	public class Foo
 	{
 		static string Bar() => "secret";
 	}

@@ -2,7 +2,7 @@
 
 <div id="patching"></div>
 
-A finalizer is a method that makes Harmony wrap the original and all other patches in a try/catch block. It can receive a thrown exception and even suppress it or return a different one.
+A finalizer is a method that makes Harmony wrap the prefixes, the original and the postfixes in a try/catch block. It can receive an exception that one of them throws, and it can even suppress it or return a different one.
 
 This is what sets it apart from a postfix. A postfix does not run after an exception. A finalizer always runs, also when a prefix, the original or a postfix throws. That makes it a very good candidate for code that has to run regardless of what happens.
 
@@ -14,7 +14,7 @@ Finalizers are commonly used to:
 
 See the [runtime flow](patching.md#runtime-flow) for how prefixes, postfixes, and finalizers fit together.
 
-Two things decide what your finalizer does. The first is the special parameter `Exception __exception`. It gives you the exception that was thrown, or `null` if everything went well. The second is the return type. A `void` finalizer only observes. A finalizer that returns `Exception` tells Harmony which exception to throw instead. The following sections show each combination.
+Two things decide what your finalizer does. The first is the special parameter `Exception __exception`. It gives you the current exception. For the first finalizer, that is the exception that was thrown, or `null` if everything went well. A later finalizer sees what the finalizers before it left. The second is the return type. A `void` finalizer leaves the exception as it is. A finalizer that returns `Exception` tells Harmony which exception to throw instead. The following sections show each combination.
 
 ## Suppressing any exceptions
 
@@ -26,7 +26,7 @@ With this patch, a call to `MightFail()` returns normally, although the original
 
 ## Observing exceptions
 
-If you only want to know about an exception without altering it, write a `void` finalizer with the parameter `Exception __exception`. That parameter is `null` if no exception occurred. Your finalizer returns nothing, so it does not change the exception.
+If you only want to know about an exception without altering it, write a `void` finalizer with the parameter `Exception __exception`. That parameter is `null` if there is no exception. Your finalizer returns nothing, so it does not change the exception.
 
 [!code-csharp[example](../examples/patching-finalizer.cs?name=observe)]
 
@@ -44,11 +44,11 @@ With this patch, the caller of `MightFail()` gets a `MyException`. Its `InnerExc
 
 A finalizer is the right place for cleanup that must run on success and on failure. Think of it as the `finally` block that the original method does not have.
 
-Keep one thing in mind. Your finalizer can run twice for the same call. That happens when the original succeeds and one of the finalizers then throws. Harmony calls all finalizers again, this time with that exception. So code that releases a resource has to cope with a second call. See [finalizer execution](execution.md#with-finalizer-patches) for the reason.
-
 [!code-csharp[example](../examples/patching-finalizer.cs?name=cleanup)]
 
 The finalizer flushes the writer after each call to `WriteData`, whether the call failed or not. It returns `__exception` unchanged, so a failure still reaches the caller.
+
+![note] Your finalizer can run twice for the same call. That happens when the call had no exception so far, also after a skipped original, and one of the finalizers then throws. Harmony starts the list of finalizers again from the beginning, this time with that exception. Every finalizer that already ran now runs a second time. So code that releases a resource has to cope with a second call. See [finalizer execution](execution.md#with-finalizer-patches) for the reason.
 
 Besides `__exception`, a finalizer can receive the same injected values as a postfix.
 

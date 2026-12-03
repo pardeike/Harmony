@@ -21,6 +21,8 @@
 - name: Infix
 - name: Patch an operation
   href: patching-infix.md
+- name: Arguments and state
+  href: patching-infix-arguments.md
 - name: Iterators and async methods
   href: patching-infix-async.md
 - name: Recipes and instruction edits
@@ -50,6 +52,10 @@
 - name: Extend Harmony
 - name: Host Harmony in a runtime
   href: hosting.md
+- name: Import tokens
+  href: hosting-tokens.md
+- name: Generics under a host
+  href: hosting-generics.md
 - name: Reference guides
 - name: Reflection and logging
   href: utilities.md

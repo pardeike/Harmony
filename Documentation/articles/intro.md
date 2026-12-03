@@ -87,7 +87,9 @@ Let's look at a complete example. This is the original code of some game. `DoSom
 
 [!code-csharp[example](../examples/intro_somegame.cs?name=example)]
 
-Now you patch it with Harmony annotations. The prefix runs before `DoSomething` and sets `isRunning` to true. If `counter` is above 100, the prefix returns false and that skips the original. Otherwise it sets `counter` back to zero. The postfix runs after `DoSomething` and doubles the result:
+Now you patch it with Harmony annotations. The prefix runs before `DoSomething` and sets `isRunning` to true. If `counter` is above 100, the prefix returns false and that skips the original. Otherwise it sets `counter` back to zero. The postfix runs after `DoSomething` and doubles the result.
+
+The patch methods get what they need through parameters with special names. `__instance` is the object that `DoSomething` was called on. `___counter`, with three underscores, is the private field `counter` of that object. `__result` is the return value. The `ref` keyword lets a patch change the value:
 
 [!code-csharp[example](../examples/intro_annotations.cs?name=example)]
 

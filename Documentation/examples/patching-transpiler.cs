@@ -12,7 +12,7 @@ namespace Patching_Transpiler
 		static FieldInfo f_someField = AccessTools.Field(typeof(SomeType), nameof(SomeType.someField));
 		static MethodInfo m_MyExtraMethod = SymbolExtensions.GetMethodInfo(() => Tools.MyExtraMethod());
 
-		// looks for STDFLD someField and inserts CALL MyExtraMethod before it
+		// looks for STFLD someField and inserts CALL MyExtraMethod before it
 		static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
 		{
 			var found = false;
@@ -26,7 +26,7 @@ namespace Patching_Transpiler
 				yield return instruction;
 			}
 			if (found is false)
-				ReportError("Cannot find <Stdfld someField> in OriginalType.OriginalMethod");
+				ReportError("Cannot find <Stfld someField> in OriginalType.OriginalMethod");
 		}
 		// </typical>
 
@@ -46,7 +46,7 @@ namespace Patching_Transpiler
 	{
 		// <caravan>
 		[HarmonyPatch(typeof(Dialog_FormCaravan))]
-		[HarmonyPatch(nameof(Dialog_FormCaravan.CheckForErrors))]
+		[HarmonyPatch("CheckForErrors")]
 		public static class Dialog_FormCaravan_CheckForErrors_Patch
 		{
 			static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)

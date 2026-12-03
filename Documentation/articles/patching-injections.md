@@ -24,7 +24,7 @@ If the original belongs to a value type, including a primitive such as `int` or 
 
 ## __result
 
-To access the return value of the original, add a parameter called **`__result`**. Its type must match the return type of the original or be assignable from it. If you want to **change** the result, declare it by reference, like `ref string __result`.
+To access the return value of the original, add a parameter called **`__result`**. Give it the return type of the original. If that is a reference type, a type that it can be assigned to works too. A value type such as `int` can also be read as `object __result`, but not as an interface. If you want to **change** the result, declare it by reference, like `ref string __result`.
 
 Before the prefixes run, there is no result yet. `__result` then holds the default value of its type, which is `null` for a reference type.
 
@@ -34,13 +34,15 @@ For an async method, `__result` is not the awaited value. It is the awaitable th
 
 Some methods return a reference, for example `ref string`. This is called a **ref return**. With **`__resultRef`** you change the reference itself, not only the value behind it. Declare it as `ref RefResult<T> __resultRef`, where `T` is the type that the reference points to. For a method that returns `ref string`, use `ref RefResult<string> __resultRef`.
 
+`RefResult<T>` is a delegate that returns a reference. Assign one that returns the storage you want the caller to get. If your patch class has a static field `string fallbackName`, a postfix can write `__resultRef = () => ref fallbackName;`. The caller then reads and writes `fallbackName` through the reference it receives.
+
 ## __state
 
 To pass a value from your prefix to your postfix or finalizer, use **`__state`**. Think of it as a local variable that lives for one call of the original. It can be of any type. You set it in the prefix with `ref` or `out`. It only works if the patches that share it are in the same class.
 
 ## ___fields
 
-A parameter name that starts with **three** underscores gives you a field of the instance. `___someField` reads the field `someField`, even if it is private. To write to the field, use the `ref` keyword, like `ref string ___name`.
+A parameter name that starts with **three** underscores gives you a field of the class that the original belongs to. `___someField` reads the field `someField`, even if it is private. For an instance field, Harmony reads it from the instance. A static field works too and needs no instance. To write to the field, use the `ref` keyword, like `ref string ___name`.
 
 A static original has no instance, but you can still ask for an instance field. Harmony then takes the first argument of the original as the instance. The same goes for an injected [delegate](xref:HarmonyLib.HarmonyDelegate) to an instance method. This only works if the first argument can hold the instance:
 

@@ -21,7 +21,7 @@ Most arguments from [Emit()](https://docs.microsoft.com/en-us/dotnet/api/system.
 Some things are restricted:
 
 - Operands of jumps cannot be numeric, use `Label` instead
-- `SignatureHelper` support is experimental at best
+- for a `calli` operand, use an [InlineSignature](#indirect-calls). A `SignatureHelper` does not work
 - You should avoid using indices when referring to local variables
 
 Do **not** call `ILGenerator.Emit()`. It does create IL code, but that part is Harmony's job. Harmony takes the instructions that your transpiler returns and emits them itself. Use the generator only to declare local variables and to define labels. You describe [exception boundaries](#trycatch-boundaries) on the instructions themselves.
@@ -30,7 +30,9 @@ In general, it is best to reuse existing operands for labels and local variables
 
 ## Local variables
 
-The instructions that your transpiler receives contain the local variables of the original, and Harmony does not change these operands. So be prepared for two forms. An instruction can refer to a local variable with a number (like "the 2nd local variable") or with a `LocalBuilder` object. Handle both. If you need a new local variable, call [ILGenerator.DeclareLocal](https://docs.microsoft.com/en-us/dotnet/api/system.reflection.emit.ilgenerator.declarelocal). If you want to use an existing one, copy the operand of an instruction that uses it.
+The instructions that your transpiler receives refer to the local variables of the original. Be prepared for three forms. Usually the operand is a `LocalBuilder` object. It can also be a number (like "the 2nd local variable"), for example when another transpiler created the instruction. And short opcodes such as `ldloc.1` carry the number in the opcode and have no operand at all. For an instruction that loads or stores a local variable, the extension `LocalIndex()` gives you the number in all three forms.
+
+If you need a new local variable, call [ILGenerator.DeclareLocal](https://docs.microsoft.com/en-us/dotnet/api/system.reflection.emit.ilgenerator.declarelocal). If you want to use an existing one, copy the operand of an instruction that uses it. If that instruction has no operand, create your own with `CodeInstruction.LoadLocal(index)` or `CodeInstruction.StoreLocal(index)`.
 
 ## Labels
 
@@ -42,9 +44,13 @@ Every label that a jump uses must be on one of the instructions that you return.
 
 ## Stack depth
 
-Every path that reaches an instruction must arrive there with the same number of items on the evaluation stack. On .NET Core and .NET 5 or later, Harmony checks this when it writes the patched method. If the depths differ, or if an instruction takes more from the stack than the stack holds, patching throws an `InvalidProgramException`. The message names the instruction, the depths and the transpilers. A common cause is a jump after a `dup` that leaves the copy on the stack on one path only.
+Every path that reaches an instruction must arrive there with the same number of items on the evaluation stack. A common mistake is a jump after a `dup` that leaves the copy on the stack on one path only.
 
-Some runtimes accept such IL. Mono accepts a depth difference at a `leave`, because `leave` empties the stack. If you want to leave the decision to the runtime, set `Harmony.ValidateStack = false` or the environment variable `HARMONY_VALIDATE_STACK=0`. When the environment variable is set, it overrides the property. Harmony then sizes the stack for the deepest path, and a runtime that rejects the IL throws its own `InvalidProgramException`.
+Harmony checks this when it writes the method body itself. On .NET Core and .NET 5 or later, that is the normal case. Harmony also checks a body that it exports for a [host](hosting.md), and a runtime-async method in .NET 11. If the depths differ, or if an instruction takes more from the stack than the stack holds, patching throws an `InvalidProgramException`. The message names the instruction and says what is wrong. It can also list the transpilers of the method. That list is a hint, not proof: it comes from the patches of the method that you patched, and it can be incomplete for a generic method under a host.
+
+Do not rely on the check in every situation. Harmony can use another writer that does not check, for example when patch debugging is on for the method. The `net35` and `netstandard2.0` builds of Harmony never check, also on a newer runtime. And if you apply a patch class, for example with `PatchAll`, the error arrives as the inner exception of a `HarmonyException`.
+
+Some runtimes accept such IL. Mono accepts a depth difference at a `leave`, because `leave` empties the stack. If you want to leave the decision to the runtime, set `Harmony.ValidateStack = false` or the environment variable `HARMONY_VALIDATE_STACK=0`. When the environment variable is set to `0`, `1`, `false` or `true`, it overrides the property. Harmony then sizes the stack for the deepest path, and a runtime that rejects the IL throws its own `InvalidProgramException`.
 
 ## Try/catch boundaries
 
@@ -56,7 +62,7 @@ To create, find and compare instructions, Harmony defines a number of [extension
 
 ## Pitfalls
 
-A common error is to remove an instruction that carries labels or exception boundaries. The jump that used the label then has no destination. The opposite error is to copy an instruction. The copy carries the same labels and boundaries, so they now exist twice. Both can produce invalid IL.
+A common error is to remove an instruction that carries labels or exception boundaries. The jump that used the label then has no destination. The opposite error is to copy an instruction with `new CodeInstruction(instruction)`. The copy carries the same labels and boundaries, so they now exist twice. Use `instruction.Clone()` instead. Its copy has no labels and no boundaries. Both can produce invalid IL.
 
 So keep an eye on the `labels` and `blocks` of the instructions you touch. A typical case is that you insert a new instruction in front of an existing one. Decide whether the jumps to that place should reach your new code or the old instruction, and move the labels accordingly. Treat exception boundaries separately. If you move one, you change which code is inside the protected region or the handler.
 

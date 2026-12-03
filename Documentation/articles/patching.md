@@ -9,8 +9,8 @@ A good rule is to choose the smallest patch that does the job. If you only want 
 | I want to… | Start with | Where it applies |
 | --- | --- | --- |
 | Change arguments or skip a method | [Prefix](patching-prefix.md) | Before each call of the method |
-| Read or change a result | [Postfix](patching-postfix.md) | After each call, also when the original was skipped |
-| Clean up on failure or handle an exception | [Finalizer](patching-finalizer.md) | Around the method and all its patches |
+| Read or change a result | [Postfix](patching-postfix.md) | After the original returns, also when a prefix skipped it |
+| Clean up on failure or handle an exception | [Finalizer](patching-finalizer.md) | When a call of the method finishes or throws |
 | Change a selected call, field access, or other operation | [Infix](patching-infix.md) | Only the operations you select inside a method |
 | Rewrite instructions directly | [Transpiler](patching-transpiler.md) | The instructions of the method, when Harmony builds it |
 | Call a copy of an original implementation | [Reverse patch](reverse-patching.md) | A stub method in your own code |
@@ -66,7 +66,7 @@ Harmony combines the target annotations on the class with those on each patch me
 Harmony identifies your patch methods and their helper methods **by name**. If you prefer to name your methods differently, use attributes to tell Harmony what they are:
 
 ```csharp
-[HarmonyPatch(...)]
+[HarmonyPatch(typeof(SomeGameClass), "SomeMethod")]
 class Patch
 {
 	static void Prefix()
@@ -84,23 +84,24 @@ class Patch
 
 If you patch manually, the names of your methods don't matter at all. You get the `MethodInfo` of each patch method yourself, wrap it in a `HarmonyMethod` and pass it to `Patch()`.
 
-![note] Patch methods _must_ be static but you can define them public or private. They cannot be dynamic methods but you can write static patch factory methods that return dynamic methods.
+![note] Patch methods _must_ be static but you can define them public or private. They cannot be dynamic methods but you can write static patch factory methods that return dynamic methods. Harmony calls the factory each time it builds the replacement and uses the method that the factory returns:
 
 ```csharp
-[HarmonyPatch(...)]
+[HarmonyPatch(typeof(SomeGameClass), "SomeMethod")]
 class Patch
 {
-	// the return type of factory methods can be either MethodInfo or DynamicMethod
+	// a factory is static, takes the original as its only argument
+	// and returns either a MethodInfo or a DynamicMethod
 	[HarmonyPrefix]
 	static MethodInfo PrefixFactory(MethodBase originalMethod)
 	{
-		// return an instance of MethodInfo or an instance of DynamicMethod
+		// choose or create the prefix for this original
+		return AccessTools.Method(typeof(Patch), nameof(MyPrefix));
 	}
 
-	[HarmonyPostfix]
-	static MethodInfo PostfixFactory(MethodBase originalMethod)
+	static void MyPrefix()
 	{
-		// return an instance of MethodInfo or an instance of DynamicMethod
+		// the prefix that the factory returns
 	}
 }
 ```
@@ -139,7 +140,7 @@ A transpiler changes the IL instructions of the original method. Use it in the a
 
 ### Finalizer
 
-A finalizer is a method that executes after all postfixes. Harmony wraps the original method, all prefixes and all postfixes in try/catch logic. It then calls the finalizer either with `null` (no exception) or with the exception that occurred. It is commonly used to:
+A finalizer is a method that executes when the prefixes, the original and the postfixes have finished, or when one of them throws. Harmony wraps the original method, all prefixes and all postfixes in try/catch logic. It then calls the finalizer either with `null` (no exception) or with the exception that occurred. It is commonly used to:
 
 - run cleanup code on success and on failure
 - handle exceptions and suppress them

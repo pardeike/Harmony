@@ -14,7 +14,7 @@ A typical patch consists of a class with annotations that looks like this:
 
 [!code-csharp[example](../examples/annotations_basic.cs?name=example)]
 
-The annotations on the class give Harmony enough information to find the original method. Inside the class, you define any combination of **Prefix**, **Postfix**, **Finalizer** or **Transpiler** methods. Harmony finds them by their names. If you annotate those methods, you can give them other names.
+The annotations on the class give Harmony enough information to find the original method. Inside the class, you define any combination of **Prefix**, **Postfix**, **Finalizer** or **Transpiler** methods. Harmony finds them by their names. If you want another name, annotate the method with its patch type. For example, `[HarmonyPostfix]` makes a method called `LogResult` a postfix.
 
 ### Patch classes
 
@@ -61,7 +61,7 @@ Each basic annotation defines one aspect of your original method. You combine th
 **Method Type annotation**
 
 ```csharp
-// Defines the type (Method, Getter, Setter, Constructor) to be patched
+// Defines the type (Normal, Getter, Setter, Constructor ...) to be patched
 [HarmonyPatch(MethodType methodType)]
 ```
 
@@ -168,7 +168,7 @@ To patch a method with a generic signature, you have to patch a specific version
 
 #### Patching multiple methods
 
-If you want to apply one patch to many methods and still use annotations, combine them with `TargetMethod()` or `TargetMethods()`. The following patch class adds a prefix to every method that matches. The prefix uses `__args` and `__originalMethod` to handle all of them with the same code:
+If you want to apply one patch to many methods and still use annotations, add `TargetMethods()` to your patch class and return the methods that you want to patch. The class then only has an empty `[HarmonyPatch]`, because the method names come from `TargetMethods()`. In the example, `someAssembly` stands for the assembly that you want to search. The following patch class adds a prefix to every method that matches. The prefix uses `__args` and `__originalMethod` to handle all of them with the same code:
 
 [!code-csharp[example](../examples/annotations_multiple.cs?name=example)]
 

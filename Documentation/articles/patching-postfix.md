@@ -13,7 +13,7 @@ See the [runtime flow](patching.md#runtime-flow) for how prefixes, postfixes, an
 
 ## Reading or changing the result
 
-When a postfix runs, the result already exists. It comes from the original, or from the prefix that skipped the original. If a prefix skips the original and sets no result, you get the default value of the return type. To read the result, add a parameter called `__result` to your postfix. To change it, declare that parameter with `ref`. Its type must match the return type of the original or be assignable from it.
+When a postfix runs, the result already exists. It comes from the original, or from the prefix that skipped the original. If a prefix skips the original and no prefix sets a result, you get the default value of the return type. To read the result, add a parameter called `__result` to your postfix and give it the return type of the original. To change it, declare that parameter with `ref`. If the original returns `string`, that is `string __result` to read and `ref string __result` to change.
 
 [!code-csharp[example](../examples/patching-postfix.cs?name=result)]
 

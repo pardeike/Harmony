@@ -6,7 +6,7 @@ An Infix puts a prefix, a postfix or a finalizer around an operation. Some chang
 
 You can use both on the same method, so it helps to know the order. The transpilers run first, in their usual order. An Infix selects its operation from their finished output, and only then inserts its own code. Even a transpiler with `Priority.Last` runs before every Infix.
 
-All examples on this page are compiled and tested. They use a small class `Probe` with a few static methods: `Tick()`, `Before()`, `After()`, `Replacement()`, `Enter()` and `Exit()`. Each of them takes no arguments, returns nothing and records its name. Two helpers keep the recipes short. `Recipes.Method(name)` finds a method of `Probe`, and `Recipes.Call(name)` creates the instruction that calls it.
+All examples on this page are compiled and tested. They come from [one example file](https://github.com/pardeike/Harmony/blob/v3/Documentation/examples/patching-infix-authoring.cs), which you can add to a project to run them. They use a small class `Probe` with a few static methods: `Tick()`, `Before()`, `After()`, `Replacement()`, `Enter()` and `Exit()`. Each of them takes no arguments, returns nothing and records its name. Two helpers keep the recipes short. `Recipes.Method(name)` finds a method of `Probe`, and `Recipes.Call(name)` creates the instruction that calls it.
 
 ## Scope of these examples
 
@@ -18,7 +18,14 @@ Such bodies need more care. You have to keep the exception regions, the branch d
 
 ## Insert before and after a match
 
-This recipe surrounds the first call to `Tick` with a call to `Before` and a call to `After`. Take a method `ThreeCalls` that calls `Tick` three times. Without the transpiler, a call to it records `tick, tick, tick`. With the transpiler, it records `before, tick, after, tick, tick`:
+This recipe surrounds the first call to `Tick` with a call to `Before` and a call to `After`. Take the method `Probe.ThreeCalls`, which calls `Tick` three times. Without the transpiler, a call to it records `tick, tick, tick` in `Probe.Events`. To try the recipe, apply it to that method:
+
+```csharp
+harmony.Patch(Recipes.Method(nameof(Probe.ThreeCalls)),
+	transpiler: new HarmonyMethod(typeof(Recipes), nameof(Recipes.AroundFirst)));
+```
+
+After that, a call records `before, tick, after, tick, tick`. This is the transpiler:
 
 [!code-csharp[around](../examples/patching-infix-authoring.cs?name=around)]
 

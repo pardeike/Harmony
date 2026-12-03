@@ -28,6 +28,7 @@ namespace Execution_Without
 			if (run) run = Prefix2();
 			SimplePrefix3(arguments);
 			SimplePrefix4(arguments);
+			// Prefix5 returns void, but its ref parameters could affect the original
 			if (run) Prefix5(ref someArgument, ref result);
 			// ...
 
@@ -51,7 +52,7 @@ namespace Execution_Without
 		static bool Prefix2() => true;
 		static void SimplePrefix3(params object[] arguments) { }
 		static void SimplePrefix4(params object[] arguments) { }
-		static bool Prefix5(ref int i, ref R r) => true;
+		static void Prefix5(ref int i, ref R r) { }
 		static R ModifiedOriginal(params object[] arguments) => null;
 		static void Postfix1(ref R r) { }
 		static R Postfix2(R r, params object[] arguments) => r;

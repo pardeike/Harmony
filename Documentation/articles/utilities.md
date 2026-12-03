@@ -19,7 +19,7 @@ public static Type Inner(Type type, string name)
 public static Type FirstInner(Type type, Func<Type, bool> predicate)
 ```
 
-You don't have to think about binding flags with these methods. They find a member regardless of whether it is public or private, static or not.
+You don't have to think about binding flags with these methods. They find a member regardless of whether it is public or private, static or not. There is one exception. `Constructor` only finds a static constructor if you pass `searchForStatic: true`.
 
 One more method needs an explanation. `AccessTools.GetOutsideCaller()` returns the first visible method on the call stack that is outside of the current Harmony assembly. It compares assemblies, not namespaces. So it does not skip your code just because you use the `HarmonyLib` namespace. It can also return a method without a declaring type, such as a dynamic method.
 
@@ -60,11 +60,11 @@ public static void IterateProperties(object source, Action<Traverse> action)
 public static void IterateProperties(object source, object target, Action<Traverse, Traverse> action)
 ```
 
-Example:
+In the following example, `Foo` has a private factory method `MakeFoo`. The first line starts at the type and calls that method to get an instance. The second line starts at the instance, follows its private property `MyBar` and writes the static field `secret`. After that, `GetSecret()` returns the new value in uppercase:
 
 [!code-csharp[example](../examples/utilities.cs?name=example)]
 
-Most fields, properties and methods in that class hierarchy are private, but `Traverse` reaches all of them. It works with static members too and it caches its lookups. It also has built-in null protection. If one step in the chain meets `null`, `Traverse` passes `null` on as the result.
+Most fields, properties and methods in that class hierarchy are private, but `Traverse` reaches all of them. It works with static members too and it caches its lookups. It also has built-in null protection. If one step in the chain meets `null`, `Traverse` passes `null` on, and `GetValue()` returns `null`. The typed `GetValue<T>()` then returns the default of `T`, for example `0` for an `int`.
 
 ### FileLog
 
@@ -75,7 +75,7 @@ public static void Log(string str)
 // Appends str to the log, creating it if needed. The default is harmony.log.txt on the desktop.
 
 public static void Reset()
-// Deletes the log file.
+// Deletes harmony.log.txt on your Desktop, also when you log to another path.
 
 public static unsafe void LogBytes(long ptr, int len)
 // Same as Log(string str) but logs a hex dump and MD5 hash.
@@ -83,4 +83,4 @@ public static unsafe void LogBytes(long ptr, int len)
 
 #### Environment Variables
 
-See [Controlling FileLog with Environment Variables](basics.md#controlling-filelog-with-environment-variables) for all Harmony environment variables, including `HARMONY_DEBUG`, `HARMONY_NO_LOG`, and `HARMONY_LOG_FILE`.
+See [Controlling FileLog with Environment Variables](basics.md#controlling-filelog-with-environment-variables) for `HARMONY_DEBUG`, `HARMONY_NO_LOG` and `HARMONY_LOG_FILE`. `HARMONY_VALIDATE_STACK` is explained under [stack depth](patching-transpiler-codes.md#stack-depth).

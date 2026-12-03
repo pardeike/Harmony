@@ -46,6 +46,8 @@ Technical accuracy is mandatory. But not every technical detail belongs in the m
 
 - Advanced contracts, compatibility rules, implementation details, unusual interactions and exhaustive restrictions are fine print. Put fine print in a section at the end of the page, or on a reference page such as the edge cases page. Link to it from the main explanation.
 - If the easier style makes a page too long, split the page. Keep the old anchors on the old page, each with a short pointer to the new page.
+- A guide teaches one feature from start to end. Keep its text below about 2,000 words, not counting code.
+- A reference page, such as the limits, the edge cases or a list of rules, can be longer, because the reader jumps to one section. On a reference page, each section must stand on its own.
 - Do not remove useful technical information to make a page shorter.
 - Keep each condition, exception and hedge exact. "Might get inlined" must not become "is inlined".
 

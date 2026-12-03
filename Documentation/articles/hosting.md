@@ -11,7 +11,7 @@ Some runtimes can replace the body of a method themselves, for example through h
 - Harmony still builds the patched method. It applies the transpilers, adds the calls to the patch methods, sorts the patches and checks the injections.
 - The host supplies the body of the method without Harmony's patches. This page calls that body the **baseline**. The host also creates the metadata tokens that the new body needs, and it installs the result.
 
-![note] Read this page if you maintain a runtime, a game engine, a mod loader or a profiler. If you write patches, you do not need it, with one exception. If you patch a generic method that a host owns, read the [rules for generic patch methods](#generic-callbacks).
+![note] Read this page if you maintain a runtime, a game engine, a mod loader or a profiler. If you write patches, you do not need it, with one exception. If you patch a generic method that a host owns, read the [rules for generic patch methods](hosting-generics.md#generic-patch-methods).
 
 ## What a host controls
 
@@ -25,17 +25,23 @@ A host has up to three parts: an eligibility check, a baseline reader and an ins
 
 [!code-csharp[host](../examples/hosting.cs?name=host)]
 
-The example is not complete on its own. It needs two things from you. The first is a baseline reader. It must read from the input of your pipeline or from the original assembly image, and never from a body that was installed. The second is an implementation of `MyRuntime` that creates real metadata tokens and installs bytes. These operations are specific to your runtime, so the example cannot provide them.
+The example is not complete on its own. It needs two things from you. The first is a baseline reader. It must read from the input of your pipeline or from the original assembly image, and never from a body that was installed. The second is an implementation of `MyRuntime` that creates real metadata tokens and installs bytes. These operations are specific to your runtime, so the example cannot provide them. The class `MyRuntime` is shown on the page [Import tokens](hosting-tokens.md#what-the-importer-receives).
+
+With both in place, an ordinary patch goes through your host. Take this method and its patch:
+
+[!code-csharp[patch](../examples/hosting.cs?name=patch)]
+
+First register your host with `MyHost.Register(runtime, readBaseline)`, and let your eligibility check accept `Game.Score`. Then apply the patch as usual, for example with `harmony.CreateClassProcessor(typeof(ScorePatch)).Patch()`. Harmony builds the patched body and your installer installs it. After that, `new Game().Score(10)` returns `11`.
 
 If you leave a part out, it keeps its default. Without an eligibility check, the host owns no methods. Without a baseline reader, Harmony reads the body with reflection. Without an installer, Harmony uses the detour. Passing `null` registers nothing, and it does not remove a delegate that is already registered. A second non-null registration of the same part throws an `InvalidOperationException`.
 
-Harmony remembers for each method which installer it uses. This page calls that retained choice a **pin**. As soon as Harmony has pinned one method to the host, you cannot add another part. Harmony throws an `InvalidOperationException`:
+When Harmony patches a method for the first time, it remembers whether the host accepted it. This page calls that retained choice a **pin**. As soon as one method is pinned to the host, you cannot add another part. This is also true if you only registered an eligibility check, so that the accepted method still uses the detour. Harmony throws an `InvalidOperationException`:
 
 ```text
 Method-body patching parts cannot be registered after a host-owned target has been pinned.
 ```
 
-Methods that are pinned to the detour do not prevent a registration, but they keep the detour. To avoid a host that is only partly configured, register all parts before you patch.
+Methods that the host declined do not prevent a registration, but they keep the detour. To avoid a host that is only partly configured, register all parts before you patch.
 
 ### Eligibility
 
@@ -44,7 +50,7 @@ The eligibility check answers one question: can your runtime replace the body of
 For generic methods, the question depends on your setup:
 
 - If you have an installer and the method is a closed generic method, Harmony asks about its fully open definition. It does not ask about the closed instantiation.
-- A partially open method is different. Harmony asks about it, and it throws a `NotSupportedException` if the host accepts it. The message starts with `Definition-wide installation requires the fully open generic definition: `.
+- A partially open method is different. If you have an installer, Harmony asks about the method itself, and it throws a `NotSupportedException` if the host accepts it. The message starts with `Definition-wide installation requires the fully open generic definition: `.
 - If you have no installer, Harmony can ask about a closed instantiation directly. Generic methods then keep the ordinary detour behavior.
 
 If the eligibility check throws, the patch attempt fails and Harmony creates no pin.
@@ -82,64 +88,17 @@ The installer must not call patch, unpatch, reverse patch or rebuild operations.
 
 ## Import tokens
 
-A method body refers to types, methods, fields and strings by metadata tokens, and a token is valid in one module only. So when Harmony writes a body, it asks your importer for the token of each value. Your runtime implements the importer and the installation with its own metadata APIs:
+A method body refers to types, methods, fields and strings by metadata tokens, and a token is valid in one module only. So when Harmony writes a body, it asks your importer for the token of each value. The importer returns a token that is valid in the module of the installation, or `0` if it cannot bind the value. For a call that the importer refuses, Harmony can offer a **stand-in**. That is another method with the same signature that forwards the call.
 
-[!code-csharp[runtime](../examples/hosting.cs?name=runtime)]
+The page [Import tokens](hosting-tokens.md) lists the values that your importer receives.
 
-The body writer passes the following values to the importer. Return a token that is valid in the module of the installation. Return `0` if the value, or a dependency that it needs, cannot be bound.
+<div id="refused-calls-and-stand-ins"></div>
 
-| Value | Meaning |
-| --- | --- |
-| `Type` | A type token, including arrays, pointers, and constructed generic types. |
-| `MethodBase` | A method or constructor, possibly a `DynamicMethod`. |
-| `FieldInfo` | A field. |
-| `string` | A string literal. |
-| `byte[]` | A standalone signature for locals or `calli`, already containing imported tokens. |
-| `KeyValuePair<Type, bool>` with `true` | A generic definition instantiated over its own type parameters. |
-| `KeyValuePair<MemberInfo, bool>` with `true` | A member on its self-instantiated declaring type, or a generic method instantiated over its own parameters. |
+If your importer cannot supply a token for a call, see [refused calls and stand-ins](hosting-tokens.md#refused-calls-and-stand-ins).
 
-The last two rows are markers. They occur in bodies that cover a whole generic definition. A bare member keeps its ordinary metadata meaning. For the member marker, do this:
+<div id="access-checks"></div>
 
-- Use the signature of the definition.
-- If the declaring type is a generic definition, emit a MemberRef. Its parent is the TypeSpec of that type, instantiated over its own type parameters.
-- For a generic method, emit a MethodSpec too. A generic method definition uses its own parameters. A method that is already constructed keeps its arguments.
-
-Check all dependencies that a value references, including the types in its signature and the arguments of constructed generics. It is not enough to check the assembly of the member itself. The example rejects members of a collectible assembly before it creates a token. Your runtime implementation must also reject the dependencies that its module cannot reference.
-
-### Refused calls and stand-ins
-
-Your importer refuses a value by returning `0`. For a refused call, Harmony tries to help. If the called method is static and has no open generic parameters, Harmony offers a **stand-in**. That is another method with the same signature that forwards the call through a delegate. This includes calls to patch methods that are a `DynamicMethod`.
-
-Harmony offers a stand-in in two steps:
-
-1. The first stand-in is collectible. It stays alive as long as its patch method is alive. If your host imports a patch method directly, the host owns the lifetime of that patch method.
-2. If your module cannot reference a collectible assembly, return `0` for that stand-in too. Harmony then offers a permanent stand-in that stays for the lifetime of the process.
-
-Permanent stand-ins are reused where that is possible:
-
-- The permanent stand-ins for generated closed helpers reuse one delegate field for each combination of original, helper site and signature. A successful installation updates that field. A failed installation keeps the previous delegate. Older bodies that call the same stand-in also see the delegate of the latest successful installation.
-- An ordinary patch method that comes from reflection is identified by its module, its metadata token, its declaring type and its method arguments.
-- Unrelated dynamic methods keep separate permanent stand-ins.
-
-So the number of stand-ins for closed helpers is bounded by the distinct combinations of original, site and signature. It does not grow with the number of rebuilds. New dynamic patch methods still add permanent entries, and unpatching does not unload permanent assemblies.
-
-Some things cannot have a delegate stand-in:
-
-- Generated open generic helpers. If the importer refuses such a helper, Harmony offers a permanent assembly that contains its generic context. These assemblies can accumulate across rebuilds. A permanent helper cannot reference a collectible dependency. Harmony rejects that case and names the dependency.
-- Other open generic patch methods. They must bind directly.
-- A method operand of `ldtoken`, `ldftn` or `ldvirtftn`. A forwarding method would change the identity of the method, so the export fails if the importer refuses such an operand.
-
-Other refusals that Harmony does not support fail the export too.
-
-Generating generic helpers needs a runtime that supports a collectible `AssemblyLoadContext`. On .NET Framework and Mono, `Patch()` refuses an Infix patch on a generic method definition. It throws a `HarmonyException` whose inner `NotSupportedException` names this requirement. This happens before the installation, and Harmony does not record the patch.
-
-If your host resolves assemblies by name, it must resolve the `HarmonyDynamicMethod_*` stand-ins and the `HarmonyGenerated_*` permanent helpers. It must also resolve the assemblies of the patch methods and all other dependencies of the body. If assembly names overlap, preserve the exact identities that are loaded.
-
-### Access checks
-
-The runtime still checks access for the calls in an installed body. A host that uses hot reload or ReJIT must account for two things: private patch methods, and Harmony's internal `GenericFamily` helpers for guards and conversions. Public patch methods alone do not solve the access to those internal helpers.
-
-The module host in the tests emits `IgnoresAccessChecksTo` attributes for its references. The hot reload tests run in an assembly that is a friend of Harmony, and they use patch methods that their originals can access. So those tests do not prove that an arbitrary application module can call private patch methods or internal helpers. The host runtime or the target module needs a suitable mechanism to ignore those access checks.
+For private patch methods and Harmony's internal helpers, see [access checks](hosting-tokens.md#access-checks).
 
 ## What patch authors notice
 
@@ -150,49 +109,26 @@ The patch API keeps its method signatures. With a host, these results and limits
 - For a constructor that is installed through a generic family, `Patch()` returns `null`, whether the constructor is open or closed.
 - For all other methods, `Patch()` returns the generated callable replacement.
 - Stack frames in an installed body name the original method. `Harmony.GetOriginalMethod` returns that method unchanged.
-- Reverse patches into generic methods that the host owns are not supported, including closed instantiations. Harmony rejects them with a `NotSupportedException` before it pins anything. The message starts with `Reverse patches into host-owned generic targets are not supported: `, followed by the description of the method.
+- A reverse patch is not supported if its stub is a generic method that the host owns. That includes closed instantiations and methods of generic types. Harmony rejects it with a `NotSupportedException` before it pins anything. The message starts with `Reverse patches into host-owned generic targets are not supported: `, followed by the description of the stub.
 
 ## Generics under a host
 
 If you have an installer and accept a generic definition, Harmony installs one body for the whole family of that definition. A prefix, postfix or finalizer on a closed instantiation runs in that body, behind a check for the exact type arguments.
 
-An instantiation that has a transpiler or an Infix patch needs more. It gets its own closed helper body. Harmony builds that helper from the patches of the definition and the patches of the instantiation. The body of the definition calls the helper behind the check for that instantiation. As a result, the transpilers of the definition also run on closed IL, and they must tolerate types and operands that are already substituted.
-
-The call to the helper adds one stack frame: caller, definition body, helper. Code that inspects the stack or depends on its caller can observe that. For its own stack frame helpers, Harmony maps the helper back to the instantiation. In the patch methods of an instantiation, `__originalMethod` is that instantiation. `__state` stays separate for each patch class and each method that the patch was applied to, also inside a closed helper.
-
-Harmony orders the patches of the definition and of the instantiation together. Within each patch type, the existing sorter for priority and before/after merges both. Their indices can interleave, so the patches of the definition do not always come first. If priority and index are equal, the patch of the definition runs first, whichever member started the rebuild.
-
-Removing works in the other direction. When you remove the last transpiler or Infix patch of an instantiation, that instantiation returns to the guarded body of the family. When you remove persistent Infix state, Harmony also removes the slots it kept and the hook for their disposal.
-
-`MethodBodyPatching.Instantiations(definition)` lists the closed instantiations that are pinned, including the one that is being installed. A host can compile them after it has written the definition. An instantiation that nobody uses may be compiled only at its first call. So instructions that are invalid for that instantiation can fail after `Patch()` has returned.
-
-Two things fail early. A member operand that uses a generic parameter from outside of the family fails before the installation. And if a sibling instantiation already uses the detour, a new closed method keeps the detour too. A definition that the host accepts cannot join a family that the detour holds, so Harmony reports a conflict.
+The page [Generics under a host](hosting-generics.md) explains how this works, in which order the patches run and what fails.
 
 <div id="generic-callbacks"></div>
+<div id="generic-patch-methods"></div>
 
-### Generic patch methods
-
-This section is for patch authors too.
-
-If your prefix, postfix or finalizer is generic, apply its generic method definition. It must declare exactly as many generic parameters as the original has in total. Harmony assigns the parameters of the declaring type first and then the parameters of the method. On a closed original, it uses the type arguments of that instantiation. `MakeGenericMethod` also enforces the constraints of your patch method.
-
-For an original that is installed through a definition, Harmony rejects two things: a generic patch method that you constructed yourself, and a patch method on a constructed generic patch class. The reason is how Harmony shares its patch information. It stores a patch method by module and token, and that cannot keep fixed type arguments. If you want a fixed instantiation of your patch method on purpose, use a patch factory. Harmony runs the factory again at each rebuild and keeps the concrete method that it returns.
-
-Injections follow the same idea:
-
-- An injection in a patch on the definition must match the open type, or it must accept every type that the constraints guarantee. An injection of type `object` remains supported where the value can be represented as an object. A closed injection such as `string value` cannot take a `T value` without constraints. The [unchecked reference option](patching-injections.md#unchecked-reference-binding) does not bypass this guarantee.
-- A patch on an instantiation is checked against the closed types, for its injections and for its pass-through results. `ref` injections keep the original address. Pointers and byref-like values keep their storage.
-- Harmony currently rejects function pointer signatures in a generic family before it installs anything.
-
-Transpilers stay what they are: functions that run when Harmony builds the method. Infix patch methods stay non-generic. The helpers that Harmony generates for an Infix can carry the generic context of the outer method.
+If you write a generic patch method for such an original, read the [rules for generic patch methods](hosting-generics.md#generic-patch-methods).
 
 ## When the baseline changes
 
 Your runtime can rewrite a method for its own reasons, and then the baseline of that method changes. Tell Harmony with `MethodBodyPatching.Rebuild(method)`, outside of an installation. Harmony reads the new baseline and builds the method again from the patches that it has published. For the definition of a family, this also works when only its instantiations have patches.
 
-Reverse patches rebuild from their active recipe. That includes stand-ins that use the default detour. A successful ordinary installation supersedes that recipe, and a failed installation preserves it. If another copy of Harmony that takes part installs a new reverse patch, the former copy refuses to rebuild that foreign recipe.
+To rebuild a reverse patch, pass its stub to `Rebuild`. This also works for a stub that uses the default detour. Harmony copies the original again with the transpilers that it saved when you applied the reverse patch. A successful ordinary installation on the stub replaces what it saved, and a failed installation keeps it. If another copy of Harmony applied the reverse patch that is active now, this copy refuses to rebuild it.
 
-A pin that has neither patches nor an active recipe cannot rebuild. Harmony throws an `InvalidOperationException` that starts with `Harmony has no rebuild information for `.
+A method that never had a successful installation can still be pinned, for example after a failed first attempt. Such a pin cannot rebuild. Harmony throws an `InvalidOperationException` that starts with `Harmony has no rebuild information for `. After a successful installation, you can rebuild the method, also when you have removed its last patch.
 
 ## Reference hosts
 

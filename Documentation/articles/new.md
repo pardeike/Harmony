@@ -22,7 +22,7 @@ The code of an iterator or an async method usually runs in a method that the com
 - `ArgumentMode.Captured` gives you the live variables that the compiler captured.
 - `ArgumentMode.Persistent` keeps a value of your patch across suspensions, for one execution.
 
-Read [Iterators and async methods](patching-infix-async.md) to see how this works. The [limits](patching-infix-limits.md#persistent-state-follows-one-generated-execution) list the supported compiler protocols and the cleanup rules.
+Read [Iterators and async methods](patching-infix-async.md) to see how this works. The [limits](patching-infix-async.md#rules-and-limits-for-persistent-values) list the supported compiler protocols and the cleanup rules.
 
 ## .NET 11 support
 
@@ -36,7 +36,7 @@ Harmony 3 looks at the parameters of your patch methods at the moment you apply 
 
 This one is for you if you maintain a runtime, a game engine or a mod loader. Normally, Harmony redirects each call of an original to the patched copy that it has built. This redirect is called a detour. A runtime that can replace method bodies can now install Harmony's patched body itself and needs no detour. For that, the runtime registers up to three parts with `MethodBodyPatching`: a check that says which methods it accepts, a reader for the unpatched method body and an installer. With an installer, a generic definition that the runtime accepts gets one body for all instantiations. Methods that it declines keep the detour.
 
-Read [how to host Harmony](hosting.md) for the complete contract. If you write patches for a generic method under such a host, read the [rules for generic patch methods](hosting.md#generic-callbacks).
+Read [how to host Harmony](hosting.md) for the complete contract. If you write patches for a generic method under such a host, read the [rules for generic patch methods](hosting-generics.md#generic-patch-methods).
 
 ## Runtime detection
 
@@ -48,7 +48,7 @@ Read [how to host Harmony](hosting.md) for the complete contract. If you write p
 
 ## Stack validation
 
-A transpiler can produce IL where two paths reach the same instruction with different stack depths. On .NET Core and .NET 5 or later, Harmony now rejects such a patched method. Some runtimes accept such IL. For them, `Harmony.ValidateStack` and the environment variable `HARMONY_VALIDATE_STACK` turn this check off. See [stack depth](patching-transpiler-codes.md#stack-depth).
+A transpiler can produce IL where two paths reach the same instruction with different stack depths. On .NET Core and .NET 5 or later, Harmony normally writes the method body itself. When it does, it now rejects such a patched method. Some runtimes accept such IL. For them, `Harmony.ValidateStack = false` or the environment variable `HARMONY_VALIDATE_STACK=0` turns this check off. See [stack depth](patching-transpiler-codes.md#stack-depth).
 
 ## Earlier: Harmony 2
 
