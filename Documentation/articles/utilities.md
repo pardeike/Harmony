@@ -6,7 +6,9 @@ Harmony comes with a few helpers that make the daily work of a patch author easi
 
 ### AccessTools
 
-To simplify reflection, Harmony has a helper class called `AccessTools`. Here are the most commonly used members:
+To simplify reflection, Harmony has a helper class called `AccessTools`. Suppose you need the private game method `Foo.Bar()` for a patch. `AccessTools.Method(typeof(Foo), "Bar")` gives you the `MethodInfo` to pass to `harmony.Patch`. You can see this kind of lookup in [a patch that chooses its original in code](patching-auxiliary.md#targetmethod).
+
+Here are the most commonly used members:
 
 ```csharp
 public static readonly BindingFlags all
@@ -68,7 +70,9 @@ Most fields, properties and methods in that class hierarchy are private, but `Tr
 
 ### FileLog
 
-For quick and simple logging, Harmony has a class called `FileLog`. Here are its most commonly used methods:
+For quick logging, use `FileLog`. In the [damage logging example](annotations.md#annotations), the postfix calls `FileLog.Log` after the game changes a player's health. With the default log settings, calling `TakeDamage(30)` on a new player adds the line `damage 30, health is now 70` to `harmony.log.txt` on the desktop.
+
+Here are the most commonly used methods:
 
 ```csharp
 public static void Log(string str)
@@ -81,6 +85,6 @@ public static unsafe void LogBytes(long ptr, int len)
 // Same as Log(string str) but logs a hex dump and MD5 hash.
 ```
 
-#### Environment Variables
+#### Environment variables
 
 See [Controlling FileLog with Environment Variables](basics.md#controlling-filelog-with-environment-variables) for `HARMONY_DEBUG`, `HARMONY_NO_LOG` and `HARMONY_LOG_FILE`. `HARMONY_VALIDATE_STACK` is explained under [stack depth](patching-transpiler-codes.md#stack-depth).

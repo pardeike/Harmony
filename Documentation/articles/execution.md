@@ -42,4 +42,6 @@ As soon as a method has a finalizer, Harmony adds try/catch handling around the 
 
 Look at the `catch` block. Harmony calls the finalizers there if an exception arrives before all of them have finished. That is how it guarantees that they run, also when the original throws. In the `catch` block, Harmony ignores an exception that a finalizer throws and continues with the next finalizer.
 
-This has one side effect. If no exception occurred so far and a finalizer then throws, the `catch` block starts the list of finalizers again from the beginning. Those that already ran now run a second time. So write your finalizer in a way that tolerates this.
+![note] If a finalizer throws on the success path, Harmony starts the list of finalizers again from the beginning in the `catch` block. Write your finalizer so it can run twice in one call.
+
+[note]: ../images/note.png

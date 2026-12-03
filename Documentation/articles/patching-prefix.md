@@ -6,7 +6,7 @@ A prefix is a method that is executed before the original method. It is commonly
 
 - access and edit the arguments of the original method
 - set the result of the original method
-- skip the original method and prefixes that alter its input/result
+- skip the original method and later prefixes that could alter its input/result
 - set custom state that can be recalled in the postfix
 
 See the [runtime flow](patching.md#runtime-flow) for how prefixes, postfixes, and finalizers fit together.
@@ -23,7 +23,7 @@ Arguments are not the only thing you can get this way. The page [Injected values
 
 ## Changing the result and skipping the original
 
-A prefix runs before the original, so there is no result yet. But the prefix can supply one. Add `ref __result` to its parameters and assign your value. Give it the return type of the original, for example `ref string __result` if the original returns `string`.
+When a prefix runs, the original has not set a result. Your prefix can supply one. Add a parameter named `__result` with `ref` and give it the return type of the original. If the original returns `string`, declare that parameter as `ref string __result`. Assign your value to it.
 
 Setting the result is only half of the work. If the original still runs, it overwrites your value. So you have to skip the original too. To do that, give your prefix the return type `bool`. If it returns `false`, Harmony skips the original. If it returns `true`, the prefixes after yours decide whether the original runs.
 

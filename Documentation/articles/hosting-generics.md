@@ -14,7 +14,7 @@ The call to the helper adds one stack frame: caller, definition body, helper. Co
 
 Harmony orders the patches of the definition and of the instantiation together. Within each patch type, the existing sorter for priority and before/after merges both. Their indices can interleave, so the patches of the definition do not always come first. If priority and index are equal, the patch of the definition runs first, unless a before/after rule says otherwise. It does not matter which member started the rebuild. One rule stays above all of this: postfixes that return `void` run before all pass-through postfixes.
 
-Removing works in the other direction. When you remove the last transpiler or Infix patch of an instantiation, that instantiation returns to the guarded body of the family. When you remove persistent Infix state, Harmony also removes the slots it kept and the hook for their disposal. If another original still uses the same disposal method, the hook stays.
+When you remove the last transpiler or Infix patch of an instantiation, that instantiation returns to the guarded body of the family. If the rebuilt method no longer needs persistent Infix storage, Harmony clears the stored slots for that method. For an iterator with a disposal hook, Harmony removes the hook when no other patched method still needs it.
 
 `MethodBodyPatching.Instantiations(definition)` lists the closed instantiations that are pinned, including the one that is being installed. A host can compile them after it has written the definition. An instantiation that nobody uses may be compiled only at its first call. So instructions that are invalid for that instantiation can fail after `Patch()` has returned.
 

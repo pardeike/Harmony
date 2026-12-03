@@ -4,7 +4,7 @@
 
 This tutorial takes you through a complete transpiler, from the first look at the original method to the finished patch. It builds on the page [Rewrite instructions](patching-transpiler.md), which explains what a transpiler is and when Harmony runs it.
 
-_Note: this tutorial uses a method from an older version of the game RimWorld. The techniques apply to any other game and to other .NET applications. The code and the paths of a current game version may differ._
+![note] This tutorial uses a method from an older version of RimWorld. The techniques apply to other games and .NET applications. The code and paths may differ in your version.
 
 Writing a transpiler is harder than writing a prefix or a postfix. With a prefix, you write a method. With a transpiler, you write rules that rewrite the code of someone else. For that you need a good understanding of C#, and you need to know IL and its stack well enough to keep the result valid.
 
@@ -27,7 +27,7 @@ Start the decompiler and open the `Assembly-CSharp.dll` of the game. In the Wind
 
 Search for `CheckForErrors` and select the one from `RimWorld.Dialog_FormCaravan`. The decompiler shows you its C# source.
 
-**4) Viewing IL Code**
+**4) View the IL code**
 
 So far, this is nothing new. Now switch the language of the decompiler from `C#` to `IL`. You should see something like this:
 
@@ -57,7 +57,7 @@ So far, this is nothing new. Now switch the language of the decompiler from `C#`
 
 Switch between IL and C# a few times to get a feeling for how the two compare. Most of the time, the structure is similar. But sometimes the compiler moves things around. It can reverse the condition of an `if` statement, or place a block at the end of the method and jump to it. So the order of the source code is not always the order of the instructions.
 
-**5) IL Code Basics**
+**5) IL code basics**
 
 This looks scary, but it is actually simple. Ignore the header at the beginning. Each row that starts with `IL_` is one instruction, and an instruction has one or two parts. The first part is the **opcode**, which is the operation. The optional second part is the **operand**, which is the value that the operation works with. An operand can be many things: a number, a type, a field, a method, a label and more.
 
@@ -113,7 +113,7 @@ That completes the `if` statement. The body of the block follows the same patter
 
 At this point, you probably have two questions. Where can you look up all the IL opcodes and how they work? And how exactly does IL call a method?
 
-**6) IL Code reference**
+**6) IL code reference**
 
 Overview on Wikipedia:
 [Common Intermediate Language](https://en.wikipedia.org/wiki/Common_Intermediate_Language) and [List of CIL instructions](https://en.wikipedia.org/wiki/List_of_CIL_instructions)
@@ -165,7 +165,7 @@ That leads to **the single most important rule** of IL code: keep the stack bala
 
 Now you can switch to Harmony. It looks complicated, but in essence it is simple data processing: instructions in, do something, instructions out. That is what Harmony calls a transpiler.
 
-**8) Harmony Transpiler**
+**8) The Harmony transpiler**
 
 The patch class for the example starts like this:
 
@@ -215,3 +215,5 @@ The strategy: _Search for a `ret`. From there, search until the next `ret` and l
 Look at the end of the transpiler. It does not remove the first instruction of the range, because a jump in the method targets that instruction. Instead of repairing that jump, the code turns the instruction into a `nop`, which is an instruction that does nothing.
 
 There it is. Apply this patch class with your Harmony instance, as shown in [Install and apply patches](basics.md#patching-using-annotations), and you have written your first transpiler. In the version of the game that this tutorial uses, a caravan that exceeds its mass capacity now gets no warning and is no longer refused for that reason. The other checks in `CheckForErrors` still apply.
+
+[note]: ../images/note.png

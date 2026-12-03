@@ -13,11 +13,11 @@ If you want to change how an existing application or game works and you don't ha
 
 Harmony works with all languages that compile to [CIL](https://wikipedia.org/wiki/Common_Intermediate_Language), the intermediate byte code of .NET and [Mono](<https://wikipedia.org/wiki/Mono_(software)>). Most people write their patches in C#, but you don't have to.
 
-Harmony 3 supports .NET 11 in addition to the runtimes it supported before. .NET 11 has a new kind of async method. See [runtime async](patching-edgecases.md#runtime-async-in-net-11) to learn which of those methods you can patch and when your patches run.
+Harmony 3 supports .NET 11 in addition to the runtimes it supported before.
 
 There is one hard requirement. Harmony builds new methods on the fly, so the runtime must allow it to generate and execute code. For a Unity game, this depends on the scripting backend and the target platform. A game that uses IL2CPP is compiled ahead of time and has no `System.Reflection.Emit`. The patching that this documentation describes needs a compatible managed runtime. See [Unity's scripting restrictions](https://docs.unity3d.com/6000.0/Documentation/Manual/scripting-restrictions.html) for details.
 
-### Bootstrapping and Injection
+### Bootstrapping and injection
 
 Harmony does not bring your code into an application. If the application is not designed to run foreign code, you need a way to execute at least the few lines that start the patching. This is usually done with a loader. Here are some common loaders (the list is incomplete):
 
@@ -35,7 +35,7 @@ Some games support user dlls directly. They usually call them mods. [RimWorld](h
 
 Harmony needs a few other libraries to do its work. The standard `Lib.Harmony` package merges them into one single dll, so you have only one file to care about. The `Lib.Harmony.Thin` package keeps them separate, in case you want to supply them yourself. In both cases, choose a target framework that your application supports. See [Getting Started](../index.md#getting-started).
 
-## Altering functionality (Patching)
+## Altering functionality (patching)
 
 In general, if you want to change an application that you have no source code for, you have two principles to choose from:
 
@@ -67,7 +67,7 @@ Many patch libraries only let you replace the original method with your own. Har
 
 If you want to see how these pieces fit together, read [how a patched method runs](patching.md#runtime-flow) before you choose a patch type.
 
-## Hello World Example
+## Hello world example
 
 Let's look at a complete example. This is the original code of some game. `DoSomething` counts up while the game is running and returns ten times the counter:
 
@@ -100,5 +100,7 @@ Both ways apply a prefix and a postfix to `DoSomething`. The manual example only
 - You cannot add fields to classes and you cannot extend enums (they get compiled into numbers).
 
 - Patching generic methods or methods in generic classes is tricky and might not work as expected.
+
+- .NET 11 has a new kind of async method. See [runtime async](patching-edgecases.md#runtime-async-in-net-11) to learn which of those methods you can patch and when your patches run.
 
 [note]: ../images/note.png

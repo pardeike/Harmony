@@ -53,7 +53,7 @@ Most patch operations need a Harmony instance. You create one like this:
 
 The id must be unique and should be in reverse domain notation. Harmony attaches this id to all patches you apply. That way, everybody can find out who patched a method. It also lets other authors run their patches before or after yours by referring to your id.
 
-### Debug Log
+### Debug log
 
 If you want to know what Harmony does while it patches, or see the IL code it produces, you can turn on the debug log. Set Harmony's global `DEBUG` flag to true and Harmony logs many details that help you find mistakes in your patches:
 
@@ -83,16 +83,7 @@ Sometimes you want to apply some patches now and others later. Mark those patch 
 - `PatchAllUncategorized(assembly)` applies only the classes without a category
 - `PatchAll(assembly)` ignores categories and applies everything
 
-Older code calls these methods without an assembly and lets Harmony find it. Those overloads are deprecated. They still work, but the compiler gives you a warning that names the replacement:
-
-| Deprecated call | Explicit assembly |
-| --- | --- |
-| `harmony.PatchAll()` | `harmony.PatchAll(assembly)` |
-| `harmony.PatchAllUncategorized()` | `harmony.PatchAllUncategorized(assembly)` |
-| `harmony.PatchCategory(category)` | `harmony.PatchCategory(assembly, category)` |
-| `harmony.UnpatchCategory(category)` | `harmony.UnpatchCategory(assembly, category)` |
-
-Here is why. To find your assembly, Harmony has to look at the call stack and ask "who called me?". The runtime is free to inline methods and to turn calls into tail calls. Both can remove your method from the stack. Harmony makes sure that its own entry points are not inlined, but it cannot keep your frames on the stack and it cannot reliably get them back afterward. If Harmony then picks the wrong assembly, it can miss your patches. So pass the assembly yourself and don't rely on stack inspection.
+If you are updating code that calls these methods without an assembly, see [Deprecated assembly overloads](#deprecated-assembly-overloads).
 
 ### Manual patching
 
@@ -144,7 +135,7 @@ Besides that, you can remove specific patches too. The first call only removes y
 
 [!code-csharp[example](../examples/basics.cs?name=unpatch_one)]
 
-## Controlling FileLog with Environment Variables
+## Controlling FileLog with environment variables
 
 Sometimes you cannot change the code to turn on logging, or you want the log somewhere else. For this, Harmony reads the following environment variables. Set them before you start the application:
 
@@ -174,5 +165,18 @@ To disable the default file output instead:
 ```bash
 export HARMONY_NO_LOG=1
 ```
+
+## Deprecated assembly overloads
+
+Older code calls these methods without an assembly and lets Harmony find it. Those overloads are deprecated. They still work, but the compiler gives you a warning that names the replacement:
+
+| Deprecated call | Explicit assembly |
+| --- | --- |
+| `harmony.PatchAll()` | `harmony.PatchAll(assembly)` |
+| `harmony.PatchAllUncategorized()` | `harmony.PatchAllUncategorized(assembly)` |
+| `harmony.PatchCategory(category)` | `harmony.PatchCategory(assembly, category)` |
+| `harmony.UnpatchCategory(category)` | `harmony.UnpatchCategory(assembly, category)` |
+
+To find your assembly, Harmony asks the runtime which method called it. The runtime can inline methods or use tail calls, both of which can remove the expected caller from the stack. Harmony keeps its own methods from being inlined, but it cannot keep your caller on the stack. If Harmony picks the wrong assembly, it can miss your patches. Pass the assembly yourself so Harmony knows where to look.
 
 [note]: ../images/note.png

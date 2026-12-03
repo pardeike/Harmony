@@ -13,8 +13,6 @@ namespace HarmonyLibTests.Patching
 		{
 			var harmony = new Harmony("test.reverse.docs.snapshot." + Guid.NewGuid());
 			var original = AccessTools.Method(typeof(SnapshotExample.Shop), nameof(SnapshotExample.Shop.Price));
-			// The stub of the example has no NoInlining attribute, so the test calls it through reflection.
-			var stubMethod = AccessTools.Method(typeof(SnapshotExample.Snapshot), nameof(SnapshotExample.Snapshot.PriceSnapshot));
 			try
 			{
 				Assert.That(Harmony.GetPatchInfo(original), Is.Null);
@@ -24,10 +22,11 @@ namespace HarmonyLibTests.Patching
 				Assert.AreEqual(8, SnapshotExample.Shop.Price());
 
 				SnapshotExample.Snapshot.Apply(harmony);
-				Assert.AreEqual(8, stubMethod.Invoke(null, null));
+				Assert.AreEqual(8, SnapshotExample.Snapshot.PriceSnapshot());
 
-				_ = harmony.CreateReversePatcher(original, new HarmonyMethod(stubMethod)).Patch();
-				Assert.AreEqual(5, stubMethod.Invoke(null, null));
+				var stub = new HarmonyMethod(typeof(SnapshotExample.Snapshot), nameof(SnapshotExample.Snapshot.PriceSnapshot));
+				_ = harmony.CreateReversePatcher(original, stub).Patch();
+				Assert.AreEqual(5, SnapshotExample.Snapshot.PriceSnapshot());
 			}
 			finally { harmony.UnpatchAll(harmony.Id); }
 		}

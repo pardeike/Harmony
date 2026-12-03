@@ -48,7 +48,7 @@ Read [how to host Harmony](hosting.md) for the complete contract. If you write p
 
 ## Stack validation
 
-A transpiler can produce IL where two paths reach the same instruction with different stack depths. On .NET Core and .NET 5 or later, Harmony normally writes the method body itself. When it does, it now rejects such a patched method. Some runtimes accept such IL. For them, `Harmony.ValidateStack = false` or the environment variable `HARMONY_VALIDATE_STACK=0` turns this check off. See [stack validation](patching-transpiler-codes.md#stack-validation).
+A transpiler can produce IL where two paths reach the same instruction with different stack depths. On .NET Core and .NET 5 or later, Harmony normally writes the method body itself. When it does, it now rejects such a patched method. Some runtimes accept such IL. If yours does, set `HARMONY_VALIDATE_STACK=0` before starting the application, or set `Harmony.ValidateStack = false` in your code. If the environment variable sets a value for the check, it takes precedence over the property. See [stack validation](patching-transpiler-codes.md#stack-validation).
 
 ## Earlier: Harmony 2
 

@@ -18,12 +18,9 @@ Such bodies need more care. You have to keep the exception regions, the branch d
 
 ## Insert before and after a match
 
-This recipe surrounds the first call to `Tick` with a call to `Before` and a call to `After`. Take the method `Probe.ThreeCalls`, which calls `Tick` three times. Without the transpiler, a call to it records `tick, tick, tick` in `Probe.Events`. To try the recipe, apply it to that method:
+This recipe surrounds the first call to `Tick` with a call to `Before` and a call to `After`. Take the method `Probe.ThreeCalls`, which calls `Tick` three times. Without the transpiler, a call to it records `tick, tick, tick` in `Probe.Events`. To try the recipe, apply it to that method. The method `ApplyAroundFirst` in the example file does that:
 
-```csharp
-harmony.Patch(Recipes.Method(nameof(Probe.ThreeCalls)),
-	transpiler: new HarmonyMethod(typeof(Recipes), nameof(Recipes.AroundFirst)));
-```
+[!code-csharp[apply](../examples/patching-infix-authoring.cs?name=apply)]
 
 After that, a call records `before, tick, after, tick, tick`. This is the transpiler:
 

@@ -42,7 +42,7 @@ If you are new to Harmony, read the first three pages in order. After that, pick
 
 ## Extend Harmony
 
-- [Host Harmony in a runtime](hosting.md): for runtimes that replace method bodies themselves and want to install the patches without the detour.
+- [Host Harmony in a runtime](hosting.md): install Harmony's patched method bodies from your own runtime.
 - [Import tokens](hosting-tokens.md): for host authors. What the token importer receives and what happens when it refuses a value.
 - [Generics under a host](hosting-generics.md): one body for all instantiations of a generic method, and the rules for generic patch methods.
 - [Locking, failures and reference hosts](hosting-rules.md): for host authors. The rules during an installation and the two hosts that the tests use.

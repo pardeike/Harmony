@@ -24,7 +24,9 @@ If the original belongs to a value type, including a primitive such as `int` or 
 
 ## __result
 
-To access the return value of the original, add a parameter called **`__result`**. Give it the return type of the original. If that is a reference type, a type that it can be assigned to works too. A value type such as `int` can also be read as `object __result`, but not as an interface. If you want to **change** the result, declare it by reference, like `ref string __result`.
+To read the return value of the original, add a parameter called **`__result`**. Start with the return type of the original. If the original returns a reference type, you can also use a type it can be assigned to. For a value type such as `int`, you can read it as `object __result`. Harmony rejects an interface parameter for that value.
+
+To **change** the result, add `ref` and use the original's return type. For example, if the original returns a `string`, use `ref string __result`. If you use a wider reference type with `ref`, only write values that the original can return. For example, if the original returns a `string` and you use `ref object __result`, you can assign a string or `null` to it.
 
 Before the prefixes run, there is no result yet. `__result` then holds the default value of its type, which is `null` for a reference type.
 
@@ -65,12 +67,14 @@ A few more things are good to know:
 - Each patch that receives `__args` sees the current values. That includes the changes that earlier patches and the original made.
 - During one ordinary call, Harmony reuses the same array instance for all patches.
 - `ref object[] __args` is invalid.
-- When you replace an element, use a value that the original argument can hold. For the `int` argument in the example, `2` works. `2L` is a `long` and fails when Harmony writes it back.
-- Do not ask for `__args` and a `ref` parameter for the same argument in one patch. Harmony copies every element of the array back after the patch, and that can overwrite what you set through `ref`.
-- Some arguments cannot go into an object array, for example pointers and byref-like values. For a method with such arguments, `__args` is invalid too. Use typed argument injection there.
+- Some arguments cannot go into an object array, for example pointers and byref-like values. For a method with such arguments, use typed argument injection.
 - An ordinary patch can also declare the array with a wider type by value, such as `object __args`.
 
-## method arguments
+![note] When you replace an element, use a value that the original argument can hold. For the `int` argument in the example, `2` works. `2L` is a `long` and fails when Harmony writes it back.
+
+![note] If you use `__args`, avoid a `ref` parameter for the same argument in that patch. Harmony copies every element back after the patch returns. This can overwrite a value that you set through `ref`.
+
+## Method arguments
 
 To access an argument of the original, repeat it in your patch with a matching parameter. To change it, add `ref`. Two rules apply:
 

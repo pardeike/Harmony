@@ -11,7 +11,7 @@ When the runtime [inlines a method](https://mattwarren.org/2016/03/09/adventures
 
 The solution depends on your situation. If you have control over the host application, it may help to disable inlining. If you don't, you have to redesign your patch and find a method higher up in the call chain that is not inlined. Sometimes that means patching all the methods that call the inlined method. `TargetMethods()` is your friend here.
 
-## Calling Base Methods
+## Calling base methods
 
 Sometimes the class you patch overrides a method of its base class, and in your patch you want to call that base implementation. Writing `base.SomeMethod()` in your patch does not do what you expect. It refers to the base of your patch class, not to the base of the class you patch.
 
@@ -94,35 +94,40 @@ And the newobj IL code is described by Microsoft as
 
 So when the constructor runs, the object is already there, and its type with it. You cannot change the type from within the constructor. What you can change is the place where the constructor is called. An [Infix](patching-infix.md#properties-fields-constructors-and-literals) on that construction can replace the new object. Its postfix takes the result with `ref`, for example `ref Test __result`, and assigns another object. The replacement must fit the type of the constructor, so it can be an instance of a subclass. If you need more than that, change the `newobj` instruction and the code around it with a transpiler.
 
-## Static Constructors
+## Static constructors
 
 The static constructor of a class runs as soon as you touch or instantiate that class. Unfortunately, Harmony has to touch the class too. When it prepares the patch, that can trigger the static constructor before the patch happens.
 
 As a result, a patch on a static constructor often comes too late, unless you plan to run it again, which often defeats the purpose. There is a side effect as well. Your patches to other methods in such a class run the static constructor at the wrong moment, and that can cause errors. In that case, you need to time your patching. Patch when it is ok to run the static constructor, or when it has already been triggered.
 
-## Native (External) Methods
+## Native (external) methods
 
-A method that only has a native implementation, like a native Unity method, has no IL body. Harmony needs the IL code of the original to build the replacement, so an ordinary prefix or postfix does not work on it. That leaves one possibility. A patch that consists of a transpiler only can ignore the empty input and return a completely new body.
+A method that only has a native implementation, like a native Unity method, has no IL body for Harmony to copy. If Harmony cannot generate a call to the native implementation, a prefix or postfix alone cannot preserve it. You can use a transpiler to supply a complete new body.
 
-**Beware:** this replaces the native implementation. It does not give you a way to call it.
+![note] If your transpiler supplies a new body, calls to the patched method run that body. The patch itself gives you no way to call the native implementation.
+
+There is a separate case for a module-level `DllImport` method. Harmony can create another import and generate instructions that call it. If the runtime supports the detour, a prefix or postfix can then run around that call.
 
 ## Function pointer signatures
 
-Some methods have a function pointer type in their signature. In C#, that is written as `delegate*`. Whether you can patch such a method depends on the runtime:
+Some methods have a function pointer type in their signature. In C#, that is written as `delegate*`. For Harmony's ordinary detours, support depends on the runtime:
 
-- On CoreCLR, it works.
-- On Mono, do not patch such a method. Mono's reflection cannot describe a function pointer type. It recurses without end while Harmony prepares the patch, and the process ends with a stack overflow.
+- CoreCLR supports function pointer signatures.
 - On .NET Framework, you cannot patch a method that takes a function pointer by reference. MonoMod refuses the detour with an `InvalidOperationException`.
+
+![note] On Mono, do not patch a method with a function pointer signature. Mono's reflection cannot describe the type. It recurses while Harmony prepares the patch, and the process ends with a stack overflow.
+
+If a host installs your method through a generic definition, see the [function pointer limit for generics](#generics).
 
 ## MarshalByRefObject
 
 Methods on classes that derive from `MarshalByRefObject` are special. Whether you can patch them depends on the runtime, and it may fail. Verify the specific method on the runtime you want to support.
 
-## Special Classes
+## Special classes
 
 Related to that, some framework classes like [HttpRequest](https://docs.microsoft.com/en-us/dotnet/api/system.web.httprequest) show strange effects when you patch their methods. Sometimes a patch on one method only worked after another method of the same class got an identity patch first. An identity patch is a patch without any patch methods or transpilers. There is no general workaround. The results depend on the runtime, the architecture and the class.
 
-## Methods With Dead Code
+## Methods with dead code
 
 In some environments (like Mono), the runtime has strict rules about dead code in the methods it creates. This becomes a problem when you patch a method that always throws:
 
@@ -160,3 +165,5 @@ public static extern void DontDestroyOnLoad(Object target);
 To prevent this, wait until UnityEngine has finished its startup and has linked its external methods. One way is to patch after Unity has loaded the first scene, for example with the `SceneManager.sceneLoaded` event:
 
 [!code-csharp[example](../examples/patching-edgecases.cs?name=early2)]
+
+[note]: ../images/note.png

@@ -84,4 +84,10 @@ static Exception MyCleanup(MethodBase original, ...)
 
 `Cleanup` is the mirror image of `Prepare`. Harmony calls it after each original that the patch class tries to patch, with `original` set to that method. It also does so for an original that `Prepare` has skipped. A reverse patch gets no call of its own. Then it calls `Cleanup` one last time for the whole class, with `original` set to `null`. If the first `Prepare` call skipped the whole class, only this last call happens. An exception in `Prepare` changes this. If the first `Prepare` call throws, Harmony reports the error and calls no `Cleanup`. If a `Prepare` call for one method throws, Harmony only makes the last call for the whole class.
 
-`Cleanup` is also the place to deal with an error that happens during patching. Inject an `Exception` to learn what went wrong. For example, `static void Cleanup(MethodBase original, Exception ex)` can write the name of the method and `ex.Message` to your log when both are not `null`. If you can cast it to `HarmonyException`, you may get more details. Finally, you can give `Cleanup` the return type `Exception`. Then you return an exception to replace the error, or `null` to suppress it. A `Cleanup` that returns `void` leaves the error as it is. Keep in mind that Harmony calls `Cleanup` after it has patched the method. If your `Cleanup` returns an exception for a method that was patched without an error, Harmony reports that exception, but the patches of that method stay.
+`Cleanup` is also the place to deal with an error that happens during patching. Inject an `Exception` to learn what went wrong. For example, `static void Cleanup(MethodBase original, Exception ex)` can log the method name and `ex.Message` when it receives both values. If you can cast the exception to `HarmonyException`, you may get more details.
+
+If you want to replace or suppress the error, give `Cleanup` the return type `Exception`. Return an exception to replace the error or `null` to suppress it. A `Cleanup` that returns `void` leaves the error as it is.
+
+![note] If `Cleanup` returns an exception after Harmony has patched the method, Harmony reports the exception. The patches stay installed.
+
+[note]: ../images/note.png

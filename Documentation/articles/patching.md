@@ -43,15 +43,9 @@ Patch methods must be static. The stub of a [reverse patch](reverse-patching.md)
 
 So where do you keep your data? If a value belongs to one call of the patched method and has to travel between patches in the same class, use `__state`. A static field is shared by all calls. Use a static field when you want exactly that, not for a value that each call needs on its own.
 
-#### Commonly unsupported use cases
+See [Commonly unsupported use cases](#commonly-unsupported-use-cases) if you are unsure whether Harmony can patch your method.
 
-Harmony only patches within the current AppDomain.
-
-Currently, support for generic types and methods is experimental and can give unexpected results. See [Edge Cases](patching-edgecases.md#generics) for more information.
-
-If the runtime has already inlined a call into another method, that call can bypass your patch. See [Inlining](patching-edgecases.md#inlining).
-
-## Patch Class
+## Patch class
 
 With manual patching, your patch methods can live in any class you like, because you point Harmony to them yourself. With annotations, you group them in a patch class and Harmony finds them for you.
 
@@ -145,5 +139,13 @@ A finalizer is a method that executes when the prefixes, the original and the po
 - run cleanup code on success and on failure
 - handle exceptions and suppress them
 - handle exceptions and alter them
+
+## Commonly unsupported use cases
+
+Harmony only patches within the current AppDomain.
+
+Currently, support for generic types and methods is experimental and can give unexpected results. See [runtime edge cases](patching-edgecases.md#generics) for more information.
+
+If the runtime has already inlined a call into another method, that call can bypass your patch. See [Inlining](patching-edgecases.md#inlining).
 
 [note]: ../images/note.png

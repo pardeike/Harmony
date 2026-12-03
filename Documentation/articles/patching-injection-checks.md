@@ -88,7 +88,7 @@ Harmony rebuilds a method each time its patches change. It does not repeat every
 
 - The reference checks apply to patches that are new. They also apply to a new link between a pass-through postfix and the patch that hands it the result.
 - A patch method that did not change keeps the reference injections that this or an older Harmony accepted. Structural requirements, such as missing storage, still apply to it.
-- The method that a patch factory returns is checked on every rebuild. The factory can return a different method each time, and Harmony does not keep the previous one. Each factory runs once per rebuild.
+- Harmony checks the method that a patch factory returns on every rebuild. The factory can return a different method each time. When Harmony rebuilds an ordinary method, it calls the factory once for each patch of that method that uses it.
 - Harmony checks the link into a pass-through postfix again if one of the two patches is new or comes from a factory. It also checks again if the postfix follows a different patch after a removal or a change of order. The same happens if it can no longer find the patch methods of the previous link.
 - Only the unchecked option on the receiving postfix turns off the check of the result that comes into it.
 - A [runtime host](hosting.md) that installs one body for a generic definition is an exception. There, Harmony checks the ordinary patches of that body again on every rebuild.

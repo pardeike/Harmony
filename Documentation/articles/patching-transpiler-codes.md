@@ -24,7 +24,7 @@ Some things are restricted:
 - for a `calli` operand, use an [InlineSignature](#indirect-calls). A `SignatureHelper` does not work
 - You should avoid using indices when referring to local variables
 
-Do **not** call `ILGenerator.Emit()`. It does create IL code, but that part is Harmony's job. Harmony takes the instructions that your transpiler returns and emits them itself. Use the generator only to declare local variables and to define labels. You describe [exception boundaries](#trycatch-boundaries) on the instructions themselves.
+![note] Use the generator only to define labels and declare local variables. Harmony emits the instructions that your transpiler returns, so leave calls to `ILGenerator.Emit()` to Harmony. Describe [exception boundaries](#trycatch-boundaries) on the instructions themselves.
 
 In general, it is best to reuse existing operands for labels and local variables. Search for a distinctive instruction in the existing code and take its operand from there. That way, you refer to a label or a local variable without a hard-coded index, and your transpiler survives changes to the method.
 
@@ -42,7 +42,7 @@ Take the store to `someField` in the [transpiler example](patching-transpiler.md
 
 To add a jump, call `ILGenerator.DefineLabel()`. Add the new label to the `labels` of the destination instruction, and use it as the operand of your jump.
 
-Every label that a jump uses must be on one of the instructions that you return. If it is not, patching throws an `InvalidProgramException` that names the transpilers. If you apply a patch class, that error is the inner exception of a `HarmonyException`. This happens, for example, when the game's IL changed and your transpiler never finds the instruction that should receive the label.
+After all transpilers have run, every label that a jump uses must be on an instruction in the final sequence. If a label still has no destination, patching throws an `InvalidProgramException` that names the transpilers. If you apply a patch class, that error is the inner exception of a `HarmonyException`. This can happen after a game update if your transpiler never finds the instruction that should receive the label.
 
 ## Stack depth
 
@@ -100,3 +100,5 @@ Some details:
 - The calling convention uses `CallingConvention.Winapi` for the default managed convention. Its other named values stand for the corresponding unmanaged conventions. Stack counting does not depend on this encoding.
 - The counts describe a valid signature. They do not tell you whether the runtime can emit a signature that your transpiler assembled.
 - The public model does not extend what Harmony can read. The reader currently does not support generic type or method parameter entries, varargs sentinels, and pointer, by-reference or array wrappers around a nested function-pointer signature.
+
+[note]: ../images/note.png

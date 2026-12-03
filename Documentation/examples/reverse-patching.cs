@@ -24,6 +24,7 @@ namespace Reverse_Patching
 		{
 			[HarmonyReversePatch]
 			[HarmonyPatch(typeof(OriginalCode), "Test")]
+			[MethodImpl(MethodImplOptions.NoInlining)]
 			public static void MyTest(object instance, int counter, string name) =>
 				// its a stub so it has no initial content
 				throw new NotImplementedException("It's a stub");
@@ -51,6 +52,7 @@ namespace Reverse_Patching
 
 		public class Snapshot
 		{
+			[MethodImpl(MethodImplOptions.NoInlining)]
 			public static int PriceSnapshot() =>
 				// its a stub so it has no initial content
 				throw new NotImplementedException("It's a stub");
@@ -101,6 +103,7 @@ namespace Reverse_Patching
 			//
 			[HarmonyReversePatch]
 			[HarmonyPatch(typeof(OriginalClass), "SpecialCalculation")]
+			[MethodImpl(MethodImplOptions.NoInlining)]
 			public static string StringOperation(string original)
 			{
 				// This inner transpiler will be applied to the original and

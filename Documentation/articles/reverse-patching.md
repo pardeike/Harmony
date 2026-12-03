@@ -20,7 +20,7 @@ The signature of the stub must fit the code that Harmony copies into it. Without
 
 [!code-csharp[example](../examples/reverse-patching.cs?name=example)]
 
-The body of the stub is not important, because Harmony replaces it. The example just throws an exception in it.
+Harmony replaces the body of the stub. In this example, the stub throws until you apply the reverse patch. Mark the stub with `MethodImplOptions.NoInlining` so that callers still call it after Harmony replaces its body.
 
 The reverse patch is applied like every other annotated patch, with `harmony.PatchAll(assembly)` for your whole assembly or with `harmony.CreateClassProcessor(typeof(Patch)).Patch()` for this class. If you call `MyTest` before that, you get the `NotImplementedException` of the stub. After that, the call runs the code of `OriginalCode.Test` on the instance that you pass as the first argument. In the example, `originalInstance` stands for an object of `OriginalCode` that you already have, for example from a field of the game. The class is private, so the stub declares it as `object`.
 

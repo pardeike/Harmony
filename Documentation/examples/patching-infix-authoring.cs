@@ -50,6 +50,14 @@ namespace Patching_Infix_Authoring
 		}
 		// </around>
 
+		// <apply>
+		public static void ApplyAroundFirst(Harmony harmony)
+		{
+			_ = harmony.Patch(Method(nameof(Probe.ThreeCalls)),
+				transpiler: new HarmonyMethod(typeof(Recipes), nameof(AroundFirst)));
+		}
+		// </apply>
+
 		// <replace>
 		public static IEnumerable<CodeInstruction> ReplaceFirst(IEnumerable<CodeInstruction> instructions)
 		{

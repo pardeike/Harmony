@@ -6,21 +6,23 @@ Instead of writing a lot of reflection code, you can describe your patches with 
 
 To keep things simple, each original method you want to patch usually gets its own "patch class". Put `[HarmonyPatch]` on that class, so that Harmony looks for your patch methods in it.
 
-When you call harmony.**PatchAll(assembly)**, Harmony searches through all classes in that assembly and applies every patch class it finds. If you want to apply only some of them, mark those classes with `[HarmonyPatchCategory]` and call harmony.**PatchCategory(assembly, category)**. To apply the classes that have no category, call harmony.**PatchAllUncategorized(assembly)**. Note that harmony.**PatchAll(assembly)** ignores categories.
+When you call harmony.**PatchAll(assembly)**, Harmony searches through all classes in that assembly and applies every patch class it finds.
 
-Always pass the assembly yourself. The overloads that guess the assembly are deprecated, because inlining and tail calls can make Harmony select the wrong one. See [assembly selection](basics.md#patching-using-annotations).
-
-A typical patch consists of a class with annotations. Suppose the game has a class `Player` and you want to log each call of its method `TakeDamage`:
+Suppose the game has a class `Player` and you want to log each call of its method `TakeDamage`:
 
 [!code-csharp[example](../examples/annotations_basic.cs?name=example)]
 
-The annotations on the class give Harmony enough information to find the original method `Player.TakeDamage`. After `PatchAll`, a call of `TakeDamage(30)` on a new player writes `damage 30, health is now 70` to the log.
+The annotations on the class tell Harmony to patch `Player.TakeDamage`. Pass the assembly that contains `MyPatches` to `PatchAll`. After that, a call of `TakeDamage(30)` on a new player writes `damage 30, health is now 70` to the log.
 
-Inside the class, you define any combination of **Prefix**, **Postfix**, **Finalizer** or **Transpiler** methods. Harmony finds them by their names. If you want another name, annotate the method with its patch type. For example, `[HarmonyPostfix]` makes a method called `LogResult` a postfix.
+Inside the class, you can define **Prefix**, **Postfix**, **Finalizer** or **Transpiler** methods. Harmony finds them by their names. If you want another name, annotate the method with its patch type. For example, `[HarmonyPostfix]` makes a method called `LogResult` a postfix.
 
 ### Patch classes
 
-**Patch classes** can be public, private, static or not. **Patch methods** can be public or private but **must be static**, because the patched original has no reference to an instance of your patch class. An ordinary patch can also come from a static [factory method](patching.md#patch-methods) that returns a `DynamicMethod`. Infix patches cannot use a factory.
+Your patch class can be public or private. You can also make it static. Prefixes, postfixes, finalizers and transpilers can be public or private, and must be static. The patched original has no reference to an instance of your patch class. An ordinary patch can also come from a static [factory method](patching.md#patch-methods) that returns a `DynamicMethod`. Infix patches cannot use a factory.
+
+If you want to apply only some patch classes, mark those classes with `[HarmonyPatchCategory]` and call harmony.**PatchCategory(assembly, category)**. To apply the classes that have no category, call harmony.**PatchAllUncategorized(assembly)**. `PatchAll(assembly)` applies the patch classes regardless of category.
+
+![note] Always pass the assembly yourself. The overloads that guess the assembly are deprecated. Inlining and tail calls can make them select the wrong one. See [deprecated assembly overloads](basics.md#deprecated-assembly-overloads).
 
 ##### Limitations
 
@@ -150,7 +152,9 @@ To patch constructors, you use the annotations that contain a `MethodType` argum
 
 For a static constructor, use `MethodType.StaticConstructor`.
 
-#### Getters/Setters
+<div id="getterssetters"></div>
+
+#### Getters and setters
 
 To patch a property you use the annotations that contain a `MethodType` argument and set it to `MethodType.Getter` or `MethodType.Setter`:
 
@@ -162,7 +166,7 @@ To patch a property you use the annotations that contain a `MethodType` argument
 [HarmonyPatch("GameInstance", MethodType.Getter)]
 ```
 
-#### Generic Methods
+#### Generic methods
 
 To patch a method with a generic signature, you have to patch a specific version of it. An ordinary patch cannot target the open definition. For example, you cannot patch `TestClass<T>.AddItem`, but you can patch `TestClass<string>.AddItem`. Generics have more surprises, so also read about the [generic sharing limits](patching-edgecases.md#generics).
 
@@ -178,8 +182,12 @@ If you want to apply one patch to many methods and still use annotations, add `T
 
 ### Combining annotations
 
-Harmony combines the annotations on the class with the annotations on each patch method to find the target. So you can put `[HarmonyPatch(Type)]` on the class and `[HarmonyPatch(string)]` on a patch method. The class then supplies the declaring type and each method supplies its own method name. This way, one class can patch several originals:
+Harmony combines the annotations on the class with the annotations on each patch method to find the original. The class can name the type and each patch method can name its own original. In the example, `SomeType`, `TypeA`, `TypeB` and `TypeC` stand for types in your game. Use the names of methods that those types declare.
 
 [!code-csharp[example](../examples/annotations_combining.cs?name=example)]
 
+If you apply `MyPatches1`, a call to `SomeType.SomeMethod1` runs `Postfix1` after the original returns. A call to `SomeType.SomeMethod2` runs `Postfix2` instead.
+
 If the class already has `[HarmonyPatchCategory]`, you can leave out the `[HarmonyPatch]` on the class. Then give each patch method its own target annotations, or choose the originals in [`TargetMethod` or `TargetMethods`](patching-auxiliary.md#targetmethod).
+
+[note]: ../images/note.png
