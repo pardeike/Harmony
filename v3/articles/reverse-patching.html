@@ -133,13 +133,33 @@ class Main
 <p>The body of the stub is not important, because Harmony replaces it. The example just throws an exception in it.</p>
 <p>The reverse patch is applied like every other annotated patch, with <code>harmony.PatchAll(assembly)</code> for your whole assembly or with <code>harmony.CreateClassProcessor(typeof(Patch)).Patch()</code> for this class. If you call <code>MyTest</code> before that, you get the <code>NotImplementedException</code> of the stub. After that, the call runs the code of <code>OriginalCode.Test</code> on the instance that you pass as the first argument. In the example, <code>originalInstance</code> stands for an object of <code>OriginalCode</code> that you already have, for example from a field of the game. The class is private, so the stub declares it as <code>object</code>.</p>
 <h2 id="types-of-reverse-patches">Types of reverse patches</h2>
-<p>The <code>[HarmonyReversePatch]</code> attribute comes in two variants:</p>
-<pre><code class="lang-csharp">[HarmonyReversePatch(HarmonyReversePatchType.Original)]
-[HarmonyReversePatch(HarmonyReversePatchType.Snapshot)]
+<p>A reverse patch has one of two types.</p>
+<p><strong>Original</strong> copies the unpatched body of the original method into your stub. This is the default.</p>
+<p><strong>Snapshot</strong> copies the body and applies the ordinary transpilers that are on the original at that moment. It leaves the original's prefixes, postfixes, finalizers and Infixes on the original. Later patches to the original leave your stub unchanged.</p>
+<p>When Harmony applies a reverse patch from a patch class, it uses <code>Original</code>. This also happens if you write <code>[HarmonyReversePatch(HarmonyReversePatchType.Snapshot)]</code>. To get a snapshot, create a reverse patcher yourself and pass <code>HarmonyReversePatchType.Snapshot</code> to its <code>Patch</code> method.</p>
+<p>Suppose another mod has already changed <code>Shop.Price</code> with a transpiler. The original returns <code>5</code>, and the transpiler changes that value to <code>8</code>. You can copy that change into a stub with a snapshot.</p>
+<pre><code class="lang-csharp" name="example">public class Shop
+{
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static int Price() =&gt; 5;
+}
+
+public class Snapshot
+{
+    public static int PriceSnapshot() =&gt;
+        // its a stub so it has no initial content
+        throw new NotImplementedException(&quot;It's a stub&quot;);
+
+    public static void Apply(Harmony harmony)
+    {
+        var original = AccessTools.Method(typeof(Shop), nameof(Shop.Price));
+        var stub = new HarmonyMethod(typeof(Snapshot), nameof(PriceSnapshot));
+        harmony.CreateReversePatcher(original, stub).Patch(HarmonyReversePatchType.Snapshot);
+    }
+}
 </code></pre>
-<p>The default is <code>Original</code> so you can simply write <code>[HarmonyReversePatch]</code>.</p>
-<p><strong>Original</strong> gives you the unmodified original method as defined in the dll. No patches or transpilers have touched it.</p>
-<p><strong>Snapshot</strong> gives you the original with the ordinary transpilers that are applied at that moment. Prefixes, postfixes, finalizers and Infixes are not part of it. Since it is a snapshot, later patches do not change your stub.</p>
+<p>Call <code>Snapshot.Apply(harmony)</code> to install the reverse patch. Now <code>Snapshot.PriceSnapshot()</code> returns <code>8</code>. If you pass <code>HarmonyReversePatchType.Original</code> instead, the stub returns <code>5</code>.</p>
+<p><img src="../images/note.png" alt="note"> If Harmony has no patch information for the body you want to copy, <code>Patch(HarmonyReversePatchType.Snapshot)</code> throws a <code>NullReferenceException</code>. In the <code>Shop.Price</code> example, you can check <code>Harmony.GetPatchInfo(original)</code> first. If it returns <code>null</code>, use <code>HarmonyReversePatchType.Original</code> instead.</p>
 <h2 id="changing-the-content-of-the-original">Changing the content of the original</h2>
 <p>The real power of a reverse patch shows when you add a <strong>reverse patch transpiler</strong>. It changes the IL code that Harmony copies into your stub. With it, you can cut out just the part of a foreign method that you need.</p>
 <p><strong>Example</strong>
