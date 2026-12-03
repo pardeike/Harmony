@@ -78,7 +78,7 @@ namespace Basics
 				if (patches is null) return; // not patched
 
 				// get a summary of all different Harmony ids involved
-				FileLog.Log("all owners: " + string.Join(", ", patches.Owners));
+				FileLog.Log("all owners: " + string.Join(", ", [.. patches.Owners]));
 
 				// get info about all Prefixes (same for Postfixes, Transpilers and Finalizers)
 				foreach (var patch in patches.Prefixes)
