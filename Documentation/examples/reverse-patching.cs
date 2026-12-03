@@ -6,6 +6,7 @@ namespace Reverse_Patching
 	using System.Linq;
 	using System.Reflection;
 	using System.Reflection.Emit;
+	using System.Runtime.CompilerServices;
 
 	public class Example
 	{
@@ -37,6 +38,42 @@ namespace Reverse_Patching
 		// </example>
 
 		public static object originalInstance;
+	}
+
+	public class SnapshotExample
+	{
+		// <snapshot>
+		public class Shop
+		{
+			[MethodImpl(MethodImplOptions.NoInlining)]
+			public static int Price() => 5;
+		}
+
+		public class Snapshot
+		{
+			public static int PriceSnapshot() =>
+				// its a stub so it has no initial content
+				throw new NotImplementedException("It's a stub");
+
+			public static void Apply(Harmony harmony)
+			{
+				var original = AccessTools.Method(typeof(Shop), nameof(Shop.Price));
+				var stub = new HarmonyMethod(typeof(Snapshot), nameof(PriceSnapshot));
+				harmony.CreateReversePatcher(original, stub).Patch(HarmonyReversePatchType.Snapshot);
+			}
+		}
+		// </snapshot>
+
+		// stands for the transpiler of another mod
+		public static IEnumerable<CodeInstruction> RaisePrice(IEnumerable<CodeInstruction> instructions)
+		{
+			foreach (var instruction in instructions)
+			{
+				if (instruction.opcode == OpCodes.Ldc_I4_5)
+					instruction.opcode = OpCodes.Ldc_I4_8;
+				yield return instruction;
+			}
+		}
 	}
 
 	class TranspilerExample

@@ -14,6 +14,7 @@
     <Compile Include="..\Documentation\examples\patching-infix.cs" Link="Patching\Examples\Infix.cs" />
     <Compile Include="..\Documentation\examples\patching-infix-authoring.cs" Link="Patching\Examples\InfixAuthoring.cs" />
     <Compile Include="..\Documentation\examples\hosting.cs" Link="Patching\Examples\Hosting.cs" />
+    <Compile Include="..\Documentation\examples\reverse-patching.cs" Link="Patching\Examples\ReversePatching.cs" />
   </ItemGroup>
 
   <ItemGroup>

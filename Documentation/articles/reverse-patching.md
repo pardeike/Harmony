@@ -26,18 +26,21 @@ The reverse patch is applied like every other annotated patch, with `harmony.Pat
 
 ## Types of reverse patches
 
-The `[HarmonyReversePatch]` attribute comes in two variants:
+A reverse patch has one of two types.
 
-```csharp
-[HarmonyReversePatch(HarmonyReversePatchType.Original)]
-[HarmonyReversePatch(HarmonyReversePatchType.Snapshot)]
-```
+**Original** copies the unpatched body of the original method into your stub. This is the default.
 
-The default is `Original` so you can simply write `[HarmonyReversePatch]`.
+**Snapshot** copies the body and applies the ordinary transpilers that are on the original at that moment. It leaves the original's prefixes, postfixes, finalizers and Infixes on the original. Later patches to the original leave your stub unchanged.
 
-**Original** gives you the unmodified original method as defined in the dll. No patches or transpilers have touched it.
+When Harmony applies a reverse patch from a patch class, it uses `Original`. This also happens if you write `[HarmonyReversePatch(HarmonyReversePatchType.Snapshot)]`. To get a snapshot, create a reverse patcher yourself and pass `HarmonyReversePatchType.Snapshot` to its `Patch` method.
 
-**Snapshot** gives you the original with the ordinary transpilers that are applied at that moment. Prefixes, postfixes, finalizers and Infixes are not part of it. Since it is a snapshot, later patches do not change your stub.
+Suppose another mod has already changed `Shop.Price` with a transpiler. The original returns `5`, and the transpiler changes that value to `8`. You can copy that change into a stub with a snapshot.
+
+[!code-csharp[example](../examples/reverse-patching.cs?name=snapshot)]
+
+Call `Snapshot.Apply(harmony)` to install the reverse patch. Now `Snapshot.PriceSnapshot()` returns `8`. If you pass `HarmonyReversePatchType.Original` instead, the stub returns `5`.
+
+![note] If Harmony has no patch information for the body you want to copy, `Patch(HarmonyReversePatchType.Snapshot)` throws a `NullReferenceException`. In the `Shop.Price` example, you can check `Harmony.GetPatchInfo(original)` first. If it returns `null`, use `HarmonyReversePatchType.Original` instead.
 
 ## Changing the content of the original
 
