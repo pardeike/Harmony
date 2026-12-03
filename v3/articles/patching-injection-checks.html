@@ -93,7 +93,7 @@
           
 <h1 id="injection-checks">Injection checks</h1>
 
-<p>When you apply a patch, Harmony 3 checks the <a href="patching-injections.html">injected values</a> that your patch methods ask for. A patch with a definite mistake is rejected right away, and the error names the parameter and the reason.</p>
+<p>When you apply a patch, Harmony 3 checks the <a href="patching-injections.html">injected values</a> that your patch methods ask for. A patch with a definite mistake is rejected right away. The error says what is wrong, in most cases with the name of the parameter.</p>
 <p>Most patches never run into the rules on this page. Read it when Harmony rejects one of your patches and you want to understand why, or when you need to turn a check off.</p>
 <h2 id="what-harmony-checks">What Harmony checks</h2>
 <p>These checks only catch definite mistakes. A patch that passes them is not proven to work with every value at runtime. Here are some examples:</p>
@@ -170,7 +170,7 @@ static void Prefix(A first, B second, MethodBase __originalMethod)
 <li>The attribute is only valid on methods. It affects every patch that uses this patch method. The field on <code>HarmonyMethod</code> affects that one patch only. An explicit <code>false</code> in the field overrides the attribute.</li>
 <li>Harmony stores the option when you patch. If you change the <code>HarmonyMethod</code> object later, the installed patch does not change.</li>
 <li>For a patch factory, put the option on the factory method or on its <code>HarmonyMethod</code>. It then follows the patch method that the factory returns, on every rebuild. Another patch stays checked even if it ends up with the same patch method.</li>
-<li>A transpiler rejects the option, because the validation of transpiler instructions is a different matter.</li>
+<li>Harmony rejects a transpiler that turns the option on, because the validation of transpiler instructions is a different matter.</li>
 <li>Earlier unreleased builds of Harmony 3 could store the option on a transpiler. Harmony can still read and remove such patches. Their method keeps state format version 5 until you remove them.</li>
 </ul>
 <h2 id="when-harmony-checks-again">When Harmony checks again</h2>
@@ -181,6 +181,7 @@ static void Prefix(A first, B second, MethodBase __originalMethod)
 <li>The method that a patch factory returns is checked on every rebuild. The factory can return a different method each time, and Harmony does not keep the previous one. Each factory runs once per rebuild.</li>
 <li>Harmony checks the link into a pass-through postfix again if one of the two patches is new or comes from a factory. It also checks again if the postfix follows a different patch after a removal or a change of order. The same happens if it can no longer find the patch methods of the previous link.</li>
 <li>Only the unchecked option on the receiving postfix turns off the check of the result that comes into it.</li>
+<li>A <a href="hosting.html">runtime host</a> that installs one body for a generic definition is an exception. There, Harmony checks the ordinary patches of that body again on every rebuild.</li>
 <li><code>__exception</code> is checked against <code>Exception</code> even before any finalizer exists. So a finalizer that someone adds later cannot make an installed prefix invalid.</li>
 </ul>
 <h2 id="generics">Generics</h2>

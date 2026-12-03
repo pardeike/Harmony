@@ -95,7 +95,7 @@
 
 <div id="annotations"></div>
 <p>Instead of writing a lot of reflection code, you can describe your patches with annotations. They tell Harmony which original method you want to patch, which of your methods are the patches and which settings apply, for example a priority.</p>
-<p>To keep things simple, each original method you want to patch usually gets its own &quot;patch class&quot;. That is a class with at least one <code>[HarmonyPatch]</code> annotation.</p>
+<p>To keep things simple, each original method you want to patch usually gets its own &quot;patch class&quot;. Put <code>[HarmonyPatch]</code> on that class, so that Harmony looks for your patch methods in it.</p>
 <p>When you call harmony.<strong>PatchAll(assembly)</strong>, Harmony searches through all classes in that assembly and applies every patch class it finds. If you want to apply only some of them, mark those classes with <code>[HarmonyPatchCategory]</code> and call harmony.<strong>PatchCategory(assembly, category)</strong>. To apply the classes that have no category, call harmony.<strong>PatchAllUncategorized(assembly)</strong>. Note that harmony.<strong>PatchAll(assembly)</strong> ignores categories.</p>
 <p>Always pass the assembly yourself. The overloads that guess the assembly are deprecated, because inlining and tail calls can make Harmony select the wrong one. See <a href="basics.html#patching-using-annotations">assembly selection</a>.</p>
 <p>A typical patch consists of a class with annotations. Suppose the game has a class <code>Player</code> and you want to log each call of its method <code>TakeDamage</code>:</p>
@@ -130,7 +130,7 @@ class MyPatches
 <p>There is one thing to watch out for. Annotations are not ordered, even if they look like it in your source code. At runtime, the order of the methods in a class is undefined, and so is the order of several annotations on the same thing. So do not rely on that order. Also do not expect one annotation to overwrite another one that conflicts with it.</p>
 <p>Normally this is not a problem. It becomes one when you put several prefixes into one class and expect them to run in the order of the source code. Use <a href="priorities.html">priorities</a> in that case.</p>
 <h3 id="annotation-alternatives">Annotation alternatives</h3>
-<p>A class needs at least one <code>[HarmonyPatch]</code> annotation, or Harmony does not treat it as a patch class. How you describe the original is up to you. You can combine several small annotations, or use one annotation that says everything at once.</p>
+<p>How you describe the original is up to you. You can combine several small annotations, or use one annotation that says everything at once.</p>
 <h4 id="basic-annotations">Basic annotations</h4>
 <p>Each basic annotation defines one aspect of your original method. You combine them until the method is fully defined:</p>
 <p><strong>Empty annotation</strong></p>
@@ -209,6 +209,7 @@ class MyPatches
 [HarmonyPatch(MethodType.Constructor)]
 [HarmonyPatch(new Type[] { typeof(int) })]
 </code></pre>
+<p>For a static constructor, use <code>MethodType.StaticConstructor</code>.</p>
 <h4 id="getterssetters">Getters/Setters</h4>
 <p>To patch a property you use the annotations that contain a <code>MethodType</code> argument and set it to <code>MethodType.Getter</code> or <code>MethodType.Setter</code>:</p>
 <pre><code class="lang-csharp">// in one row:
@@ -289,6 +290,8 @@ class MyPatches3
     static void Finalizer() { }
 }
 </code></pre>
+<p>If the class already has <code>[HarmonyPatchCategory]</code>, you can leave out the <code>[HarmonyPatch]</code> on the class. Then give each patch method its own target annotations, or choose the originals in <a href="patching-auxiliary.html#targetmethod"><code>TargetMethod</code> or <code>TargetMethods</code></a>.</p>
+
 </article>
 
         <div class="contribution d-print-none">

@@ -203,10 +203,10 @@ harmony.Patch(original, new HarmonyMethod(prefix), new HarmonyMethod(postfix));
     before = [&quot;that.other.harmony.user&quot;]
 };
 </code></pre>
-<p>A common mistake is a failed lookup. If reflection does not find the original or one of your patch methods, you get <code>null</code>. <code>Patch()</code> throws for an original that is <code>null</code>, and <code>new HarmonyMethod(patchMethod)</code> throws for a patch method that is <code>null</code>. So check what you get back. If you do not need one of the patch types, leave that argument out. <a href="utilities.html#accesstools">AccessTools</a> makes these lookups easier.</p>
+<p>A common mistake is a failed lookup. If reflection does not find the original or one of your patch methods, you get <code>null</code>. <code>Patch()</code> throws for an original that is <code>null</code>, and <code>new HarmonyMethod(patchMethod)</code> throws for a patch method that is <code>null</code>. So check what you get back. If you do not need one of the patch types, leave that argument out. The <code>GetMethod</code> calls in the example only find public methods. <a href="utilities.html#accesstools">AccessTools</a> finds private ones too and makes these lookups easier.</p>
 <h3 id="checking-for-existing-patches">Checking for existing patches</h3>
 <p>Harmony knows about every patch in the current AppDomain, yours and those of others. You can ask it in several ways.</p>
-<p>To get all patched methods, call <code>GetAllPatchedMethods()</code>:</p>
+<p>To get all patched methods, call <code>GetAllPatchedMethods()</code>. A method stays in this list after you removed its last patch:</p>
 <pre><code class="lang-csharp" name="example">var originalMethods = Harmony.GetAllPatchedMethods();
 foreach (var method in originalMethods) { }
 </code></pre>
@@ -236,7 +236,7 @@ foreach (var patch in patches.Prefixes)
     FileLog.Log(&quot;after: &quot; + string.Join(&quot;, &quot;, patch.after));
 }
 </code></pre>
-<p>Sometimes you need to know if another mod is loaded. The best way is to look up one of its types by name. If you instead want to know whether a certain Harmony id has applied any patches so far, use <code>HasAnyPatches()</code>:</p>
+<p>Sometimes you need to know if another mod is loaded. The best way is to look up one of its types by name. If you instead want to know whether a certain Harmony id has any patches applied right now, use <code>HasAnyPatches()</code>:</p>
 <pre><code class="lang-csharp" name="example">if (Harmony.HasAnyPatches(&quot;their.harmony.id&quot;)) { }
 </code></pre>
 <p>Finally, you can get an overview of the Harmony versions in use. For each Harmony id that has active patches, <code>VersionInfo()</code> tells you which Harmony version the assembly of those patches references. If the patches of one id come from several assemblies, it looks at one of them only. An id is missing from the result if that assembly does not reference <code>0Harmony</code> directly. The referenced version can differ from the version that the runtime actually loaded. The <code>out</code> parameter gives you the version of the Harmony that answers your call:</p>
@@ -260,8 +260,8 @@ harmony.UnpatchAll(harmony.Id);
 // or every patch on every method ever patched (including others patches):
 // harmony.UnpatchAll();
 </code></pre>
-<p><img src="../images/note.png" alt="note"> Be careful with <code>UnpatchAll()</code>. Without an id, it removes the patches of all mods, not only yours.</p>
-<p>Besides that, you can remove specific patches too. The last two calls in the comments also remove patches of other mods, so use them with care:</p>
+<p><img src="../images/note.png" alt="note"> Be careful with <code>UnpatchAll()</code>. Without an id, it removes the patches of all mods, not only yours. A reverse patch stays in both cases, because it is not a patch on the original.</p>
+<p>Besides that, you can remove specific patches too. The first call only removes your own prefixes. The calls in the comments select patches by patch method, by another Harmony id or by patch type for all ids, so use them with care:</p>
 <pre><code class="lang-csharp" name="example">var original = typeof(TheClass).GetMethod(&quot;TheMethod&quot;);
 
 // all your prefixes on the original method:

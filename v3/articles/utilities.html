@@ -106,7 +106,7 @@ public static ConstructorInfo Constructor(Type type, Type[] parameters = null, b
 public static Type Inner(Type type, string name)
 public static Type FirstInner(Type type, Func&lt;Type, bool&gt; predicate)
 </code></pre>
-<p>You don't have to think about binding flags with these methods. They find a member regardless of whether it is public or private, static or not. There is one exception. <code>Constructor</code> only finds a static constructor if you pass <code>searchForStatic: true</code>.</p>
+<p>You don't have to think about binding flags with these methods. They find a member regardless of whether it is public or private, static or not. There is one exception. <code>Constructor</code> searches for instance constructors. If you leave out the parameter types, it looks for a constructor without parameters. To search for a static constructor instead, pass <code>searchForStatic: true</code>. <code>Constructor</code> also searches the base types. Use <code>DeclaredConstructor</code> if you only want the type that you pass.</p>
 <p>One more method needs an explanation. <code>AccessTools.GetOutsideCaller()</code> returns the first visible method on the call stack that is outside of the current Harmony assembly. It compares assemblies, not namespaces. So it does not skip your code just because you use the <code>HarmonyLib</code> namespace. It can also return a method without a declaring type, such as a dynamic method.</p>
 <p>Use <code>GetOutsideCaller()</code> for diagnostics only. The runtime can inline methods and use tail calls, and then the caller you expect is no longer on the stack. The method cannot bring that caller back. It also cannot reliably tell you which assembly contains your patches. If you need that assembly, select it yourself, for example with <code>typeof(MyPatchClass).Assembly</code>.</p>
 <h3 id="traverse">Traverse</h3>
@@ -174,7 +174,7 @@ void Test()
     Console.WriteLine(foo.GetSecret()); // outputs WORLD
 }
 </code></pre>
-<p>Most fields, properties and methods in that class hierarchy are private, but <code>Traverse</code> reaches all of them. It works with static members too and it caches its lookups. It also has built-in null protection. If one step in the chain meets <code>null</code>, <code>Traverse</code> passes <code>null</code> on, and <code>GetValue()</code> returns <code>null</code>. The typed <code>GetValue&lt;T&gt;()</code> then returns the default of <code>T</code>, for example <code>0</code> for an <code>int</code>.</p>
+<p>Most fields, properties and methods in that class hierarchy are private, but <code>Traverse</code> reaches all of them. It works with static members too and it caches its lookups. It also has built-in null protection. If one step in the chain meets <code>null</code>, <code>Traverse</code> passes <code>null</code> on, and <code>GetValue()</code> returns <code>null</code>. The typed <code>GetValue&lt;T&gt;()</code> then returns the default of <code>T</code>, for example <code>0</code> for an <code>int</code>. One more thing concerns structs. If a property returns a struct, <code>Traverse</code> works on a copy of it, and a value that you set in that copy does not reach the property.</p>
 <h3 id="filelog">FileLog</h3>
 <p>For quick and simple logging, Harmony has a class called <code>FileLog</code>. Here are its most commonly used methods:</p>
 <pre><code class="lang-csharp">public static void Log(string str)

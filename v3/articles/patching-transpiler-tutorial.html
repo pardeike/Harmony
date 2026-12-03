@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html data-bs-theme="light" lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>Transpiler tutorial | Harmony 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Transpiler tutorial | Harmony 3 ">
+      
+      
+      <link rel="icon" href="../images/harmony-logo.png">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      <meta name="docfx:disablenewtab" content="true">
+      <meta name="docfx:disabletocfilter" content="true">
+      <meta name="docfx:docurl" content="https://github.com/pardeike/Harmony/blob/v3/Documentation/articles/patching-transpiler-tutorial.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+  </head>
+
+  <body class="tex2jax_ignore harmony" data-bs-theme="light" data-layout="" data-yaml-mime="">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/harmony-logo.png" alt="Harmony">
+            Harmony
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar"></div>
+            <form class="search" role="search" id="search">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <input class="form-control" id="search-query" type="search" disabled placeholder="Search documentation" autocomplete="off" aria-label="Search documentation">
+            </form>
+          </div>
+          <details class="version-picker">
+            <summary>Harmony 3 <span aria-hidden="true">⌄</span></summary>
+            <div class="version-menu">
+              <a href="https://harmony.pardeike.net/v2/">Harmony 2.x <span>Stable</span></a>
+              <a href="../index.html" aria-current="true">Harmony <span>3</span></a>
+            </div>
+          </details>
+          <a class="github-button" href="https://github.com/pardeike/Harmony/tree/v3">GitHub</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Browse documentation</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <a class="toc-overview" href="../index.html">Overview</a>
+            <nav class="toc" id="toc" aria-label="Documentation"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list" aria-hidden="true"></i><span>Browse</span>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article id="main-content" tabindex="-1" data-uid="">
+          <span id="_content"></span>
+          
+<h1 id="transpiler-tutorial">Transpiler tutorial</h1>
+
+<div id="basic-transpiler-tutorial"></div>
+<p>This tutorial takes you through a complete transpiler, from the first look at the original method to the finished patch. It builds on the page <a href="patching-transpiler.html">Rewrite instructions</a>, which explains what a transpiler is and when Harmony runs it.</p>
+<p><em>Note: this tutorial uses a method from an older version of the game RimWorld. The techniques apply to any other game and to other .NET applications. The code and the paths of a current game version may differ.</em></p>
+<p>Writing a transpiler is harder than writing a prefix or a postfix. With a prefix, you write a method. With a transpiler, you write rules that rewrite the code of someone else. For that you need a good understanding of C#, and you need to know IL and its stack well enough to keep the result valid.</p>
+<p>In this tutorial, you first learn how to get to the IL code of an existing method and how to read the basics of it. After that, you write a transpiler that removes a section of that method. Chapter 6 lists references for the IL instructions. Take the time to read them. Without that knowledge, transpilers stay confusing.</p>
+<p><strong>Tutorial</strong></p>
+<p>RimWorld has a method called <code>Dialog_FormCaravan.CheckForErrors()</code>. It contains a few lines of code that refuse a caravan when it exceeds its mass capacity. The goal of this tutorial is to remove those lines.</p>
+<p><strong>1) Choose a decompiler</strong></p>
+<p>You need a .NET decompiler that can show a method as C# and as IL, such as <a href="https://github.com/icsharpcode/ILSpy">ILSpy</a> or <a href="https://github.com/dnSpyEx/dnSpy">dnSpyEx</a>. The original version of this tutorial used <a href="https://github.com/Zhentar/ILSpy/releases">Zhentar's ILSpy build</a>.</p>
+<p><strong>2) Decompile</strong></p>
+<p>Start the decompiler and open the <code>Assembly-CSharp.dll</code> of the game. In the Windows installation that this example uses, it was located in
+<code>C:\Program Files (x86)\Steam\steamapps\common\RimWorld\RimWorldWin_Data\Managed\Assembly-CSharp.dll</code></p>
+<p><strong>3) The original method</strong></p>
+<p>Search for <code>CheckForErrors</code> and select the one from <code>RimWorld.Dialog_FormCaravan</code>. The decompiler shows you its C# source.</p>
+<p><strong>4) Viewing IL Code</strong></p>
+<p>So far, this is nothing new. Now switch the language of the decompiler from <code>C#</code> to <code>IL</code>. You should see something like this:</p>
+<pre><code>.method private hidebysig
+	instance bool CheckForErrors (
+		class [mscorlib]System.Collections.Generic.List`1&lt;class Verse.Pawn&gt; pawns
+	) cil managed
+{
+	// Method begins at RVA 0xbb290
+	// Code size 617 (0x269)
+	.maxstack 64
+	.locals init (
+		[0] class Verse.Pawn,
+		[1] int32,
+		[2] int32,
+		[3] int32,
+		[4] int32,
+		[5] class RimWorld.Dialog_FormCaravan/'&lt;CheckForErrors&gt;c__AnonStorey3F6',
+		[6] class RimWorld.Dialog_FormCaravan/'&lt;CheckForErrors&gt;c__AnonStorey3F8'
+	)
+
+	IL_0000: newobj instance void RimWorld.Dialog_FormCaravan/'&lt;CheckForErrors&gt;c__AnonStorey3F6'::.ctor()
+	IL_0005: stloc.s 5
+	...
+</code></pre>
+<p>Switch between IL and C# a few times to get a feeling for how the two compare. Most of the time, the structure is similar. But sometimes the compiler moves things around. It can reverse the condition of an <code>if</code> statement, or place a block at the end of the method and jump to it. So the order of the source code is not always the order of the instructions.</p>
+<p><strong>5) IL Code Basics</strong></p>
+<p>This looks scary, but it is actually simple. Ignore the header at the beginning. Each row that starts with <code>IL_</code> is one instruction, and an instruction has one or two parts. The first part is the <strong>opcode</strong>, which is the operation. The optional second part is the <strong>operand</strong>, which is the value that the operation works with. An operand can be many things: a number, a type, a field, a method, a label and more.</p>
+<p>The important thing to know is that IL works with a stack. Think of a deck of cards where you only deal with the top. You put a card on top, or you take one away from the top. Almost everything in IL happens this way, whether the code adds two numbers or calls a method. An instruction takes its inputs from the stack and puts its result back onto it.</p>
+<p>You don't need to know all the opcodes yet. Just look at this section of the method. It contains the words <code>reform</code>, <code>MassUsage</code> and <code>Message</code>, and that is how you can find it:</p>
+<pre><code>IL_0078: ldarg.0
+IL_0079: ldfld bool RimWorld.Dialog_FormCaravan::reform
+IL_007e: brtrue IL_00ac
+IL_0083: ldarg.0
+IL_0084: call instance float32 RimWorld.Dialog_FormCaravan::get_MassUsage()
+IL_0089: ldarg.0
+IL_008a: call instance float32 RimWorld.Dialog_FormCaravan::get_MassCapacity()
+IL_008f: ble.un IL_00ac
+IL_0094: ldarg.0
+IL_0095: call instance void RimWorld.Dialog_FormCaravan::FlashMass()
+IL_009a: ldstr &quot;TooBigCaravanMassUsage&quot;
+IL_009f: call string Verse.Translator::Translate(string)
+IL_00a4: ldc.i4.2
+IL_00a5: call void Verse.Messages::Message(string, valuetype Verse.MessageSound)
+IL_00aa: ldc.i4.0
+IL_00ab: ret
+</code></pre>
+<p>That corresponds to this C# code:</p>
+<pre><code class="lang-csharp">if (!this.reform &amp;&amp; this.MassUsage &gt; this.MassCapacity)
+{
+	this.FlashMass();
+	Messages.Message(&quot;TooBigCaravanMassUsage&quot;.Translate(), MessageSound.RejectInput);
+	return false;
+}
+</code></pre>
+<p>Let's analyze the condition step by step:</p>
+<ul>
+<li><p><code>this.reform</code>: The code needs the field <code>reform</code> of <code>this</code>. So <code>ldarg.0</code> puts <code>this</code> onto the stack. Then <code>ldfld</code> takes that element from the stack again, reads the field <code>reform</code> from it and puts the value of the field onto the stack. Now the topmost element is the value of <code>reform</code>.</p>
+</li>
+<li><p>The <code>!</code> in front of it: The compiler does not negate the value. Instead, it tests the value and jumps away if it is true. So <code>brtrue</code> jumps to the much later line <strong>IL_00ac</strong> and skips the block. It is easy to overlook that <code>brtrue</code> takes the value from the stack to test it. After this instruction, the stack is empty again.</p>
+</li>
+<li><p><code>this.MassUsage &gt; this.MassCapacity</code>: This is the same drill again:</p>
+<ul>
+<li><code>this</code> onto the stack</li>
+<li><code>MassUsage</code> call consumes one element and leaves result on stack</li>
+<li><code>this</code> onto the stack again</li>
+<li><code>MassCapacity</code> call consumes one element and leaves result on stack</li>
+</ul>
+<p>Now there are two elements on the stack. The comparison <code>ble.un</code> consumes both of them. The compiler reversed the logic here too. It tests for &quot;less than or equal&quot; and jumps to the same line as before (<strong>IL_00ac</strong>) when the condition of the <code>if</code> does not hold.</p>
+</li>
+</ul>
+<p>That completes the <code>if</code> statement. The body of the block follows the same pattern. Instructions put values onto the stack, and calls and other operations consume them.</p>
+<p>At this point, you probably have two questions. Where can you look up all the IL opcodes and how they work? And how exactly does IL call a method?</p>
+<p><strong>6) IL Code reference</strong></p>
+<p>Overview on Wikipedia:
+<a href="https://en.wikipedia.org/wiki/Common_Intermediate_Language">Common Intermediate Language</a> and <a href="https://en.wikipedia.org/wiki/List_of_CIL_instructions">List of CIL instructions</a></p>
+<p>Microsoft's <a href="https://learn.microsoft.com/en-us/dotnet/api/system.reflection.emit.opcodes">OpCodes reference</a> describes each instruction and what it does with the stack. Harmony's <code>CodeInstruction</code> uses these opcodes.</p>
+<p>For the full specification, see <a href="https://ecma-international.org/publications-and-standards/standards/ecma-335/">ECMA-335: Common Language Infrastructure</a>. Partition III describes the instructions.</p>
+<p><strong>7) Method calling</strong></p>
+<p>Start with the difference between static methods and instance methods. Since all you have is the stack and your opcodes, that difference is small. Remember extension methods, where you write <code>this</code> in front of the first parameter? That is a hint. An instance method has an invisible first argument that holds <code>this</code>.</p>
+<p>So to call an instance method, you first put the object that you call the method on onto the stack. Then you put all the arguments of the method onto the stack. Then you call the method. A static method needs only its declared arguments.</p>
+<p>Back to the beginning of the example:</p>
+<pre><code>IL_0078: ldarg.0
+IL_0079: ldfld bool RimWorld.Dialog_FormCaravan::reform
+IL_007e: brtrue IL_00ac
+</code></pre>
+<p><code>ldarg.0</code> loads argument number 0 onto the stack. The example is an instance method, so argument 0 is <code>this</code>, an object of type <code>Dialog_FormCaravan</code>.</p>
+<p>The same happens when the code reads <code>MassUsage</code>:</p>
+<pre><code>IL_0083: ldarg.0
+IL_0084: call instance float32 RimWorld.Dialog_FormCaravan::get_MassUsage()
+</code></pre>
+<p><code>MassUsage</code> is a property, and the accessors of a property are methods named <code>get_...</code> and <code>set_...</code>. This getter takes no extra arguments, but it still needs the object instance on the stack. It consumes the instance and puts its result onto the stack. Here the instance is <code>this</code>, but other instructions can provide the instance too. That allows chains of calls. A fake example:</p>
+<pre><code>ldsfld Foo SomeStaticClass::theFoo
+ldfld Bar Foo::theBar
+call instance void Bar::Cool()
+</code></pre>
+<p>which would be this line in C#:</p>
+<pre><code class="lang-csharp">SomeStaticClass.theFoo.theBar.Cool()
+</code></pre>
+<p><code>ldsfld</code> loads a static field, so it needs nothing from the stack. It puts <code>theFoo</code> onto the stack. <code>ldfld</code> takes that element and puts <code>theBar</code> there instead. The call then consumes <code>theBar</code> to call <code>Cool</code> on it, and it returns nothing. This leaves the stack in the same state as before.</p>
+<p>That leads to <strong>the single most important rule</strong> of IL code: keep the stack balanced. Each instruction needs the right number of elements on the stack, and they must have the right types. Never leave an element behind that nobody consumes. Never consume an element that is not there. And when two branches meet at the same instruction, both must arrive with compatible stacks. If you break this rule, you produce invalid IL.</p>
+<p>Now you can switch to Harmony. It looks complicated, but in essence it is simple data processing: instructions in, do something, instructions out. That is what Harmony calls a transpiler.</p>
+<p><strong>8) Harmony Transpiler</strong></p>
+<p>The patch class for the example starts like this:</p>
+<pre><code class="lang-csharp">[HarmonyPatch(typeof(Dialog_FormCaravan))]
+[HarmonyPatch(&quot;CheckForErrors&quot;)]
+public static class Dialog_FormCaravan_CheckForErrors_Patch
+{
+	static IEnumerable&lt;CodeInstruction&gt; Transpiler(IEnumerable&lt;CodeInstruction&gt; instructions)
+	{
+		// do something
+	}
+}
+</code></pre>
+<p>The method is called <code>Transpiler</code>, so Harmony knows that it is a transpiler. It must return <code>IEnumerable&lt;CodeInstruction&gt;</code>, and it must have an argument of type <code>IEnumerable&lt;CodeInstruction&gt;</code>. Optionally, you can inject the code generator with an <code>ILGenerator</code> argument and the original method with a <code>MethodBase</code> argument.</p>
+<p>There are two ways to write the body. You can <a href="https://www.kenneth-truyers.net/2016/05/12/yield-return-in-c/">use <code>yield</code></a> and return the instructions one at a time, as the <a href="patching-transpiler.html#transpiler">first transpiler example</a> does. Or you can convert the instructions to a list, edit that list and return it at the end. This tutorial uses the list.</p>
+<p><strong>9) The patch</strong></p>
+<p>The change in this tutorial is rather simple. You remove the unwanted block, or you make the code jump over it. Have another look at the code. This time it has some extra rows before and after, and it only shows the instructions that change the execution flow:</p>
+<pre><code>IL_0077: ret
+
+IL_0078: ...codes...
+IL_007e: brtrue IL_00ac
+IL_0083: ...codes...
+IL_008f: ble.un IL_00ac
+IL_0094: ...codes...
+IL_00ab: ret
+
+IL_00ac: ...codes...
+</code></pre>
+<p><code>IL_0077</code> is the end of the code just above the <code>if</code> statement. The block itself jumps twice to <code>IL_00ac</code> and ends with the <code>ret</code> at <code>IL_00ab</code>.</p>
+<p>It is tempting to use these numbers. Do not hard-code them. They are byte positions in the method, not instruction counts, and a game update can change them. Instead, look for a pattern that is likely to stay. This method has one. If you look only at the <code>ret</code> instructions, you see that they divide the method into sections. And the section you want to remove contains a distinctive string: <code>&quot;TooBigCaravanMassUsage&quot;</code>.</p>
+<p><strong>10) Apply the edit</strong></p>
+<p>The strategy: <em>Search for a <code>ret</code>. From there, search until the next <code>ret</code> and look for the string &quot;TooBigCaravanMassUsage&quot;. If you find it, remove everything from right after the first <code>ret</code> up to and including the second <code>ret</code></em>:</p>
+<pre><code class="lang-csharp" name="example">[HarmonyPatch(typeof(Dialog_FormCaravan))]
+[HarmonyPatch(&quot;CheckForErrors&quot;)]
+public static class Dialog_FormCaravan_CheckForErrors_Patch
+{
+    static IEnumerable&lt;CodeInstruction&gt; Transpiler(IEnumerable&lt;CodeInstruction&gt; instructions)
+    {
+        var foundMassUsageMethod = false;
+        var startIndex = -1;
+        var endIndex = -1;
+
+        var codes = new List&lt;CodeInstruction&gt;(instructions);
+        for (var i = 0; i &lt; codes.Count; i++)
+        {
+            if (codes[i].opcode == OpCodes.Ret)
+            {
+                if (foundMassUsageMethod)
+                {
+                    Log.Error(&quot;END &quot; + i);
+
+                    endIndex = i; // include current 'ret'
+                    break;
+                }
+                else
+                {
+                    Log.Error(&quot;START &quot; + (i + 1));
+
+                    startIndex = i + 1; // exclude current 'ret'
+
+                    for (var j = startIndex; j &lt; codes.Count; j++)
+                    {
+                        if (codes[j].opcode == OpCodes.Ret)
+                            break;
+                        var strOperand = codes[j].operand as string;
+                        if (strOperand == &quot;TooBigCaravanMassUsage&quot;)
+                        {
+                            foundMassUsageMethod = true;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        if (startIndex &gt; -1 &amp;&amp; endIndex &gt; -1)
+        {
+            // we cannot remove the first code of our range since some jump actually jumps to
+            // it, so we replace it with a no-op instead of fixing that jump (easier).
+            codes[startIndex].opcode = OpCodes.Nop;
+            codes.RemoveRange(startIndex + 1, endIndex - startIndex);
+        }
+
+        return codes.AsEnumerable();
+    }
+}
+</code></pre>
+<p>Look at the end of the transpiler. It does not remove the first instruction of the range, because a jump in the method targets that instruction. Instead of repairing that jump, the code turns the instruction into a <code>nop</code>, which is an instruction that does nothing.</p>
+<p>There it is. Apply this patch class with your Harmony instance, as shown in <a href="basics.html#patching-using-annotations">Install and apply patches</a>, and you have written your first transpiler. In the version of the game that this tutorial uses, a caravan that exceeds its mass capacity now gets no warning and is no longer refused for that reason. The other checks in <code>CheckForErrors</code> still apply.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/pardeike/Harmony/blob/v3/Documentation/articles/patching-transpiler-tutorial.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix" aria-label="On this page"></nav>
+        <div class="version-note">Harmony 3<p>For Harmony 2, read the <a href="https://harmony.pardeike.net/v2/">2.x documentation</a>.</p></div>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>By Andreas Pardeike · <a href="https://github.com/pardeike/Harmony/blob/v3/LICENSE">MIT license</a></span><nav aria-label="Footer"><a href="https://harmony.pardeike.net/v2/">2.x docs</a><a href="https://harmony.pardeike.net/v3/">3.x docs</a><a href="https://discord.gg/xXgghXR">Discord</a><a href="https://github.com/pardeike/Harmony/issues">Report an issue</a></nav>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

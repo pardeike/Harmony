@@ -94,9 +94,9 @@
 <h1 id="recipes-and-instruction-edits">Recipes and instruction edits</h1>
 
 <div id="infix-and-instruction-edits"></div>
-<p>An Infix puts a prefix, a postfix or a finalizer around an operation. Some changes do not have that shape. If you want to insert, replace or remove instructions that follow a pattern, use a <a href="patching-transpiler.html">transpiler</a> with a <a href="patching-transpiler-matcher.html">CodeMatcher</a>. This page has a recipe for each of the common edits. The last recipe shows a group of Infix patches that you add and remove together.</p>
+<p>An Infix puts a prefix, a postfix or a finalizer around an operation. Some changes do not have that shape. If you want to insert, replace or remove instructions that follow a pattern, use a <a href="patching-transpiler.html">transpiler</a> with a <a href="patching-transpiler-matcher.html">CodeMatcher</a>. This page has a recipe for each of the common edits. After the recipes, it shows how you add an Infix without annotations, how you add and remove a group of Infix patches, and how you inline a small patch method.</p>
 <p>You can use both on the same method, so it helps to know the order. The transpilers run first, in their usual order. An Infix selects its operation from their finished output, and only then inserts its own code. Even a transpiler with <code>Priority.Last</code> runs before every Infix.</p>
-<p>All examples on this page are compiled and tested. They come from <a href="https://github.com/pardeike/Harmony/blob/v3/Documentation/examples/patching-infix-authoring.cs">one example file</a>, which you can add to a project to run them. They use a small class <code>Probe</code> with a few static methods: <code>Tick()</code>, <code>Before()</code>, <code>After()</code>, <code>Replacement()</code>, <code>Enter()</code> and <code>Exit()</code>. Each of them takes no arguments, returns nothing and records its name. Two helpers keep the recipes short. <code>Recipes.Method(name)</code> finds a method of <code>Probe</code>, and <code>Recipes.Call(name)</code> creates the instruction that calls it.</p>
+<p>All examples on this page are compiled and tested. The recipes come from <a href="https://github.com/pardeike/Harmony/blob/v3/Documentation/examples/patching-infix-authoring.cs">one example file</a>, which you can add to a project to run them. The examples for manual patching and inlining at the end come from the <a href="https://github.com/pardeike/Harmony/blob/v3/Documentation/examples/patching-infix.cs">example file of the Infix guide</a>. The recipes use a small class <code>Probe</code> with a few static methods: <code>Tick()</code>, <code>Before()</code>, <code>After()</code>, <code>Replacement()</code>, <code>Enter()</code> and <code>Exit()</code>. Each of them takes no arguments, returns nothing and records its name. Two helpers keep the recipes short. <code>Recipes.Method(name)</code> finds a method of <code>Probe</code>, and <code>Recipes.Call(name)</code> creates the instruction that calls it.</p>
 <h2 id="scope-of-these-examples">Scope of these examples</h2>
 <p>The recipes are made for simple method bodies. They refuse a body that has exception regions, or that uses instruction prefixes such as <code>constrained.</code> and <code>tail.</code>:</p>
 <pre><code class="lang-csharp" name="scope">static List&lt;CodeInstruction&gt; SimpleBody(IEnumerable&lt;CodeInstruction&gt; instructions)
@@ -190,6 +190,20 @@
 </code></pre>
 <p>The call to <code>Enter</code> goes in front of the first instruction, and the labels stay on that original first instruction. So a loop that jumps back to the start does not run the entry code again. At the exit, it is the other way around. The labels of each <code>ret</code> move to the call to <code>Exit</code>, so a branch to the <code>ret</code> runs it. <code>Exit</code> returns nothing, so a return value on the stack stays there.</p>
 <p>This covers normal returns only. It does not cover exceptions and exception handlers. If you need to act when the method ends with an exception, use an ordinary finalizer.</p>
+<h2 id="add-an-infix-without-annotations">Add an Infix without annotations</h2>
+<p>You can also add an Infix without annotations. Create a processor for the outer method and use <code>AddInnerPrefix</code>, <code>AddInnerPostfix</code> or <code>AddInnerFinalizer</code>. This example adds only <code>DecidePatch.Before</code> from the <a href="patching-infix.html#a-working-example">first example of the Infix guide</a>:</p>
+<pre><code class="lang-csharp" name="manual">public static void InstallManual(Harmony harmony)
+{
+    var prefix = new HarmonyMethod(typeof(DecidePatch), nameof(DecidePatch.Before))
+    {
+        innerMethod = new InnerMethod(AccessTools.Method(typeof(Helper), nameof(Helper.Decide)))
+    };
+    harmony.CreateProcessor(AccessTools.Method(typeof(Outer), nameof(Outer.Run))).AddInnerPrefix(prefix).Patch();
+}
+</code></pre>
+<p>There are two ways to tell Harmony the operation. If you pass a <code>MethodInfo</code>, Harmony reads the <code>[HarmonyInfix]</code> from that patch method. If you pass a <code>HarmonyMethod</code>, you can set its <code>innerMethod</code> or <code>innerTarget</code>. If you describe the operation in more than one of these places, all of them must select the same operation and the same positions. For a property, a field or a constructor, create an <code>InnerTarget</code> from it. For a literal, use <code>InnerTarget.Constant(value)</code>.</p>
+<p>Harmony reads these objects when you call <code>Patch()</code>. Until then, a change to them still counts. After that, it has no effect on the patch.</p>
+<p><img src="../images/note.png" alt="note"> Every <code>AddInner...</code> call <strong>adds</strong> a patch, also when you pass the same method again. It does not replace an existing one. A processor keeps its configuration. So if you call <code>Patch()</code> on it again, it adds all its patches a second time. Unpatching by method or by owner removes all matching patches.</p>
 <h2 id="install-and-remove-a-runtime-group">Install and remove a runtime group</h2>
 <p>Sometimes you want to switch a set of patches on and off at runtime. Give each group that you want to remove on its own a separate Harmony id:</p>
 <pre><code class="lang-csharp" name="group">public const string GroupId = &quot;example.metrics&quot;;
@@ -209,6 +223,18 @@ public static void RemoveGroup() =&gt; new Harmony(GroupId).UnpatchAll(GroupId);
 </code></pre>
 <p><code>RemoveGroup</code> removes every patch with that id, also on other methods. It leaves the patches of other ids alone.</p>
 <p>Installing is not a toggle. If you install the group again, you add its patches a second time. It does not replace the group. Harmony also updates one method at a time. If a later method fails, the methods that were already patched stay patched.</p>
+<h2 id="inline-a-small-patch-method">Inline a small patch method</h2>
+<p>With <code>[HarmonyInline]</code>, you ask Harmony to copy the body of a small patch method into the patched method instead of calling it. Here an inner postfix adds one to the value that <code>Parser.Parse</code> returns. It uses the method <code>RecoveringOuter.Total</code> from the example for <a href="patching-infix.html#inner-finalizers">inner finalizers</a>:</p>
+<pre><code class="lang-csharp" name="inline">[HarmonyPatch(typeof(RecoveringOuter), nameof(RecoveringOuter.Total))]
+public static class AddOnePatch
+{
+    [HarmonyPostfix, HarmonyInline]
+    [HarmonyInfix(typeof(Parser), nameof(Parser.Parse), typeof(string))]
+    static int AddOne(int result) =&gt; result + 1;
+}
+</code></pre>
+<p>Apply <code>AddOnePatch</code> on its own with <code>harmony.CreateClassProcessor(typeof(AddOnePatch)).Patch()</code>. After that, <code>RecoveringOuter.Total(&quot;3&quot;)</code> returns <code>9</code>. If Harmony inlines the postfix, the patched method adds one itself and contains no call to <code>AddOne</code>. If Harmony cannot inline a body, it keeps the normal call, and the result is the same. To see the reason, turn on patch debugging or <code>Harmony.DEBUG</code>.</p>
+<p>Inlining can change stack traces, and it is not a promise of faster code. Measure it. Harmony does not inline a patch method that has Harmony patches itself. If you patch it later, remove your Infix and apply it again. The outer method then calls the patched method.</p>
 
 </article>
 

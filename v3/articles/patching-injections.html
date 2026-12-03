@@ -146,7 +146,7 @@
 </ul>
 <p>In all other cases, Harmony rejects the patch. Harmony 2 used the first argument without this check.</p>
 <h2 id="__args">__args</h2>
-<p>To access all arguments at once, add <strong><code>object[] __args</code></strong>. The array contains all arguments in the order of their declaration. The instance is not part of it. If you change an element of the array, Harmony updates the argument that belongs to it. You don't need <code>ref</code> for that.</p>
+<p>To access all arguments at once, add <strong><code>object[] __args</code></strong>. The array contains all arguments in the order of their declaration. The instance is not part of it. If you change an element of the array, Harmony updates the argument that belongs to it after your patch returns. You don't need <code>ref</code> for that.</p>
 <p>For example, suppose the original is <code>Move(int steps, string direction)</code>. Then <code>__args[0]</code> is <code>steps</code> and <code>__args[1]</code> is <code>direction</code>. If your prefix sets <code>__args[0] = 2</code>, a call of <code>Move(5, &quot;north&quot;)</code> moves two steps north.</p>
 <p><strong>Note:</strong> This way of working with arguments has some overhead. If possible, use normal argument injection.</p>
 <p>A few more things are good to know:</p>
@@ -154,6 +154,8 @@
 <li>Each patch that receives <code>__args</code> sees the current values. That includes the changes that earlier patches and the original made.</li>
 <li>During one ordinary call, Harmony reuses the same array instance for all patches.</li>
 <li><code>ref object[] __args</code> is invalid.</li>
+<li>When you replace an element, use a value that the original argument can hold. For the <code>int</code> argument in the example, <code>2</code> works. <code>2L</code> is a <code>long</code> and fails when Harmony writes it back.</li>
+<li>Do not ask for <code>__args</code> and a <code>ref</code> parameter for the same argument in one patch. Harmony copies every element of the array back after the patch, and that can overwrite what you set through <code>ref</code>.</li>
 <li>Some arguments cannot go into an object array, for example pointers and byref-like values. For a method with such arguments, <code>__args</code> is invalid too. Use typed argument injection there.</li>
 <li>An ordinary patch can also declare the array with a wider type by value, such as <code>object __args</code>.</li>
 </ul>
@@ -180,7 +182,7 @@
 </ul>
 <div id="patch-time-checks-in-harmony-3"></div>
 <h2 id="harmony-checks-injections-when-you-patch">Harmony checks injections when you patch</h2>
-<p>Harmony 3 looks at the parameters of your patch at the moment you apply it. If it can prove that a parameter cannot work with the value or the storage it would get, it rejects the patch right away. The error tells you the original method, the patch method, the parameter, where its value comes from, the type Harmony supplies, the type you asked for and the reason. For an Infix, it also names the selected operation and the scope.</p>
+<p>Harmony 3 looks at the parameters of your patch at the moment you apply it. If it can prove that a parameter cannot work with the value or the storage it would get, it rejects the patch right away. In most cases, the error tells you the original method, the patch method, the parameter, where its value comes from, the type Harmony supplies, the type you asked for and the reason. For an Infix, it also names the selected operation and the scope.</p>
 <p>These checks only catch definite mistakes. A patch that passes them is not proven to work with every value at runtime. Here are some examples:</p>
 <table>
 <thead>

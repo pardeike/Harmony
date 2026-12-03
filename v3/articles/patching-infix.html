@@ -298,39 +298,28 @@ public static class RecoverPatch
 </code></pre>
 <p>Apply <code>RecoverPatch</code> with <code>CreateClassProcessor(...).Patch()</code>. After that, <code>Total(&quot;3&quot;)</code> returns <code>8</code> as before. <code>Total(&quot;invalid&quot;)</code> returns <code>5</code>, because the finalizer suppresses the <code>FormatException</code> and sets the result of <code>Parse</code> to <code>0</code>.</p>
 <p>The finalizer covers the prefixes, the call and the postfixes of this one operation. It does not cover the evaluation of the arguments before it, and it does not cover the code of the outer method after it. An exception that is still there after the finalizer reaches the exception handlers of the outer method.</p>
-<p>The fine print of ordinary finalizers applies here too. A finalizer can run again when a finalizer throws. See <a href="patching-infix-limits.html#finalizers-can-run-again-and-see-an-earlier-result">finalizers can run again and see an earlier result</a>. That section has an example, and it shows which result a finalizer sees when a postfix throws.</p>
-<div id="manual-registration"></div>
-<h2 id="manual-patching">Manual patching</h2>
-<p>You can also add an Infix without annotations. Create a processor for the outer method and use <code>AddInnerPrefix</code>, <code>AddInnerPostfix</code> or <code>AddInnerFinalizer</code>. This example adds only <code>DecidePatch.Before</code> from the first example:</p>
-<pre><code class="lang-csharp" name="manual">public static void InstallManual(Harmony harmony)
-{
-    var prefix = new HarmonyMethod(typeof(DecidePatch), nameof(DecidePatch.Before))
-    {
-        innerMethod = new InnerMethod(AccessTools.Method(typeof(Helper), nameof(Helper.Decide)))
-    };
-    harmony.CreateProcessor(AccessTools.Method(typeof(Outer), nameof(Outer.Run))).AddInnerPrefix(prefix).Patch();
-}
-</code></pre>
-<p>There are two ways to tell Harmony the operation. If you pass a <code>MethodInfo</code>, Harmony reads the <code>[HarmonyInfix]</code> from that patch method. If you pass a <code>HarmonyMethod</code>, you can set its <code>innerMethod</code> or <code>innerTarget</code>. If you describe the operation in more than one of these places, all of them must select the same operation and the same positions. For a property, a field or a constructor, create an <code>InnerTarget</code> from it. For a literal, use <code>InnerTarget.Constant(value)</code>.</p>
-<p>Harmony reads these objects when you call <code>Patch()</code>. Until then, a change to them still counts. After that, it has no effect on the patch.</p>
-<p><img src="../images/note.png" alt="note"> Every <code>AddInner...</code> call <strong>adds</strong> a patch, also when you pass the same method again. It does not replace an existing one. A processor keeps its configuration. So if you call <code>Patch()</code> on it again, it adds all its patches a second time. Unpatching by method or by owner removes all matching patches.</p>
+<p>A finalizer can run again when a finalizer throws. See <a href="patching-infix-limits.html#finalizers-can-run-again-and-see-an-earlier-result">finalizers can run again and see an earlier result</a> for an example.</p>
 <div id="special-cases"></div>
 <h2 id="supported-calls-and-failures">Supported calls and failures</h2>
-<p>This section says what an Infix can select. For the special cases of selecting and patching an operation, see <a href="patching-infix-limits.html">Limits and unusual cases</a>.</p>
+<p>This section says what an Infix can select. For the special cases, and for several copies of Harmony in one process, see <a href="patching-infix-limits.html">Limits and unusual cases</a>.</p>
 <p>An Infix leaves the call as it is. Normal <code>call</code> and <code>callvirt</code> instructions keep their dispatch behavior, and patches on the called method still run. Calls on concrete structs work too, including <code>constrained.</code> instance calls.</p>
 <p>Some operations cannot be selected, for example indirect calls (<code>calli</code>), tail calls and the <code>base(...)</code> call of a constructor. See the <a href="patching-infix-limits.html#operations-that-you-cannot-select">list of operations that you cannot select</a>.</p>
-<p>If patching a method fails, the previous state of that method stays in place. Harmony does not apply a part of its patches. A patch class with several originals patches them one after the other, so the originals that were already done keep their patches. And when you inspect or unpatch a method, that includes all three kinds of Infix patches.</p>
-<p>If several copies of Harmony run in one process, see <a href="patching-infix-limits.html#several-copies-of-harmony">several copies of Harmony</a>.</p>
-<h2 id="iterators-and-async-methods">Iterators and async methods</h2>
-<p>The code of an iterator or an async method usually does not run in the method you see. The compiler moves it into a generated method. This has its own page: <a href="patching-infix-async.html">Infix in iterators and async methods</a>.</p>
+<p>If Harmony cannot build or install the new body of a method, the previous state of that method stays in place. Harmony does not apply a part of its patches. A patch class with several originals patches them one after the other, so the originals that were already done keep their patches. A <a href="patching-auxiliary.html#cleanup"><code>Cleanup</code></a> method can still report an error after Harmony has installed the patches.</p>
+<p>When you inspect or unpatch a method, that includes all three kinds of Infix patches.</p>
 <div id="generated-bodies-and-captured-variables"></div>
-<p>An Infix can follow the code into the generated method and read the variables that the compiler captured. See <a href="patching-infix-async.html#select-the-generated-body">select the generated body</a> and <a href="patching-infix-async.html#read-and-change-captured-variables">read and change captured variables</a>.</p>
 <div id="keep-patch-owned-values-across-await-and-yield"></div>
-<p>An Infix can also keep its own values across <code>yield</code> and <code>await</code>. See <a href="patching-infix-async.html#keep-your-own-values-across-await-and-yield">keep your own values across await and yield</a>.</p>
-<h2 id="optional-patch-body-inlining-and-authoring-recipes">Optional patch-body inlining and authoring recipes</h2>
-<p>With <code>[HarmonyInline]</code>, you ask Harmony to copy the body of a small patch method into the patched method instead of calling it. If Harmony cannot inline a body, it keeps the normal call. To see the reason, turn on patch debugging or <code>Harmony.DEBUG</code>.</p>
-<p>Inlining can change stack traces, and it is not a promise of faster code. Measure it. Harmony does not inline a patch method that has Harmony patches itself. If you patch it later, remove your Infix and apply it again. The outer method then calls the patched method.</p>
-<p>For groups of patches that you add and remove together, and for <code>CodeMatcher</code> examples, see <a href="patching-infix-authoring.html">recipes and instruction edits</a>. The public <code>InlineSignature</code> helps a transpiler to inspect a <code>calli</code> signature. It does not make function pointers targets for an Infix.</p>
+<h2 id="iterators-and-async-methods">Iterators and async methods</h2>
+<p>The code of an iterator or an async method usually does not run in the method you see. The compiler moves it into a generated method. An Infix can follow the code there, read the variables that the compiler captured and keep its own values across <code>yield</code> and <code>await</code>. This has its own page: <a href="patching-infix-async.html">Infix in iterators and async methods</a>.</p>
+<div id="manual-registration"></div>
+<div id="manual-patching"></div>
+<div id="optional-patch-body-inlining-and-authoring-recipes"></div>
+<h2 id="manual-patching-inlining-and-recipes">Manual patching, inlining and recipes</h2>
+<p>The page <a href="patching-infix-authoring.html">Recipes and instruction edits</a> shows three more things:</p>
+<ul>
+<li>how you <a href="patching-infix-authoring.html#add-an-infix-without-annotations">add an Infix without annotations</a>, with <code>AddInnerPrefix</code>, <code>AddInnerPostfix</code> or <code>AddInnerFinalizer</code></li>
+<li>how you <a href="patching-infix-authoring.html#inline-a-small-patch-method">inline a small patch method</a> with <code>[HarmonyInline]</code></li>
+<li>how you add and remove a group of patches, and how you edit instructions with a <code>CodeMatcher</code></li>
+</ul>
 
 </article>
 

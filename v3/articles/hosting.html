@@ -173,23 +173,16 @@ public static class ScorePatch
 </ul>
 <p>If the eligibility check throws, the patch attempt fails and Harmony creates no pin.</p>
 <h3 id="baseline-reader">Baseline reader</h3>
-<p>The baseline reader returns a fresh <code>MethodBody</code> of the method without Harmony's patches. Its tokens must resolve in the module of the method and in its generic context. For a definition that the host owns, Harmony can ask for a constructed view, including a closed instantiation. Return the locals and the tokens for the view that Harmony asked for.</p>
+<p>The baseline reader returns a <code>MethodBody</code> of the current method without Harmony's patches. Its tokens must resolve in the module of the method and in its generic context. For a definition that the host owns, Harmony can ask for a constructed view, including a closed instantiation. Return the locals and the tokens for the view that Harmony asked for.</p>
 <p>Reflection is only suitable as long as <code>GetMethodBody()</code> returns the baseline. If your runtime replaces bodies in a way that changes what reflection returns, read the input of your pipeline or the original assembly image instead. A rebuild must read the latest baseline, and not a cached body that was installed.</p>
 <h3 id="installer">Installer</h3>
 <p>The installer receives three things: the original method, a callable replacement and a function that writes the body. If the installation covers a whole generic definition, the original is the definition and the callable replacement is <code>null</code>.</p>
 <p>A <a href="patching-edgecases.html#runtime-async-in-net-11">runtime-async method</a> in .NET 11 needs Harmony's detour. If your host owns such a method and has an installer, Harmony rejects the patch before it calls the installer.</p>
 <p>To get the bytes, call the body writer once, on the thread of the installation, and pass your token importer. Do this before you change the body in your runtime. The writer returns a complete CLI method body with its header, its instructions, the token of its local signature and its exception sections. A second call, a call from another thread or a call after the installer has returned throws.</p>
 <p>Install synchronously. If the installation fails, throw. Harmony then publishes neither the new patches nor the persistent state it prepared for them.</p>
-<p>Two more rules apply:</p>
-<ul>
-<li>The <code>net35</code> and <code>netstandard2.0</code> builds of Harmony cannot export bodies, even when a newer runtime loads them. There, the body writer throws a <code>NotSupportedException</code> with the message <code>Exporting a method body requires a modern Harmony target framework.</code> This restriction is about the export. An installer can still use a callable replacement that is not <code>null</code> without calling the writer.</li>
-<li>A pin survives a failed installer. Once the registered installer has started, Harmony keeps the pin of the method and the pins of its family, even if the installer throws. If the construction fails before the installer starts, Harmony releases the provisional pins. It also releases the provisional pin of a failed attempt with the default detour.</li>
-</ul>
-<p>If a failure leaves the native state unknown, quarantine that method and refuse further updates for it. You cannot move a pinned method to another installer by declining it later.</p>
+<p>Two more rules are about failures. The <code>net35</code> and <code>netstandard2.0</code> builds of Harmony cannot export bodies, and a pin survives a failed installer. See <a href="hosting-rules.html#failed-installations-and-pins">failed installations and pins</a>.</p>
 <h3 id="locking-and-re-entry">Locking and re-entry</h3>
-<p>Harmony calls the eligibility check and the installer while it holds its shared patch lock. The same is true for the baseline reads during the construction of a patch. But a standalone read of the instructions or the body of a method can call the baseline reader outside of that lock, at the same time as an installation. So keep the reader safe for those concurrent calls.</p>
-<p>The body writer and the token importer run synchronously inside the installation. Two rules prevent deadlocks. Code that runs while Harmony holds its lock must not wait for another thread that uses Harmony. And do not acquire a lock of your runtime before you call Harmony if the installation needs that same lock.</p>
-<p>The installer must not call patch, unpatch, reverse patch or rebuild operations. Harmony rejects a re-entry into the same method or the same generic family with an <code>InvalidOperationException</code>. Its message starts with <code>Cannot re-enter Harmony while installing a body for the same target or generic family: </code>. <code>Instantiations</code> stays available during an installation.</p>
+<p>Harmony calls your eligibility check and your installer while it holds its shared patch lock. Before you take your own locks there or call Harmony from there, read the rules for <a href="hosting-rules.html#locking-and-re-entry">locking and re-entry</a>.</p>
 <h2 id="import-tokens">Import tokens</h2>
 <p>A method body refers to types, methods, fields and strings by metadata tokens, and a token is valid in one module only. So when Harmony writes a body, it asks your importer for the token of each value. The importer returns a token that is valid in the module of the installation, or <code>0</code> if it cannot bind the value. For a call that the importer refuses, Harmony can offer a <strong>stand-in</strong>. That is another method with the same signature that forwards the call.</p>
 <p>The page <a href="hosting-tokens.html">Import tokens</a> lists the values that your importer receives.</p>
@@ -198,7 +191,7 @@ public static class ScorePatch
 <div id="access-checks"></div>
 <p>For private patch methods and Harmony's internal helpers, see <a href="hosting-tokens.html#access-checks">access checks</a>.</p>
 <h2 id="what-patch-authors-notice">What patch authors notice</h2>
-<p>The patch API keeps its method signatures. With a host, these results and limits change:</p>
+<p>The patch API keeps its method signatures. With a host, these results and limits change. The return values below are those of <code>Harmony.Patch()</code> and <code>PatchProcessor.Patch()</code>. A class processor returns a list of them:</p>
 <ul>
 <li>If the host installs one body for a generic family, <code>Patch()</code> returns the method that you patched. That is the open definition or the closed instantiation.</li>
 <li>For a constructor that is installed through a generic family, <code>Patch()</code> returns <code>null</code>, whether the constructor is open or closed.</li>
@@ -217,13 +210,7 @@ public static class ScorePatch
 <p>To rebuild a reverse patch, pass its stub to <code>Rebuild</code>. This also works for a stub that uses the default detour. Harmony copies the original again with the transpilers that it saved when you applied the reverse patch. A successful ordinary installation on the stub replaces what it saved, and a failed installation keeps it. If another copy of Harmony applied the reverse patch that is active now, this copy refuses to rebuild it.</p>
 <p>A method that never had a successful installation can still be pinned, for example after a failed first attempt. Such a pin cannot rebuild. Harmony throws an <code>InvalidOperationException</code> that starts with <code>Harmony has no rebuild information for </code>. After a successful installation, you can rebuild the method, also when you have removed its last patch.</p>
 <h2 id="reference-hosts">Reference hosts</h2>
-<p>The repository contains two hosts that the tests use. Their coverage is limited:</p>
-<ul>
-<li><code>HarmonyTests/Patching/MethodBodyExportHost.cs</code> writes the exported bytes into a fresh module with <code>System.Reflection.Metadata</code>. Then it detours the original to that module.</li>
-<li><code>HarmonyTests/Patching/MethodBodyHotReloadHost.cs</code> installs the bytes into the original methods through .NET hot reload. It needs a Debug build, and <code>DOTNET_MODIFIABLE_ASSEMBLIES=debug</code> must be set before the test process starts.</li>
-</ul>
-<p>Their metadata emitter covers the shapes that the tests use. It is not a complete runtime adapter. Before you adapt it, review signature modifiers, function pointers, collectible dependencies, assembly resolution and the access checks of your runtime.</p>
-<p><code>HostingDocumentation</code> compiles the example from this page and executes its exported bodies through the module emitter. It checks the replacement of the baseline, rebuilding, unpatching and the selection of permanent stand-ins. It does not prove an installation into original methods. The separate hot reload fixture supplies that evidence for the cases it tests.</p>
+<p>The repository contains two hosts that the tests use. See <a href="hosting-rules.html#reference-hosts">reference hosts</a> for what they do and what they prove.</p>
 
 </article>
 

@@ -103,10 +103,14 @@
 </ul>
 <p>See the <a href="patching.html#runtime-flow">runtime flow</a> for how prefixes, postfixes, and finalizers fit together.</p>
 <h2 id="reading-or-changing-the-result">Reading or changing the result</h2>
-<p>When a postfix runs, the result already exists. It comes from the original, or from the prefix that skipped the original. If a prefix skips the original and no prefix sets a result, you get the default value of the return type. To read the result, add a parameter called <code>__result</code> to your postfix and give it the return type of the original. To change it, declare that parameter with <code>ref</code>. If the original returns <code>string</code>, that is <code>string __result</code> to read and <code>ref string __result</code> to change.</p>
+<p>When a postfix runs, the result already exists. It comes from the original. If a prefix skipped the original, it comes from the prefixes. If a prefix skips the original and no prefix sets a result, you get the default value of the return type. A postfix that ran before yours can already have changed the result. To read the result, add a parameter called <code>__result</code> to your postfix and give it the return type of the original. To change it, declare that parameter with <code>ref</code>. If the original returns <code>string</code>, that is <code>string __result</code> to read and <code>ref string __result</code> to change.</p>
 <pre><code class="lang-csharp" name="example">public class OriginalCode
 {
-    public string GetName() =&gt; name; // ...
+    private readonly string name;
+
+    public OriginalCode(string name) =&gt; this.name = name;
+
+    public string GetName() =&gt; name;
 }
 
 [HarmonyPatch(typeof(OriginalCode), nameof(OriginalCode.GetName))]
@@ -157,6 +161,7 @@ class Patch2
 // will make GetNumbers() return [0, 20, 30, 99] instead of [1, 2, 3]
 </code></pre>
 <p>With these two patches, <code>GetName()</code> returns <code>&quot;Hello David&quot;</code>. <code>GetNumbers()</code> returns 0, 20, 30 and 99 where the original returns 1, 2 and 3.</p>
+<p>One thing is different for a postfix that uses <code>yield</code>. Its body does not run when Harmony calls it. It runs later, when the caller goes through the result.</p>
 <h2 id="reading-original-arguments">Reading original arguments</h2>
 <p>A postfix can access the arguments of the original, and even its private fields. You do this by naming convention or with attributes. You can read all about it in <a href="patching-injections.html">Injected values</a>. Here is a simple example:</p>
 <pre><code class="lang-csharp" name="example">public class OriginalCode

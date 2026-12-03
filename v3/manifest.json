@@ -1139,6 +1139,16 @@
     },
     {
       "type": "Conceptual",
+      "source_relative_path": "articles/hosting-rules.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/hosting-rules.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
       "source_relative_path": "articles/hosting-tokens.md",
       "output": {
         ".html": {
@@ -1323,6 +1333,16 @@
       "output": {
         ".html": {
           "relative_path": "articles/patching-transpiler-matcher.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "articles/patching-transpiler-tutorial.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/patching-transpiler-tutorial.html"
         }
       },
       "version": ""
