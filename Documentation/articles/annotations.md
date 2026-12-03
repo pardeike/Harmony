@@ -26,7 +26,7 @@ If you want to apply only some patch classes, mark those classes with `[HarmonyP
 
 ##### Limitations
 
-There is one thing to watch out for. Annotations are not ordered, even if they look like it in your source code. At runtime, the order of the methods in a class is undefined, and so is the order of several annotations on the same thing. So do not rely on that order. Also do not expect one annotation to overwrite another one that conflicts with it.
+![note] There is one thing to watch out for. Annotations are not ordered, even if they look like it in your source code. At runtime, the order of the methods in a class is undefined, and so is the order of several annotations on the same thing. So do not rely on that order. Also do not expect one annotation to overwrite another one that conflicts with it.
 
 Normally this is not a problem. It becomes one when you put several prefixes into one class and expect them to run in the order of the source code. Use [priorities](priorities.md) in that case.
 
