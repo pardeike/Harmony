@@ -1,4 +1,4 @@
-- `[HarmonyReversePatch(HarmonyReversePatchType.Snapshot)]` in a patch class now creates a snapshot. Before, a patch class ignored the type and copied the unpatched original, as it did in Harmony 2. The stub now contains the transpilers that are on the original when you apply the reverse patch. [Reverse patching guide](https://harmony.pardeike.net/v3/articles/reverse-patching.html#types-of-reverse-patches)
-- A snapshot reverse patch of an unpatched method no longer throws a `NullReferenceException`.
-- An Infix constructor annotation without argument types no longer fails with an `AmbiguousMatchException` when the type also has a static constructor.
-- The Harmony 3 documentation and the XML comments are rewritten in the teaching style of the Harmony 2 documentation ([#797](https://github.com/pardeike/Harmony/issues/797)). Read it at https://harmony.pardeike.net/v3/.
+- If the original passes a function pointer to another method, Harmony could fail to find that method when you patched it. Harmony now preserves the signature, including generic parameters, `in` modifiers and unmanaged calling conventions. This also fixes access to function pointer fields on generic types.
+- Harmony now uses [MonoMod.Core 1.4.0-prerelease.4](https://www.nuget.org/packages/MonoMod.Core/1.4.0-prerelease.4). It fixes [methods that return structs on 32-bit Mono](https://github.com/MonoMod/MonoMod/pull/368) and [ARM64 jump detection and a race in pattern matching](https://github.com/MonoMod/MonoMod/pull/371).
+
+On 32-bit Mono, patching a very short method can still crash the process. See [MonoMod #377](https://github.com/MonoMod/MonoMod/issues/377).
