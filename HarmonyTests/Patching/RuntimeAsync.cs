@@ -103,6 +103,35 @@ namespace HarmonyLibTests.Patching
 			Assert.That(RuntimeAsyncTarget.TwoSites(4, Task.CompletedTask).Result, Is.EqualTo(4));
 		}
 
+		// dotnet/runtime#138991: the JIT must save both reference and value locals at suspension.
+		[Test]
+		public void Live_locals_survive_two_suspensions_in_the_original_and_patched_body()
+		{
+			static int Run()
+			{
+				var first = new TaskCompletionSource<int>();
+				var second = new SingleUse();
+				var pending = RuntimeAsyncTarget.LiveLocals(-4, first.Task, second.Value);
+				Assert.That(pending.IsCompleted, Is.False);
+				first.SetResult(3);
+				Assert.That(second.registered.Task.Wait(TimeSpan.FromSeconds(5)), Is.True);
+				Assert.That(pending.IsCompleted, Is.False);
+				second.Complete(7);
+				return pending.WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
+			}
+
+			Assert.That(Run(), Is.EqualTo(49));
+			var harmony = new Harmony("test.native.locals");
+			try
+			{
+				var target = Target(nameof(RuntimeAsyncTarget.LiveLocals));
+				harmony.CreateProcessor(target).AddInnerPostfix(Site(nameof(Increase))).Patch();
+				Assert.That(Run(), Is.EqualTo(57));
+			}
+			finally { harmony.UnpatchAll(harmony.Id); }
+			Assert.That(Run(), Is.EqualTo(49));
+		}
+
 		[Test]
 		public void Native_inline_hint_falls_back_to_call()
 		{
@@ -215,11 +244,15 @@ namespace HarmonyLibTests.Patching
 			ManualResetValueTaskSourceCore<int> source = new() { RunContinuationsAsynchronously = true };
 			internal ValueTask<int> Value => new(this, source.Version);
 			internal int reads;
-			internal void Complete() => source.SetResult(45);
+			internal readonly TaskCompletionSource registered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+			internal void Complete(int result = 45) => source.SetResult(result);
 			public int GetResult(short token) { Assert.That(++reads, Is.EqualTo(1)); return source.GetResult(token); }
 			public ValueTaskSourceStatus GetStatus(short token) => source.GetStatus(token);
 			public void OnCompleted(Action<object> continuation, object state, short token, ValueTaskSourceOnCompletedFlags flags)
-				=> source.OnCompleted(continuation, state, token, flags);
+			{
+				source.OnCompleted(continuation, state, token, flags);
+				registered.SetResult();
+			}
 		}
 		static SingleUse singleUse;
 		static ValueTask<int> ReplaceValue(ValueTask<int> value) => singleUse.Value;

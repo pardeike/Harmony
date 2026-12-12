@@ -167,6 +167,13 @@ namespace HarmonyLibTests.Patching
 			Assert.That(AppDomain.CurrentDomain.GetAssemblies().Except(before), Is.Empty);
 		}
 
+		[MethodImpl(MethodImplOptions.NoInlining)]
+		static int WithFinally(int value, int failure)
+		{
+			try { return Catching(value, failure); }
+			finally { trace.Add("finally"); }
+		}
+
 		static WeakReference lifetimeCallback;
 		static DynamicMethod LifetimeFactory(MethodBase original)
 		{
@@ -176,21 +183,22 @@ namespace HarmonyLibTests.Patching
 		}
 
 		[MethodImpl(MethodImplOptions.NoInlining)]
-		WeakReference RetireReplacement()
+		WeakReference RetireReplacement(Func<int, int, int> target)
 		{
-			var replacement = harmony.CreateProcessor(Method(nameof(Catching))).AddPrefix(Method(nameof(LifetimeFactory))).Patch();
+			var replacement = harmony.CreateProcessor(target.Method).AddPrefix(Method(nameof(LifetimeFactory))).Patch();
 			GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
 			Assert.That(lifetimeCallback.IsAlive, Is.True);
-			Assert.That(Catching(42, 0), Is.EqualTo(43));
+			Assert.That(target(42, 0), Is.EqualTo(43));
 			harmony.UnpatchAll(harmony.Id);
 			return new WeakReference(replacement);
 		}
 
 		[Test]
-		public void Direct_replacements_retain_live_callbacks_and_release_retired_callbacks()
+		public void Direct_replacements_retain_live_callbacks_and_release_retired_callbacks([Values] bool withFinally)
 		{
 			if (!MethodBodyGenerator.HasDynamicIL) Assert.Ignore("The direct body writer requires CoreCLR.");
-			var retired = RetireReplacement();
+			var retired = RetireReplacement(withFinally ? WithFinally : Catching);
+			if (withFinally) Assert.That(trace, Is.EqualTo(new[] { "finally" }));
 			for (var attempt = 0; attempt < 10 && (retired.IsAlive || lifetimeCallback.IsAlive); attempt++)
 			{
 				GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();

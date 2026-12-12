@@ -1,6 +1,7 @@
 using HarmonyLib;
 using HarmonyLibTests.Assets;
 using HarmonyLibTests.Assets.Methods;
+using HarmonyLibTests.Assets.Structs;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
@@ -8,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 
@@ -185,6 +187,35 @@ namespace HarmonyLibTests.Patching
 			var result = original.Invoke(type == "S" ? null : clsInstance, ["test"]);
 			Assert.NotNull(result, $"{name}: result");
 			Assert.AreEqual($"St{n:D2}", result.GetType().Name);
+		}
+
+		// MonoMod#368: x86 Mono passes even a four-byte struct through a hidden return buffer.
+		sealed class SmallStructSource
+		{
+			[MethodImpl(MethodImplOptions.NoInlining)]
+			public St04 Read(int value) => new() { b1 = (byte)value, b4 = (byte)(value >> 8) };
+		}
+
+		static void IncrementLastByte(ref St04 __result) => __result.b4++;
+
+		[Test]
+		public void Repeated_instance_calls_return_the_patched_small_struct()
+		{
+			var source = new SmallStructSource();
+			var harmony = new Harmony("test.small.struct.return");
+			var target = SymbolExtensions.GetMethodInfo(() => source.Read(0));
+			try
+			{
+				harmony.Patch(target, postfix: new HarmonyMethod(typeof(Specials), nameof(IncrementLastByte)));
+				for (var i = 0; i < 1024; i++)
+				{
+					var result = source.Read(i);
+					if (result.b1 != (byte)i || result.b4 != (i >> 8) + 1)
+						Assert.Fail($"Call {i} returned bytes {result.b1} and {result.b4}.");
+				}
+			}
+			finally { harmony.UnpatchAll(harmony.Id); }
+			Assert.AreEqual(3, source.Read(768).b4);
 		}
 
 		[Test]

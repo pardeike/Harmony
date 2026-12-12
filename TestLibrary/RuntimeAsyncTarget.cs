@@ -29,6 +29,17 @@ public static class RuntimeAsyncTarget
 	}
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
+	public static async Task<int> LiveLocals(int input, Task<int> first, ValueTask<int> second)
+	{
+		var number = Math.Abs(input);
+		var text = new string('x', number);
+		var pair = (number, input);
+		var delta = await first.ConfigureAwait(false);
+		var scale = await second.ConfigureAwait(false);
+		return (pair.number + delta) * scale + pair.input + text.Length;
+	}
+
+	[MethodImpl(MethodImplOptions.NoInlining)]
 	public static async Task<int> NativeCaller(int value, Task gate) => await TwoSites(value, gate);
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
