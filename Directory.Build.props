@@ -1,10 +1,10 @@
 <Project>
 	<PropertyGroup Label="Harmony Defines">
 		<HarmonyVersion>3.0.0.0</HarmonyVersion>
-		<HarmonyPrerelease>-rc.10</HarmonyPrerelease>
+		<HarmonyPrerelease>-rc.11</HarmonyPrerelease>
 
 		<!-- set empty to build from local LocalMonoMod submodule -->
-		<MonoModCoreVersion>1.4.0-prerelease.3</MonoModCoreVersion>
+		<MonoModCoreVersion>1.4.0-prerelease.4</MonoModCoreVersion>
 	</PropertyGroup>
 
 	<PropertyGroup Label="Lib.Harmony Properties" Condition="$(MSBuildProjectName.StartsWith('Lib.Harmony'))">

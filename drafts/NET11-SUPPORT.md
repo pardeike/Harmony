@@ -1,49 +1,38 @@
 # .NET 11 support
 
-Implementation on `v3`. RC3 was verified locally and in GitHub CI on 2026-10-29. The 11.0.0 release was verified locally on 2026-11-17.
+Build `v3` with SDK `11.0.100` and the published `MonoMod.Core 1.4.0-prerelease.4` package. The pinned source submodule lacks the async entry-point API.
 
-## Scope
+Keep the legacy targets and conditional test dependencies. Test release packages against the newest advertised framework.
+CI runs .NET 11 on Windows x86 and x64 and on Linux and macOS x64 and ARM64.
+Unix Mono jobs use the SDK 10 VSTest runner because VSTest 18.11 removed Mono execution support. Keep the framework and completed-report checks.
 
-- Use the published `MonoMod.Core 1.4.0-prerelease.3` package.
-- Extend the existing .NET 10 framework, reference, test and CI settings for `net11.0`.
-- Build with SDK `11.0.100`. CI installs the current 11.0 runtime, as it does for every other framework.
-- Preserve the legacy framework targets and conditional test dependencies.
-- Test release packages against the newest advertised framework.
+## Runtime boundaries
 
-## Native async patching
+- MonoMod detours the runtime-async variant of an ordinary `Task` method, including before its first call.
+  See the [patching guide](../Documentation/articles/patching-edgecases.md#runtime-async-in-net-11) and [runtime boundaries](../docs/infix/README.md#net-11-runtime-async).
+  `RuntimeAsync` checks reference and value locals across two suspensions before, during and after a body patch.
+  A passing run does not establish that the JIT took the path in [dotnet/runtime#138991](https://github.com/dotnet/runtime/pull/138991).
+- `TieredCompilation` checks patches installed before and after a method gets hot. It requires a Release build with tiering enabled.
+- MonoMod compares detour argument types. When .NET 11 cannot express a function pointer in a dynamic signature, Harmony emits an assembly.
+  `FunctionPointerSignatures` checks patching, reverse patching and unmanaged calling conventions.
+  `FunctionPointerMembers` checks generic methods, fields and parameter modifiers. A member reference must keep the original generic parameters so it still selects the same overload after unpatching.
+  For signature inspection alone, use `ReadMethodBody(method, null)`. Direct local declaration through the runtime emitter has [separate limitations](https://github.com/dotnet/runtime/pull/136454).
+- `DynamicMethodExceptionPatches` checks collection of retired replacements with catch and finally blocks. It does not force the [JIT retry path](https://github.com/dotnet/runtime/pull/138628).
 
-Harmony supports concrete runtime-async methods on nongeneric types through the published MonoMod.Core dependency. The pinned source submodule lacks the async entry-point API. The [patching guide](../Documentation/articles/patching-edgecases.md#runtime-async-in-net-11) describes callback timing, native body transforms and the supported target shapes. [Verification and runtime boundaries](../docs/infix/README.md#net-11-runtime-async)
+## Local checks with prerelease.4
 
-## Packaging and runtime details
+The Release solution build passed across the framework matrix. The macOS x64 runs used Rosetta.
 
-MonoMod.Core 1.4.0-prerelease.3 accepts `net11.0`.
+| Full Release suite | ARM64 passed / skipped | x64 passed / skipped |
+| --- | --- | --- |
+| .NET 11.0.1 | 1,537 / 16 | 1,537 / 16 |
+| .NET 10.0.16 | 1,509 / 17 | 1,510 / 16 |
 
-It detours the runtime-async variant of an ordinary `Task`-returning method. Patches reach runtime-async callers, also when the patch is installed before the first call. It also compares the argument types of a detour, see the function pointer entry in `METHOD-BODY-PATCHING-VERIFICATION.md`.
+Each run skipped 14 Hot Reload cases. The focused Debug runs with Hot Reload enabled passed all 64 selected tests on x64 for each runtime.
+The extra .NET 10 ARM64 skip covers the known shared generic detour limitation.
+On Windows x86 Mono 6.12, the focused four-byte struct test passed 1,024 instance calls and the unpatch check.
 
-prerelease.3 keeps a detour when a method tiers up, and it detours a method that is already hot (issue #794). `TieredCompilation` tests both cases. They skip in Debug builds, because methods of a Debug assembly do not tier up. prerelease.3 also detours generic method instantiations on .NET 11.
-
-.NET 11 RC3's native `DynamicILGenerator.DeclareLocal` rejects function-pointer local types. The signature-only consumer fixture now uses `ReadMethodBody(method, null)` without declaring unused locals. The tests still re-emit and execute the real managed and unmanaged `calli` signatures. This does not add support for declaring function-pointer locals through the runtime emitter.
-
-The documentation compilation project used one output directory for all frameworks. Removing its overrides restores the SDK's separate framework directories and prevents concurrent builds from overwriting each other.
-
-SDK 11's VSTest 18.11 removed Mono execution support. CI still compiles with SDK 11, but Unix Mono lanes explicitly select the installed SDK 10 VSTest runner. The existing framework and completed-report checks remain mandatory.
-
-## Executed checks
-
-| Check | Result |
-| --- | --- |
-| Full .NET 11.0.0 Debug suite with prerelease.3, macOS x64 through Rosetta and macOS ARM64 | 1,500 passed, 18 skipped on each |
-| Full .NET 10 Debug suite with prerelease.3, macOS x64 through Rosetta | All passed |
-| Full .NET 10 Debug suite with prerelease.3, macOS ARM64 | `A_closed_sibling_keeps_a_detour_held_family` fails, the same as with prerelease.2. No CI lane runs ARM64 CoreCLR. |
-| `TieredCompilation` Release, .NET 11.0.0, macOS x64 through Rosetta and macOS ARM64 | Passes with prerelease.3. Fails with prerelease.2. |
-| Full .NET 11 RC3 Release suite, macOS x64 through Rosetta | 1,248 passed, 2 skipped |
-| Full .NET 11 RC3 Release suite, macOS ARM64 | 1,248 passed, 2 skipped |
-| Full .NET 10 Release suite, macOS x64 | 1,244 passed, 2 skipped |
-| Complete solution build across the retained framework matrix | Passed |
-| Independent Fat and Thin NuGet consumers on .NET 11 x64 | Build, patch, execute and unpatch passed |
-| Local workflow tests, release tooling tests and YAML parsing | Passed |
-| SDK 11 and SDK 10 VSTest dispatch against the .NET 10 MethodInvoker tests | Both passed |
-| PowerShell CI completeness and runner-selection regressions | 39 passed |
-| [Platform Tests at `5266eead`](https://github.com/pardeike/Harmony/actions/runs/40915741928) | All 48 jobs passed |
-
-CI includes .NET 11 on Windows x86/x64, Linux x64 and macOS x64 in Debug and Release. The linked CI run predates native async patch support.
+Eight concurrent Harmony callers each completed 32 patch and unpatch cycles on all four macOS configurations.
+Harmony serializes installation. A separate probe bypassed Harmony and created MonoMod detours concurrently.
+On .NET 11.0.1 under Rosetta it returned wrong values and later crashed in `MacOSSystem.PatchData`.
+The cause and whether this differs from prerelease.3 remain unknown.
