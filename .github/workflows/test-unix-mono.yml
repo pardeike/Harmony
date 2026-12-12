@@ -76,7 +76,19 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           if ! command -v mono >/dev/null 2>&1; then
-            brew install mono
+            if [[ "$RUNNER_ARCH" == X64 ]]; then
+              # Homebrew no longer builds Intel bottles. Use Mono 6.14.1 from Homebrew/homebrew-core@e8b5f237d (Sonoma).
+              sha=42ea1aab95e1cdb360e600e2ef1d0b868a91fa8aba7d0d1e6d437d7388b39d3d
+              cd "$RUNNER_TEMP"
+              # GHCR accepts QQ== for anonymous Homebrew downloads.
+              curl -fsSL --retry 3 -H 'Authorization: Bearer QQ==' "https://ghcr.io/v2/homebrew/core/mono/blobs/sha256:$sha" -o mono.tar.gz
+              echo "$sha  mono.tar.gz" | shasum -a 256 -c -
+              tar -xzf mono.tar.gz
+              echo "$RUNNER_TEMP/mono/6.14.1/bin" >> "$GITHUB_PATH"
+              export PATH="$RUNNER_TEMP/mono/6.14.1/bin:$PATH"
+            else
+              brew install mono
+            fi
           fi
           mono --version
         shell: bash
