@@ -56,24 +56,25 @@ namespace HarmonyLib
 			{
 #if !NET35 && !NETSTANDARD2_0
 				if (Harmony.ValidateStack) DynamicMethodBodyWriter.MaximumStack(patch.Definition);
-				if (original is not null) ExactFunctionPointers(patch, original);
+				if (original is not null) FunctionPointerMetadata.RestoreReplacement(patch.Definition, original);
 #endif
 				var native = GenerateAssembly(patch);
 				RuntimeAsync.Prepare(native);
 				return native;
 			}
 			if (patch.Definition.HasGenericParameters || patch.Definition.DeclaringType.HasGenericParameters) return GenerateAssembly(patch);
-#if !NET35 && !NETSTANDARD2_0
-			// An assembly holds the function pointer signature that a dynamic method cannot.
-			if (!structuredHelper && original is not null && !DynamicMethodBodyWriter.HoldsFunctionPointers && ExactFunctionPointers(patch, original)) return GenerateAssembly(patch);
-#endif
 			MonoMod.Switches.TryGetSwitchValue(MonoMod.Switches.DMDType, out var selected);
 			var generator = selected as string;
 #if !NET35 && !NETSTANDARD2_0
 			var dynamicRequested = string.Equals(generator, "dynamicmethod", StringComparison.OrdinalIgnoreCase)
 				|| string.Equals(generator, "dm", StringComparison.OrdinalIgnoreCase);
-			if (HasDynamicIL && (structuredHelper || dynamicRequested || generator is null && !patch.Debug))
-				return DynamicMethodBodyWriter.CanGenerate(patch) ? DynamicMethodBodyWriter.Generate(patch, structuredHelper ? null : original) : GenerateAssembly(patch);
+			var preferDynamic = HasDynamicIL && (structuredHelper || dynamicRequested || generator is null && !patch.Debug);
+			var useDynamic = preferDynamic && DynamicMethodBodyWriter.CanGenerate(patch);
+			// Restore the assembly signature both for explicit assembly generation and for dynamic signatures the runtime rejects.
+			if (HasDynamicIL && !structuredHelper && original is not null && (!useDynamic || !DynamicMethodBodyWriter.HoldsFunctionPointers)
+				&& FunctionPointerMetadata.RestoreReplacement(patch.Definition, original)) return GenerateAssembly(patch);
+			if (useDynamic) return DynamicMethodBodyWriter.Generate(patch, structuredHelper ? null : original);
+			if (preferDynamic) return GenerateAssembly(patch);
 #endif
 			if (structuredHelper)
 			{
@@ -90,40 +91,6 @@ namespace HarmonyLib
 				return patch.Generate();
 			return GenerateAssembly(patch);
 		}
-
-		// Gives the copy of an original its function pointer types back. MonoMod imports them as nameless references and compares the detour's argument types.
-		static bool ExactFunctionPointers(DynamicMethodDefinition patch, MethodBase original)
-		{
-			var definition = patch.Definition;
-			var types = MethodPatcherTools.ReplacementParameterTypes(original);
-			if (definition.HasThis || types.Count != definition.Parameters.Count) return false;
-			var found = false;
-			for (var i = 0; i < types.Count; i++)
-				if (MethodCreatorTools.ContainsFunctionPointer(types[i]))
-				{
-					definition.Parameters[i].ParameterType = DynamicMethodProxy.ImportType(definition.Module, types[i]);
-					found = true;
-				}
-			if (original is MethodInfo info && MethodCreatorTools.ContainsFunctionPointer(info.ReturnType))
-			{
-				definition.ReturnType = DynamicMethodProxy.ImportType(definition.Module, info.ReturnType);
-				found = true;
-			}
-			if (found)
-				foreach (var local in definition.Body.Variables)
-					local.VariableType = NativePointers(local.VariableType, definition.Module);
-			return found;
-		}
-
-		// A local keeps the native int that the dynamic method writer gives it.
-		static TypeReference NativePointers(TypeReference type, ModuleDefinition module) => type switch
-		{
-			ByReferenceType reference => new ByReferenceType(NativePointers(reference.ElementType, module)),
-			PointerType pointer => new PointerType(NativePointers(pointer.ElementType, module)),
-			ArrayType array => array.IsVector ? new ArrayType(NativePointers(array.ElementType, module)) : new ArrayType(NativePointers(array.ElementType, module), array.Rank),
-			_ when type is not TypeSpecification && string.IsNullOrEmpty(type.Name) => module.TypeSystem.IntPtr,
-			_ => type
-		};
 
 		internal static bool ReturnsValue(TypeReference type)
 		{
@@ -153,7 +120,7 @@ namespace HarmonyLib
 				{
 					var method = instruction.Operand is DynamicMethodReference dynamicReference ? dynamicReference.DynamicMethod : null;
 					if (proxyEmittedMethods && method is null && instruction.Operand is MethodReference reference && !reference.HasThis
-						&& reference != patch.Definition && (genericMembers?.TryGetValue(reference, out var member) is true ? member : reference.ResolveReflection()) is MethodInfo target)
+						&& reference != patch.Definition && (genericMembers?.TryGetValue(reference, out var member) is true ? member : FunctionPointerMetadata.ResolveMethod(reference)) is MethodInfo target)
 					{
 #if NET35
 						if (target.Module.Assembly is AssemblyBuilder) method = target;

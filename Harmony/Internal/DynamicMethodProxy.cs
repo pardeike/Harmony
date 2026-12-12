@@ -73,44 +73,6 @@ namespace HarmonyLib
 		}
 #endif
 
-		// A one-dimensional zero-based array. Before .NET 8, an array of function pointers is a distinct type
-		// that compares unequal to its element's MakeArrayType(), so ask the runtime where it answers.
-		static readonly PropertyInfo isSZArray = typeof(Type).GetProperty("IsSZArray");
-		internal static bool IsVector(Type type)
-			=> isSZArray?.GetValue(type, null) is bool vector ? vector : type == type.GetElementType().MakeArrayType();
-
-		// Keep function pointer signatures exact so delegate binding agrees with the callback.
-		internal static TypeReference ImportType(ModuleDefinition module, Type type)
-		{
-			if (type.IsByRef) return new ByReferenceType(ImportType(module, type.GetElementType()));
-			if (type.IsPointer) return new PointerType(ImportType(module, type.GetElementType()));
-			if (type.IsArray) return IsVector(type)
-				? new ArrayType(ImportType(module, type.GetElementType())) : new ArrayType(ImportType(module, type.GetElementType()), type.GetArrayRank());
-			if (typeof(Type).GetProperty("IsFunctionPointer")?.GetValue(type, null) is true)
-			{
-				var pointer = new FunctionPointerType
-				{
-					ReturnType = ImportType(module, (Type)typeof(Type).GetMethod("GetFunctionPointerReturnType").Invoke(type, null))
-				};
-				foreach (var parameter in (Type[])typeof(Type).GetMethod("GetFunctionPointerParameterTypes").Invoke(type, null))
-					pointer.Parameters.Add(new ParameterDefinition(ImportType(module, parameter)));
-				foreach (var convention in (Type[])typeof(Type).GetMethod("GetFunctionPointerCallingConventions").Invoke(type, null))
-					pointer.CallingConvention = convention.Name switch
-					{
-						"CallConvCdecl" => MethodCallingConvention.C,
-						"CallConvStdcall" => MethodCallingConvention.StdCall,
-						"CallConvThiscall" => MethodCallingConvention.ThisCall,
-						"CallConvFastcall" => MethodCallingConvention.FastCall,
-						_ => throw new NotSupportedException("Unsupported function pointer calling convention: " + convention)
-					};
-				if (pointer.CallingConvention == MethodCallingConvention.Default
-					&& typeof(Type).GetProperty("IsUnmanagedFunctionPointer")?.GetValue(type, null) is true)
-					pointer.CallingConvention = (MethodCallingConvention)9; // IMAGE_CEE_CS_CALLCONV_UNMANAGED
-				return pointer;
-			}
-			return module.ImportReference(type);
-		}
-
 		// DynamicMethods and methods in emitted assemblies cannot be bound through assembly metadata.
 		// Forward through an exact-signature delegate:
 		// no boxing, copied ref arguments, native pointers, or reflection-wrapped exceptions.
@@ -131,7 +93,7 @@ namespace HarmonyLib
 			constructor.Parameters.Add(new ParameterDefinition(module.TypeSystem.Object));
 			constructor.Parameters.Add(new ParameterDefinition(module.TypeSystem.IntPtr));
 			callback.Methods.Add(constructor);
-			var invoke = new MethodDefinition("Invoke", MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.Virtual | MethodAttributes.NewSlot, ImportType(module, target.ReturnType))
+			var invoke = new MethodDefinition("Invoke", MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.Virtual | MethodAttributes.NewSlot, FunctionPointerMetadata.ImportType(module, target.ReturnType))
 			{
 				ImplAttributes = MethodImplAttributes.Runtime
 			};
@@ -144,7 +106,7 @@ namespace HarmonyLib
 			holder.Methods.Add(proxy);
 			foreach (var parameter in target.GetParameters())
 			{
-				var type = ImportType(module, parameter.ParameterType);
+				var type = FunctionPointerMetadata.ImportType(module, parameter.ParameterType);
 				invoke.Parameters.Add(new ParameterDefinition(type));
 				proxy.Parameters.Add(new ParameterDefinition(type));
 			}

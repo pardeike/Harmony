@@ -481,6 +481,10 @@ namespace HarmonyLib
 		{
 			FlushLabels();
 			iLGenerator.DynEmit(opcode, operand);
+#if !NET35 && !NETSTANDARD2_0
+			if (operand is MethodBase or FieldInfo && il.IL.Body.Instructions.Last().Operand is Mono.Cecil.MemberReference reference)
+				FunctionPointerMetadata.PreserveSignature(reference, (MemberInfo)operand);
+#endif
 		}
 	}
 }

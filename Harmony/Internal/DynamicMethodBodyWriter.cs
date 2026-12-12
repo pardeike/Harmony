@@ -75,7 +75,7 @@ namespace HarmonyLib
 			if (element == type.GetElementType()) return type;
 			if (type.IsByRef) return element.MakeByRefType();
 			if (type.IsPointer) return element.MakePointerType();
-			return DynamicMethodProxy.IsVector(type) ? element.MakeArrayType() : element.MakeArrayType(type.GetArrayRank());
+			return FunctionPointerMetadata.IsVector(type) ? element.MakeArrayType() : element.MakeArrayType(type.GetArrayRank());
 		}
 
 		// Reflection has no function pointer type to resolve to. A native int has the same calling convention and GC tracking.
@@ -240,9 +240,9 @@ namespace HarmonyLib
 			token = import is not null ? Import(operand switch
 			{
 				TypeReference type => genericMembers?.TryGetValue(type, out var runtimeType) is true ? runtimeType : type.ResolveReflection(),
-				FieldReference field => genericMembers?.TryGetValue(field, out var runtimeField) is true ? runtimeField : field.ResolveReflection(),
+				FieldReference field => genericMembers?.TryGetValue(field, out var runtimeField) is true ? runtimeField : FunctionPointerMetadata.ResolveField(field),
 				MethodReference reference => reference == definition ? metadataSelf
-					: genericMembers?.TryGetValue(reference, out var runtimeMethod) is true ? runtimeMethod : InPlace(reference.ResolveReflection()),
+					: genericMembers?.TryGetValue(reference, out var runtimeMethod) is true ? runtimeMethod : InPlace(FunctionPointerMetadata.ResolveMethod(reference)),
 				CallSite signature => Bytes(writer => Signature(writer, signature)),
 				string text => text,
 				_ => throw new NotSupportedException($"Unsupported metadata token: {operand}.")
@@ -250,8 +250,8 @@ namespace HarmonyLib
 			{
 				string text => info.GetTokenFor(text),
 				TypeReference type => info.GetTokenFor(type.ResolveReflection().TypeHandle),
-				FieldReference field => FieldToken(field.ResolveReflection()),
-				MethodReference reference => MethodToken(reference == definition ? method : reference.ResolveReflection()),
+				FieldReference field => FieldToken(FunctionPointerMetadata.ResolveField(field)),
+				MethodReference reference => MethodToken(reference == definition ? method : FunctionPointerMetadata.ResolveMethod(reference)),
 				CallSite signature => info.GetTokenFor(Bytes(writer => Signature(writer, signature))),
 				_ => throw new NotSupportedException($"Unsupported dynamic method token: {operand}.")
 			};
