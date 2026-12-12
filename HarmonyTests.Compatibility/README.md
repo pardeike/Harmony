@@ -38,7 +38,7 @@ done
 
 The child asserts its actual runtime major version and architecture. The launcher permits patch-version roll-forward only, and children disable tiered compilation. These runs do not establish behavior under production JIT defaults. CoreCLR BinaryFormatter coverage uses net8 and its matching asset; running that case on net9 does not prove the older backend.
 
-The shell requires `curl`, `unzip`, `jq`, and either `sha256sum` or `shasum`.
+The shell requires `curl`, `jq` and either `sha256sum` or `shasum`. To extract the package, it uses `unzip` if available. Otherwise it runs Python 3 as `python`.
 
 | Setting | Purpose |
 | --- | --- |

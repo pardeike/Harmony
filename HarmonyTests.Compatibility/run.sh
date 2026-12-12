@@ -67,7 +67,19 @@ else
     curl --fail --silent --show-error --location "https://api.nuget.org/v3-flatcontainer/lib.harmony/$old_version/lib.harmony.$old_version.nupkg" --output "$package"
   fi
   verify_hash "$package" "$package_hash"
-  unzip -q -o "$package" "lib/$asset_framework/*" -d "$package_dir"
+  if command -v unzip >/dev/null; then
+    unzip -q -o "$package" "lib/$asset_framework/*" -d "$package_dir"
+  else
+    # Windows runners can ship Git Bash without unzip.
+    python - "$package" "$package_dir" "lib/$asset_framework/" <<'PYTHON'
+import sys
+import zipfile
+
+_, package, destination, prefix = sys.argv
+with zipfile.ZipFile(package) as archive:
+    archive.extractall(destination, [name for name in archive.namelist() if name.startswith(prefix)])
+PYTHON
+  fi
   old_engine="$package_dir/lib/$asset_framework/0Harmony.dll"
   verify_hash "$old_engine" "$asset_hash"
 fi
