@@ -626,6 +626,294 @@ namespace HarmonyLibTests.Tools
 		delegate string OpenMethodDelRefInstance<T>(ref T instance, int n, ref float f);
 		delegate string OpenMethodDelBoxedArg<T>(T instance, object n, ref float f);
 
+		delegate AccessToolsConstructorDelegate.Simple SimpleFactory();
+		delegate AccessToolsConstructorDelegate.Simple SimpleArgsFactory(int value, string text);
+		delegate AccessToolsConstructorDelegate.Simple PrivateSimpleFactory(int value);
+		delegate AccessToolsConstructorDelegate.Struct StructFactory(int value, string text);
+		delegate AccessToolsConstructorDelegate.RefConstructed RefFactory(ref int value, out string text);
+		delegate AccessToolsConstructorDelegate.RefConstructed WrongRefFactory(int value, string text);
+		delegate AccessToolsConstructorDelegate.RefConstructed WrongOutModifierFactory(out int value, out string text);
+		delegate AccessToolsConstructorDelegate.InConstructed InFactory(in int value);
+		delegate AccessToolsConstructorDelegate.InConstructed RefInFactory(ref int value);
+		delegate AccessToolsConstructorDelegate.InConstructed WrongInModifierFactory(out int value);
+		delegate AccessToolsConstructorDelegate.NullableConstructed NullableFactory(int? value);
+		delegate AccessToolsConstructorDelegate.NullableConstructed NullableIntFactory(int value);
+		delegate AccessToolsConstructorDelegate.Generic<T> GenericFactory<T>(int number, T item);
+		delegate AccessToolsConstructorDelegate.Outer.Inner NestedFactory(string value);
+		delegate AccessToolsConstructorDelegate.CovariantConstructed CovariantFactory(string value);
+		delegate AccessToolsConstructorDelegate.RefConstructed WrongRefInModifierFactory(in int value, out string text);
+		delegate AccessToolsConstructorDelegate.RefObjectConstructed WrongRefCovariantFactory(ref string value);
+		delegate AccessToolsConstructorDelegate.BoxConstructed BoxedFactory(int value);
+		delegate AccessToolsConstructorDelegate.UnboxConstructed UnboxedFactory(object value);
+		delegate AccessToolsConstructorDelegate.UnboxConstructed UnboxedInterfaceFactory(IComparable value);
+		delegate AccessToolsConstructorDelegate.Simple ObjectParamFactory(int value, object text);
+		delegate AccessToolsConstructorDelegate.Simple WrongSecondParamFactory(int value, int text);
+		delegate AccessToolsConstructorDelegate.Simple NumericParamFactory(long value, string text);
+		delegate AccessToolsConstructorDelegate.Abstract AbstractFactory();
+		delegate AccessToolsConstructorDelegate.StaticConstructed StaticFactory();
+		delegate AccessToolsConstructorDelegate.BaseConstructed BaseFactory(int value);
+		delegate object ObjectFactory();
+		delegate object StructObjectFactory(int value, string text);
+		delegate string InvalidReturnFactory();
+		delegate AccessToolsConstructorDelegate.Simple WrongParamTypeFactory(string value, int text);
+
+		[Test]
+		public void Test_AccessTools_ConstructorDelegate()
+		{
+			var defaultCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.Simple));
+			Assert.NotNull(defaultCtor);
+			var defaultFactory = AccessTools.ConstructorDelegate<SimpleFactory>(defaultCtor);
+			var defaultInstance = defaultFactory();
+			Assert.AreEqual(42, defaultInstance.Value);
+			Assert.AreEqual("default", defaultInstance.Text);
+
+			var argsCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.Simple), [typeof(int), typeof(string)]);
+			Assert.NotNull(argsCtor);
+			var argsFactory = AccessTools.ConstructorDelegate<SimpleArgsFactory>(argsCtor);
+			var argsInstance = argsFactory(123, "hello");
+			Assert.AreEqual(123, argsInstance.Value);
+			Assert.AreEqual("hello", argsInstance.Text);
+
+			var structCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.Struct), [typeof(int), typeof(string)]);
+			Assert.NotNull(structCtor);
+			var structFactory = AccessTools.ConstructorDelegate<StructFactory>(structCtor);
+			var structInstance = structFactory(456, "struct");
+			Assert.AreEqual(456, structInstance.Value);
+			Assert.AreEqual("struct", structInstance.Text);
+
+			var nullableCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.NullableConstructed), [typeof(int?)]);
+			Assert.NotNull(nullableCtor);
+			var nullableFactory = AccessTools.ConstructorDelegate<NullableFactory>(nullableCtor);
+			Assert.AreEqual(123, nullableFactory(123).Value);
+		}
+
+		[Test]
+		public void Test_AccessTools_ConstructorDelegate_WiderReturnType()
+		{
+			var simpleCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.Simple));
+			Assert.NotNull(simpleCtor);
+			var objectFactory = AccessTools.ConstructorDelegate<ObjectFactory>(simpleCtor);
+			var simple = objectFactory();
+			Assert.IsInstanceOf<AccessToolsConstructorDelegate.Simple>(simple);
+			Assert.AreEqual(42, ((AccessToolsConstructorDelegate.Simple)simple).Value);
+
+			var structCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.Struct), [typeof(int), typeof(string)]);
+			Assert.NotNull(structCtor);
+			var structFactory = AccessTools.ConstructorDelegate<StructObjectFactory>(structCtor);
+			var boxedStruct = structFactory(456, "boxed");
+			Assert.IsInstanceOf<AccessToolsConstructorDelegate.Struct>(boxedStruct);
+			var structInstance = (AccessToolsConstructorDelegate.Struct)boxedStruct;
+			Assert.AreEqual(456, structInstance.Value);
+			Assert.AreEqual("boxed", structInstance.Text);
+
+			var derivedCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.DerivedConstructed), [typeof(int)]);
+			Assert.NotNull(derivedCtor);
+			var baseFactory = AccessTools.ConstructorDelegate<BaseFactory>(derivedCtor);
+			Assert.AreEqual(789, baseFactory(789).Value);
+		}
+
+		[Test]
+		public void Test_AccessTools_ConstructorDelegate_PrivateConstructor()
+		{
+			var ctor = AccessTools.DeclaredConstructor(typeof(AccessToolsConstructorDelegate.Simple), [typeof(int)]);
+			Assert.NotNull(ctor);
+			var factory = AccessTools.ConstructorDelegate<PrivateSimpleFactory>(ctor);
+			var instance = factory(789);
+			Assert.AreEqual(789, instance.Value);
+			Assert.AreEqual("private", instance.Text);
+		}
+
+		[Test]
+		public void Test_AccessTools_ConstructorDelegate_RefParameters()
+		{
+			var ctor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.RefConstructed),
+				[typeof(int).MakeByRefType(), typeof(string).MakeByRefType()]);
+			Assert.NotNull(ctor);
+			var factory = AccessTools.ConstructorDelegate<RefFactory>(ctor);
+			var value = 41;
+			var instance = factory(ref value, out var text);
+			Assert.AreEqual(42, value);
+			Assert.AreEqual("value=42", text);
+			Assert.AreEqual(42, instance.Value);
+		}
+
+		[Test]
+		public void Test_AccessTools_ConstructorDelegate_InParameter()
+		{
+			var ctor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.InConstructed), [typeof(int).MakeByRefType()]);
+			Assert.NotNull(ctor);
+			var factory = AccessTools.ConstructorDelegate<InFactory>(ctor);
+			var value = 321;
+			var instance = factory(value);
+			Assert.AreEqual(321, instance.Value);
+
+			var refFactory = AccessTools.ConstructorDelegate<RefInFactory>(ctor);
+			var refValue = 654;
+			Assert.AreEqual(654, refFactory(ref refValue).Value);
+		}
+
+		[Test]
+		public void Test_AccessTools_ConstructorDelegate_ConstructedGenericTypes()
+		{
+			var intCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.Generic<int>), [typeof(int), typeof(int)]);
+			Assert.NotNull(intCtor);
+			var intFactory = AccessTools.ConstructorDelegate<GenericFactory<int>>(intCtor);
+			var intInstance = intFactory(123, 456);
+			Assert.AreEqual(123, intInstance.Number);
+			Assert.AreEqual(456, intInstance.Item);
+
+			var stringCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.Generic<string>), [typeof(int), typeof(string)]);
+			Assert.NotNull(stringCtor);
+			var stringFactory = AccessTools.ConstructorDelegate<GenericFactory<string>>(stringCtor);
+			var stringInstance = stringFactory(789, "generic");
+			Assert.AreEqual(789, stringInstance.Number);
+			Assert.AreEqual("generic", stringInstance.Item);
+		}
+
+		[Test]
+		public void Test_AccessTools_ConstructorDelegate_NestedType()
+		{
+			var ctor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.Outer.Inner), [typeof(string)]);
+			Assert.NotNull(ctor);
+			var factory = AccessTools.ConstructorDelegate<NestedFactory>(ctor);
+			var instance = factory("nested");
+			Assert.AreEqual("nested", instance.Value);
+		}
+
+		[Test]
+		public void Test_AccessTools_ConstructorDelegate_CovariantParameters()
+		{
+			var objectCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.CovariantConstructed), [typeof(object)]);
+			Assert.NotNull(objectCtor);
+			var objectFactory = AccessTools.ConstructorDelegate<CovariantFactory>(objectCtor);
+			var objectInstance = objectFactory("covariant-object");
+			Assert.AreEqual("covariant-object", objectInstance.Value);
+
+			var enumerableCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.CovariantConstructed), [typeof(System.Collections.IEnumerable)]);
+			Assert.NotNull(enumerableCtor);
+			var enumerableFactory = AccessTools.ConstructorDelegate<CovariantFactory>(enumerableCtor);
+			var enumerableInstance = enumerableFactory("covariant-interface");
+			Assert.AreEqual("covariant-interface", enumerableInstance.Value);
+		}
+
+		[Test]
+		public void Test_AccessTools_ConstructorDelegate_BoxingAndUnboxing()
+		{
+			var boxedObjectCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.BoxConstructed), [typeof(object)]);
+			Assert.NotNull(boxedObjectCtor);
+			var boxedObjectFactory = AccessTools.ConstructorDelegate<BoxedFactory>(boxedObjectCtor);
+			var boxedObjectInstance = boxedObjectFactory(123);
+			Assert.AreEqual(123, boxedObjectInstance.Value);
+
+			var boxedInterfaceCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.BoxConstructed), [typeof(IComparable)]);
+			Assert.NotNull(boxedInterfaceCtor);
+			var boxedInterfaceFactory = AccessTools.ConstructorDelegate<BoxedFactory>(boxedInterfaceCtor);
+			var boxedInterfaceInstance = boxedInterfaceFactory(456);
+			Assert.AreEqual(456, boxedInterfaceInstance.Value);
+
+			var unboxedCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.UnboxConstructed), [typeof(int)]);
+			Assert.NotNull(unboxedCtor);
+			var unboxedObjectFactory = AccessTools.ConstructorDelegate<UnboxedFactory>(unboxedCtor);
+			Assert.AreEqual(789, unboxedObjectFactory(789).Value);
+			_ = Assert.Throws<InvalidCastException>(() => unboxedObjectFactory("not an int"));
+
+			var unboxedInterfaceFactory = AccessTools.ConstructorDelegate<UnboxedInterfaceFactory>(unboxedCtor);
+			Assert.AreEqual(321, unboxedInterfaceFactory(321).Value);
+		}
+
+		[Test]
+		public void Test_AccessTools_ConstructorDelegate_ReferenceCastParameter()
+		{
+			var ctor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.Simple), [typeof(int), typeof(string)]);
+			Assert.NotNull(ctor);
+			var factory = AccessTools.ConstructorDelegate<ObjectParamFactory>(ctor);
+			var instance = factory(123, "cast");
+			Assert.AreEqual(123, instance.Value);
+			Assert.AreEqual("cast", instance.Text);
+			_ = Assert.Throws<InvalidCastException>(() => factory(123, 456));
+		}
+
+		[Test]
+		public void Test_AccessTools_ConstructorDelegate_InvalidArguments()
+		{
+			var ex = Assert.Throws<ArgumentNullException>(() => AccessTools.ConstructorDelegate<SimpleFactory>(null));
+			Assert.AreEqual("ctor", ex.ParamName);
+
+			var abstractCtor = AccessTools.DeclaredConstructor(typeof(AccessToolsConstructorDelegate.Abstract));
+			Assert.NotNull(abstractCtor);
+			var abstractEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<AbstractFactory>(abstractCtor));
+			StringAssert.Contains("abstract type", abstractEx.Message);
+
+			var staticCtor = typeof(AccessToolsConstructorDelegate.StaticConstructed).TypeInitializer;
+			Assert.NotNull(staticCtor);
+			var staticEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<StaticFactory>(staticCtor));
+			StringAssert.Contains("static constructor", staticEx.Message);
+
+			var openGenericCtor = typeof(AccessToolsConstructorDelegate.Generic<>).GetConstructors()[0];
+			Assert.NotNull(openGenericCtor);
+			var openGenericEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<SimpleFactory>(openGenericCtor));
+			StringAssert.Contains("generic constructor", openGenericEx.Message);
+
+			var simpleCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.Simple));
+			Assert.NotNull(simpleCtor);
+			var returnTypeEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<InvalidReturnFactory>(simpleCtor));
+			StringAssert.Contains("return type", returnTypeEx.Message);
+
+			var argsCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.Simple), [typeof(int), typeof(string)]);
+			Assert.NotNull(argsCtor);
+			var paramCountEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<SimpleFactory>(argsCtor));
+			StringAssert.Contains("parameters", paramCountEx.Message);
+			var paramTypeEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<WrongParamTypeFactory>(argsCtor));
+			StringAssert.Contains("parameter 0", paramTypeEx.Message);
+			var secondParamTypeEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<WrongSecondParamFactory>(argsCtor));
+			StringAssert.Contains("parameter 1", secondParamTypeEx.Message);
+			var numericParamEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<NumericParamFactory>(argsCtor));
+			StringAssert.Contains("parameter 0", numericParamEx.Message);
+
+			var nullableCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.NullableConstructed), [typeof(int?)]);
+			Assert.NotNull(nullableCtor);
+			var nullableParamEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<NullableIntFactory>(nullableCtor));
+			StringAssert.Contains("parameter 0", nullableParamEx.Message);
+
+			var refObjectCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.RefObjectConstructed), [typeof(object).MakeByRefType()]);
+			Assert.NotNull(refObjectCtor);
+			_ = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<WrongRefCovariantFactory>(refObjectCtor));
+
+			var refCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.RefConstructed),
+				[typeof(int).MakeByRefType(), typeof(string).MakeByRefType()]);
+			Assert.NotNull(refCtor);
+			var refTypeEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<WrongRefFactory>(refCtor));
+			StringAssert.Contains("parameter 0", refTypeEx.Message);
+			var outModifierEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<WrongOutModifierFactory>(refCtor));
+			StringAssert.Contains("modifier", outModifierEx.Message);
+			var refInModifierEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<WrongRefInModifierFactory>(refCtor));
+			StringAssert.Contains("modifier", refInModifierEx.Message);
+
+			var inCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.InConstructed), [typeof(int).MakeByRefType()]);
+			Assert.NotNull(inCtor);
+			var inModifierEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<WrongInModifierFactory>(inCtor));
+			StringAssert.Contains("modifier", inModifierEx.Message);
+
+			var delegateWithoutInvokeEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<Delegate>(simpleCtor));
+			StringAssert.Contains("Invoke", delegateWithoutInvokeEx.Message);
+		}
+
+		[Test]
+		public void Test_AccessTools_ConstructorDelegate_ByType()
+		{
+			var factory = AccessTools.ConstructorDelegate<SimpleArgsFactory>(typeof(AccessToolsConstructorDelegate.Simple), [typeof(int), typeof(string)]);
+			var instance = factory(123, "by-type");
+			Assert.AreEqual(123, instance.Value);
+			Assert.AreEqual("by-type", instance.Text);
+
+			var defaultFactory = AccessTools.ConstructorDelegate<SimpleFactory>(typeof(AccessToolsConstructorDelegate.Simple));
+			Assert.AreEqual(42, defaultFactory().Value);
+
+			var missingEx = Assert.Throws<ArgumentNullException>(() =>
+				AccessTools.ConstructorDelegate<SimpleFactory>(typeof(AccessToolsConstructorDelegate.Simple), [typeof(Guid)]));
+			Assert.AreEqual("ctor", missingEx.ParamName);
+		}
+
 		[Test]
 		public void Test_AccessTools_HarmonyDelegate()
 		{

@@ -188,6 +188,186 @@ namespace HarmonyLibTests.Assets
 		public static string Test(int n, ref float f) => $"static test {n} {++f} {++x}";
 	}
 
+	public static class AccessToolsConstructorDelegate
+	{
+		public class Simple
+		{
+			public int Value { get; }
+			public string Text { get; }
+
+			public Simple()
+			{
+				Value = 42;
+				Text = "default";
+			}
+
+			public Simple(int value, string text)
+			{
+				Value = value;
+				Text = text;
+			}
+
+			private Simple(int value)
+			{
+				Value = value;
+				Text = "private";
+			}
+		}
+
+		public struct Struct
+		{
+			public int Value;
+			public string Text;
+
+			public Struct(int value, string text)
+			{
+				Value = value;
+				Text = text;
+			}
+		}
+
+		public class RefConstructed
+		{
+			public int Value { get; }
+
+			public RefConstructed(ref int value, out string text)
+			{
+				value++;
+				text = $"value={value}";
+				Value = value;
+			}
+		}
+
+		public class InConstructed
+		{
+			public int Value { get; }
+
+			public InConstructed(in int value)
+			{
+				Value = value;
+			}
+		}
+
+		public class NullableConstructed
+		{
+			public int? Value { get; }
+
+			public NullableConstructed(int? value)
+			{
+				Value = value;
+			}
+		}
+
+		public class Generic<T>
+		{
+			public int Number { get; }
+			public T Item { get; }
+
+			public Generic(int number, T item)
+			{
+				Number = number;
+				Item = item;
+			}
+		}
+
+		public class Outer
+		{
+			public class Inner
+			{
+				public string Value { get; }
+
+				public Inner(string value)
+				{
+					Value = value;
+				}
+			}
+		}
+
+		public class CovariantConstructed
+		{
+			public object Value { get; }
+
+			public CovariantConstructed(object value)
+			{
+				Value = value;
+			}
+
+			public CovariantConstructed(System.Collections.IEnumerable values)
+			{
+				Value = values;
+			}
+		}
+
+		public class BaseConstructed
+		{
+			public int Value { get; }
+
+			public BaseConstructed(int value)
+			{
+				Value = value;
+			}
+		}
+
+		public class DerivedConstructed : BaseConstructed
+		{
+			public DerivedConstructed(int value) : base(value)
+			{
+			}
+		}
+
+		public class RefObjectConstructed
+		{
+			public object Value { get; }
+
+			public RefObjectConstructed(ref object value)
+			{
+				Value = value;
+			}
+		}
+
+		public class BoxConstructed
+		{
+			public object Value { get; }
+
+			public BoxConstructed(object value)
+			{
+				Value = value;
+			}
+
+			public BoxConstructed(IComparable value)
+			{
+				Value = value;
+			}
+		}
+
+		public class UnboxConstructed
+		{
+			public int Value { get; }
+
+			public UnboxConstructed(int value)
+			{
+				Value = value;
+			}
+		}
+
+		public class StaticConstructed
+		{
+			public static int Value { get; }
+
+			static StaticConstructed()
+			{
+				Value = 123;
+			}
+		}
+
+		public abstract class Abstract
+		{
+			protected Abstract()
+			{
+			}
+		}
+	}
+
 	public static class AccessToolsHarmonyDelegate
 	{
 		public class Foo
