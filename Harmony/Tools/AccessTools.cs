@@ -2028,6 +2028,9 @@ namespace HarmonyLib
 			if (ctor is null)
 				throw new ArgumentNullException(nameof(ctor));
 
+			if ((ctor.CallingConvention & CallingConventions.VarArgs) != 0)
+				throw new ArgumentException($"Cannot create a delegate for varargs constructor {ctor}");
+
 			if (ctor.IsStatic)
 				throw new ArgumentException($"Cannot create a delegate for static constructor {ctor}");
 
@@ -2053,7 +2056,11 @@ namespace HarmonyLib
 				if (declaringType.IsValueType)
 				{
 					if (!delegateReturnType.IsValueType && delegateReturnType.IsAssignableFrom(declaringType))
+					{
+						if (!MethodCreatorTools.CanStoreInObjectArray(declaringType))
+							throw new ArgumentException($"Cannot box constructor declaring type {declaringType} to delegate return type {delegateReturnType}");
 						returnBoxing = true;
+					}
 					else
 						throw new ArgumentException($"Delegate return type {delegateReturnType} cannot hold constructor declaring type {declaringType}");
 				}
@@ -2084,6 +2091,8 @@ namespace HarmonyLib
 					{
 						if (!parameterType.IsValueType && parameterType.IsAssignableFrom(delegateParameterType))
 						{
+							if (!MethodCreatorTools.CanStoreInObjectArray(delegateParameterType))
+								throw new ArgumentException($"Cannot box delegate parameter {i} type {delegateParameterType}");
 							typesMatch = true;
 							boxing[i] = true;
 						}
@@ -2092,6 +2101,8 @@ namespace HarmonyLib
 					{
 						if (delegateParameterType.IsAssignableFrom(parameterType))
 						{
+							if (!MethodCreatorTools.CanStoreInObjectArray(parameterType))
+								throw new ArgumentException($"Cannot unbox constructor parameter {i} type {parameterType}");
 							typesMatch = true;
 							unboxing[i] = true;
 						}

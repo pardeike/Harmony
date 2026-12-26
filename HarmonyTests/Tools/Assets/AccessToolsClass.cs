@@ -360,6 +360,35 @@ namespace HarmonyLibTests.Assets
 			}
 		}
 
+		public class VarArgsConstructor
+		{
+			public VarArgsConstructor(__arglist)
+			{
+			}
+		}
+
+#if NETCOREAPP3_0_OR_GREATER
+		public class RefStructBoxConstructed
+		{
+			public object Value { get; }
+
+			public RefStructBoxConstructed(object value)
+			{
+				Value = value;
+			}
+		}
+
+		public class RefStructExactConstructed
+		{
+			public int Length { get; }
+
+			public RefStructExactConstructed(ReadOnlySpan<char> value)
+			{
+				Length = value.Length;
+			}
+		}
+#endif
+
 		public abstract class Abstract
 		{
 			protected Abstract()

@@ -651,11 +651,17 @@ namespace HarmonyLibTests.Tools
 		delegate AccessToolsConstructorDelegate.Simple NumericParamFactory(long value, string text);
 		delegate AccessToolsConstructorDelegate.Abstract AbstractFactory();
 		delegate AccessToolsConstructorDelegate.StaticConstructed StaticFactory();
+		delegate AccessToolsConstructorDelegate.VarArgsConstructor VarArgsFactory();
 		delegate AccessToolsConstructorDelegate.BaseConstructed BaseFactory(int value);
 		delegate object ObjectFactory();
 		delegate object StructObjectFactory(int value, string text);
 		delegate string InvalidReturnFactory();
 		delegate AccessToolsConstructorDelegate.Simple WrongParamTypeFactory(string value, int text);
+#if NETCOREAPP3_0_OR_GREATER
+		delegate AccessToolsConstructorDelegate.RefStructBoxConstructed SpanBoxFactory(ReadOnlySpan<char> value);
+		delegate AccessToolsConstructorDelegate.RefStructExactConstructed SpanExactFactory(ReadOnlySpan<char> value);
+		delegate AccessToolsConstructorDelegate.RefStructExactConstructed ObjectToSpanFactory(object value);
+#endif
 
 		[Test]
 		public void Test_AccessTools_ConstructorDelegate()
@@ -849,6 +855,11 @@ namespace HarmonyLibTests.Tools
 			var staticEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<StaticFactory>(staticCtor));
 			StringAssert.Contains("static constructor", staticEx.Message);
 
+			var varArgsCtor = typeof(AccessToolsConstructorDelegate.VarArgsConstructor).GetConstructors()[0];
+			Assert.NotNull(varArgsCtor);
+			var varArgsEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<VarArgsFactory>(varArgsCtor));
+			StringAssert.Contains("varargs", varArgsEx.Message);
+
 			var openGenericCtor = typeof(AccessToolsConstructorDelegate.Generic<>).GetConstructors()[0];
 			Assert.NotNull(openGenericCtor);
 			var openGenericEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<SimpleFactory>(openGenericCtor));
@@ -897,6 +908,30 @@ namespace HarmonyLibTests.Tools
 			var delegateWithoutInvokeEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<Delegate>(simpleCtor));
 			StringAssert.Contains("Invoke", delegateWithoutInvokeEx.Message);
 		}
+
+#if NETCOREAPP3_0_OR_GREATER
+		[Test]
+		public void Test_AccessTools_ConstructorDelegate_RefStructs()
+		{
+			var spanReturnEx = Assert.Throws<ArgumentException>(() =>
+				AccessTools.ConstructorDelegate<Func<int[], object>>(typeof(Span<int>), [typeof(int[])]));
+			StringAssert.Contains("box", spanReturnEx.Message);
+
+			var boxCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.RefStructBoxConstructed), [typeof(object)]);
+			Assert.NotNull(boxCtor);
+			var spanParamEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<SpanBoxFactory>(boxCtor));
+			StringAssert.Contains("box", spanParamEx.Message);
+
+			var unboxCtor = AccessTools.Constructor(typeof(AccessToolsConstructorDelegate.RefStructExactConstructed), [typeof(ReadOnlySpan<char>)]);
+			Assert.NotNull(unboxCtor);
+			var objectParamEx = Assert.Throws<ArgumentException>(() => AccessTools.ConstructorDelegate<ObjectToSpanFactory>(unboxCtor));
+			StringAssert.Contains("unbox", objectParamEx.Message);
+
+			var exactFactory = AccessTools.ConstructorDelegate<SpanExactFactory>(unboxCtor);
+			ReadOnlySpan<char> text = "exact";
+			Assert.AreEqual(5, exactFactory(text).Length);
+		}
+#endif
 
 		[Test]
 		public void Test_AccessTools_ConstructorDelegate_ByType()
