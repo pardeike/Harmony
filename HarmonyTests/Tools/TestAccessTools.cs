@@ -562,6 +562,25 @@ namespace HarmonyLibTests.Tools
 		}
 
 		[Test]
+		public void Test_AccessTools_MethodDelegate_UsesInvokeParametersForOpenStructs()
+		{
+			var compare = AccessTools.Method(typeof(int), nameof(int.CompareTo), [typeof(int)]);
+			var byValue = AccessTools.MethodDelegate<Func<int, int, int>>(compare);
+			Assert.AreEqual(1, byValue(5, 3));
+			Assert.AreEqual(-1, byValue(3, 5));
+			Assert.AreEqual(0, AccessTools.MethodDelegate<Func<int, object, int>>(compare)(3, 3));
+			_ = Assert.Throws<ArgumentException>(() => AccessTools.MethodDelegate<Func<int, long, int>>(compare));
+			_ = Assert.Throws<ArgumentException>(() => AccessTools.MethodDelegate<Func<string, int, int>>(compare));
+
+			var method = AccessTools.Method(typeof(Struct), nameof(Struct.Test));
+			var byRef = AccessTools.MethodDelegate<OpenMethodDelRefInstance<Struct>>(method);
+			var instance = new Struct();
+			var f = 2f;
+			Assert.AreEqual("struct result 42 3 1", byRef(ref instance, 42, ref f));
+			Assert.AreEqual(1, instance.x);
+		}
+
+		[Test]
 		public void Test_AccessTools_MethodDelegate_OpenInstanceDelegates_Arg0ByRef()
 		{
 			// only applies to struct, since you want to mutate structs via ref

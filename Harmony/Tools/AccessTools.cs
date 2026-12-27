@@ -1772,14 +1772,8 @@ namespace HarmonyLib
 		/// else, invocation of the delegate calls the exact specified <paramref name="method"/> (this is useful for calling base class methods)
 		/// Note: if <c>false</c> and <paramref name="method"/> is an interface method, an ArgumentException is thrown.
 		/// </param>
-		/// <param name="delegateArgs">
-		/// Only applies for instance methods, and if argument <paramref name="instance"/> is null.
-		/// This argument only matters if the target <paramref name="method"/> signature contains a value type (such as struct or primitive types),
-		/// and your <typeparamref name="DelegateType"/> argument is replaced by a non-value type
-		/// (usually <c>object</c>) instead of using said value type.
-		/// Use this if the generic arguments of <typeparamref name="DelegateType"/> doesn't represent the delegate's
-		/// arguments, and calling this function fails
-		/// </param>
+		/// <param name="delegateArgs">Optional parameter types for an open instance delegate, starting with the receiver.
+		/// If you omit them, Harmony reads the parameters from the delegate's Invoke method</param>
 		/// <returns>A delegate of given <typeparamref name="DelegateType"/> to given <paramref name="method"/></returns>
 		/// <remarks>
 		/// <para>
@@ -1863,39 +1857,35 @@ namespace HarmonyLib
 
 				// ... that non-virtually calls
 				var parameters = method.GetParameters();
-				var numParameters = parameters.Length;
-				var parameterTypes = new Type[numParameters + 1];
-				parameterTypes[0] = declaringType;
-				for (var i = 0; i < numParameters; i++)
-					parameterTypes[i + 1] = parameters[i].ParameterType;
-				var delegateArgsResolved = delegateArgs ?? delegateType.GetGenericArguments();
-				var dynMethodReturn = delegateArgsResolved.Length < parameterTypes.Length
-					? parameterTypes
-					: delegateArgsResolved;
-				var dmd = new DynamicMethodDefinition(
-					"OpenInstanceDelegate_" + method.Name,
-					method.ReturnType,
-					dynMethodReturn)
-				{
-					// OwnerType = declaringType
-				};
+				if (delegateParameters.Length != parameters.Length + 1)
+					throw new ArgumentException($"Open delegate {delegateType} must take a receiver and {parameters.Length} arguments");
+
+				// Invoke describes the parameters even when generic arguments include the return type or omit fixed parameters.
+				var signature = delegateArgs != null && delegateArgs.Length == delegateParameters.Length
+					? delegateArgs
+					: delegateParameters.Select(parameter => parameter.ParameterType).ToArray();
+				var receiver = signature[0];
+				if (declaringType.IsValueType
+					? receiver != declaringType && receiver != declaringType.MakeByRefType()
+					: receiver.IsValueType || !declaringType.IsAssignableFrom(receiver))
+					throw new ArgumentException($"Receiver {receiver} does not match {declaringType}");
+
+				var dmd = new DynamicMethodDefinition("OpenInstanceDelegate_" + method.Name, method.ReturnType, signature);
 				var ilGen = dmd.GetILGenerator();
-				if (declaringType != null && declaringType.IsValueType && delegateArgsResolved.Length > 0 &&
-					!delegateArgsResolved[0].IsByRef)
-				{
+				if (declaringType.IsValueType && !receiver.IsByRef)
 					ilGen.Emit(OpCodes.Ldarga_S, 0);
-				}
 				else
 					ilGen.Emit(OpCodes.Ldarg_0);
-				for (var i = 1; i < parameterTypes.Length; i++)
+				for (var i = 0; i < parameters.Length; i++)
 				{
-					ilGen.Emit(OpCodes.Ldarg, i);
-					// unbox to make il code valid
-					if (parameterTypes[i].IsValueType && i < delegateArgsResolved.Length &&
-						!delegateArgsResolved[i].IsValueType)
-					{
-						ilGen.Emit(OpCodes.Unbox_Any, parameterTypes[i]);
-					}
+					ilGen.Emit(OpCodes.Ldarg, i + 1);
+					var from = signature[i + 1];
+					var to = parameters[i].ParameterType;
+					if (from == to) continue;
+					if (to.IsValueType && !from.IsValueType && from.IsAssignableFrom(to) && MethodCreatorTools.CanStoreInObjectArray(to))
+						ilGen.Emit(OpCodes.Unbox_Any, to);
+					else if (from.IsValueType || to.IsValueType || !to.IsAssignableFrom(from))
+						throw new ArgumentException($"Delegate argument {i + 1} of type {from} does not match {to}");
 				}
 
 				ilGen.Emit(OpCodes.Call, method);
@@ -1962,14 +1952,8 @@ namespace HarmonyLib
 		/// else, invocation of the delegate calls the exact specified <paramref name="typeColonName"/> (this is useful for calling base class methods)
 		/// Note: if <c>false</c> and <paramref name="typeColonName"/> is an interface method, an ArgumentException is thrown.
 		/// </param>
-		/// <param name="delegateArgs">
-		/// Only applies for instance methods, and if argument <paramref name="instance"/> is null.
-		/// This argument only matters if the target <paramref name="typeColonName"/> signature contains a value type (such as struct or primitive types),
-		/// and your <typeparamref name="DelegateType"/> argument is replaced by a non-value type
-		/// (usually <c>object</c>) instead of using said value type.
-		/// Use this if the generic arguments of <typeparamref name="DelegateType"/> doesn't represent the delegate's
-		/// arguments, and calling this function fails
-		/// </param>
+		/// <param name="delegateArgs">Optional parameter types for an open instance delegate, starting with the receiver.
+		/// If you omit them, Harmony reads the parameters from the delegate's Invoke method</param>
 		/// <returns>A delegate of given <typeparamref name="DelegateType"/> to given <paramref name="typeColonName"/></returns>
 		/// <remarks>
 		/// <para>
