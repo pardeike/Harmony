@@ -2004,6 +2004,160 @@ namespace HarmonyLib
 			return MethodDelegate<DelegateType>(method, instance, harmonyMethod.nonVirtualDelegate is false, null);
 		}
 
+		/// <summary>Creates a delegate that invokes a declared constructor found by parameter types</summary>
+		/// <typeparam name="DelegateType">The delegate Type</typeparam>
+		/// <param name="type">The type that declares the constructor</param>
+		/// <param name="parameters">Optional constructor parameter types, or <c>null</c> for a parameterless constructor</param>
+		/// <returns>A delegate that invokes the matched constructor</returns>
+		/// <remarks>This overload calls <see cref="DeclaredConstructor(Type, Type[], bool)"/> and then <see cref="ConstructorDelegate{DelegateType}(ConstructorInfo)"/></remarks>
+		///
+		public static DelegateType ConstructorDelegate<DelegateType>(Type type, Type[] parameters = null) where DelegateType : Delegate
+			=> ConstructorDelegate<DelegateType>(DeclaredConstructor(type, parameters));
+
+		/// <summary>Creates a delegate that invokes a given constructor</summary>
+		/// <typeparam name="DelegateType">The delegate Type</typeparam>
+		/// <param name="ctor">The constructor to create a delegate from</param>
+		/// <returns>A delegate that invokes <paramref name="ctor"/></returns>
+		/// <remarks>
+		/// The delegate can return a base type or interface of the declaring type, even when the declaring type is a struct.
+		/// Parameters can use reference conversions or boxing and unboxing, and a <c>ref</c> parameter can pass an <c>in</c> parameter.
+		/// </remarks>
+		///
+		public static DelegateType ConstructorDelegate<DelegateType>(ConstructorInfo ctor) where DelegateType : Delegate
+		{
+			if (ctor is null)
+				throw new ArgumentNullException(nameof(ctor));
+
+			if ((ctor.CallingConvention & CallingConventions.VarArgs) != 0)
+				throw new ArgumentException($"Cannot create a delegate for varargs constructor {ctor}");
+
+			if (ctor.IsStatic)
+				throw new ArgumentException($"Cannot create a delegate for static constructor {ctor}");
+
+			if (ctor.ContainsGenericParameters)
+				throw new ArgumentException($"Cannot create a delegate for generic constructor {ctor}");
+
+			var delegateType = typeof(DelegateType);
+			var declaringType = ctor.DeclaringType;
+
+			if (declaringType.IsAbstract)
+				throw new ArgumentException($"Cannot create a delegate for constructor of abstract type {declaringType}");
+
+			var invoke = delegateType.GetMethod("Invoke");
+			if (invoke is null)
+				throw new ArgumentException($"Delegate type {delegateType} does not have an Invoke method");
+
+			var delegateParameters = invoke.GetParameters();
+			var delegateReturnType = invoke.ReturnType;
+
+			var returnBoxing = false;
+			if (delegateReturnType != declaringType)
+			{
+				if (declaringType.IsValueType)
+				{
+					if (!delegateReturnType.IsValueType && delegateReturnType.IsAssignableFrom(declaringType))
+					{
+						if (!MethodCreatorTools.CanStoreInObjectArray(declaringType))
+							throw new ArgumentException($"Cannot box constructor declaring type {declaringType} to delegate return type {delegateReturnType}");
+						returnBoxing = true;
+					}
+					else
+						throw new ArgumentException($"Delegate return type {delegateReturnType} cannot hold constructor declaring type {declaringType}");
+				}
+				else if (delegateReturnType.IsValueType || !delegateReturnType.IsAssignableFrom(declaringType))
+					throw new ArgumentException($"Delegate return type {delegateReturnType} cannot hold constructor declaring type {declaringType}");
+			}
+
+			var parameters = ctor.GetParameters();
+			if (delegateParameters.Length != parameters.Length)
+				throw new ArgumentException($"Delegate takes {delegateParameters.Length} parameters but constructor takes {parameters.Length} parameters");
+
+			var numParameters = parameters.Length;
+			var boxing = new bool[numParameters];
+			var unboxing = new bool[numParameters];
+			var casting = new bool[numParameters];
+
+			for (var i = 0; i < numParameters; i++)
+			{
+				var delegateParameter = delegateParameters[i];
+				var delegateParameterType = delegateParameter.ParameterType;
+				var parameter = parameters[i];
+				var parameterType = parameter.ParameterType;
+
+				var typesMatch = delegateParameterType == parameterType;
+				if (!typesMatch && !delegateParameterType.IsByRef && !parameterType.IsByRef)
+				{
+					if (delegateParameterType.IsValueType)
+					{
+						if (!parameterType.IsValueType && parameterType.IsAssignableFrom(delegateParameterType))
+						{
+							if (!MethodCreatorTools.CanStoreInObjectArray(delegateParameterType))
+								throw new ArgumentException($"Cannot box delegate parameter {i} type {delegateParameterType}");
+							typesMatch = true;
+							boxing[i] = true;
+						}
+					}
+					else if (parameterType.IsValueType)
+					{
+						if (delegateParameterType.IsAssignableFrom(parameterType))
+						{
+							if (!MethodCreatorTools.CanStoreInObjectArray(parameterType))
+								throw new ArgumentException($"Cannot unbox constructor parameter {i} type {parameterType}");
+							typesMatch = true;
+							unboxing[i] = true;
+						}
+					}
+					else if (parameterType.IsAssignableFrom(delegateParameterType))
+						typesMatch = true;
+					else if (delegateParameterType.IsAssignableFrom(parameterType))
+					{
+						typesMatch = true;
+						casting[i] = true;
+					}
+				}
+				if (!typesMatch)
+					throw new ArgumentException($"Delegate parameter {i} type {delegateParameterType} does not match constructor parameter type {parameterType}");
+
+				if (delegateParameter.IsOut != parameter.IsOut || (!parameter.IsIn && delegateParameter.IsIn))
+					throw new ArgumentException($"Delegate parameter {i} in/out modifier does not match constructor parameter in/out modifier");
+			}
+
+			var dynamicMethod = new DynamicMethod(
+				"ConstructorDelegate_" + ctor.Name,
+				delegateReturnType,
+				delegateParameters.Select(p => p.ParameterType).ToArray(),
+				typeof(AccessTools).Module,
+				true);
+			/*
+			 * Ldarg_0
+			 * [box/unbox.any/castclass]
+			 * Ldarg_1
+			 * [box/unbox.any/castclass]
+			 * ...
+			 * Ldarg_n
+			 * [box/unbox.any/castclass]
+			 * Newobj ctor
+			 * [box]
+			 * Ret
+			 */
+			var ilGen = dynamicMethod.GetILGenerator();
+			for (var i = 0; i < numParameters; i++)
+			{
+				ilGen.Emit(OpCodes.Ldarg, i);
+				if (boxing[i])
+					ilGen.Emit(OpCodes.Box, delegateParameters[i].ParameterType);
+				else if (unboxing[i])
+					ilGen.Emit(OpCodes.Unbox_Any, parameters[i].ParameterType);
+				else if (casting[i])
+					ilGen.Emit(OpCodes.Castclass, parameters[i].ParameterType);
+			}
+			ilGen.Emit(OpCodes.Newobj, ctor);
+			if (returnBoxing)
+				ilGen.Emit(OpCodes.Box, declaringType);
+			ilGen.Emit(OpCodes.Ret);
+			return (DelegateType)dynamicMethod.CreateDelegate(delegateType);
+		}
+
 		/// <summary>Returns the first visible method on the call stack that is outside of this Harmony assembly</summary>
 		/// <returns>The calling method/constructor</returns>
 		/// <remarks>Use this for diagnostics only. When the runtime inlines a method or uses a tail call, the caller you expect is no longer on the stack</remarks>
