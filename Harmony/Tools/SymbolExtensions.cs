@@ -2,6 +2,8 @@ using System;
 using System.Linq.Expressions;
 using System.Reflection;
 
+#nullable enable annotations
+
 namespace HarmonyLib
 {
 	/// <summary>A helper class to retrieve reflection info for methods, fields, properties and constructors</summary>

@@ -55,17 +55,19 @@ namespace HarmonyLib
 		private int methodToken;
 		private string moduleGUID;
 
+#nullable enable annotations
 		/// <summary>For an infix patch, this defines the inner method that we will apply the patch to</summary>
 		///
 		[OptionalField]
-		public readonly InnerMethod innerMethod;
+		public readonly InnerMethod? innerMethod;
 
 		/// <summary>For an infix patch on a field access, an object construction or a literal, this defines the operation that we will apply the patch to</summary>
 		/// <remarks>For a method call or a property accessor this field is null and <see cref="innerMethod"/> defines the target</remarks>
 		///
 		[OptionalField]
-		public readonly InnerTarget innerTarget;
+		public readonly InnerTarget? innerTarget;
 
+#nullable restore annotations
 		internal InnerTarget Target => innerTarget ?? (innerMethod is null ? null : new InnerTarget(innerMethod));
 		bool IsInfix => innerMethod is not null || innerTarget is not null;
 

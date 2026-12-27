@@ -120,6 +120,14 @@ Standard output is the JSON summary; build/progress output goes to standard erro
 
 Read both summary fields. `Passed: true` means all requested expectations held. `HasPublishedLimitations: true` means at least one case reached a classified loading or concurrent-update limit. A passing diagnostic is not successful Infix execution in that arrangement. Use [current validation status](../docs/infix/README.md) for candidate-specific results.
 
+## Nullable consumers
+
+Run `CURRENT_HARMONY=/path/to/0Harmony.dll bash HarmonyTests.Compatibility/Nullable/run.sh` with a current build. The compiler must accept the guarded lookups and report a possible null dereference on each unchecked result in [Consumer.cs](Nullable/Consumer.cs).
+
+The annotated APIs cover reflection lookups and their extension methods, delegate creation, expression selectors, patch descriptors, patch installation and patch information. A missing lookup can return null. An empty list of declared members is still a list. A patch descriptor can exist before it has a method.
+
+The remaining API is intentionally unannotated where a contract needs a separate review. This includes mutable instruction operands, attribute options, serialization, `Traverse` chains, field references, deep copies and runtime switches. In particular, a generic field's contents depend on the caller's type argument. An unannotated result gives the compiler no guarantee.
+
 ## Shared state in Unity
 
 Use an installed Unity Editor with a valid license. The [Unity probe](Unity/SharedStateProbe.cs) runs in a fresh project under the ignored `artifacts` directory. Two copies of Harmony start together. A third copy loads later. All three must use the same patch dictionary. The first copy installs a prefix and the second installs a postfix on the same method. The probe checks the result after each change.

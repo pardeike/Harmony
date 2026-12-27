@@ -5,6 +5,8 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 
+#nullable enable annotations
+
 namespace HarmonyLib
 {
 	/// <summary>A PatchProcessor handles patches on a method/constructor</summary>
@@ -39,7 +41,7 @@ namespace HarmonyLib
 		/// <param name="prefix">The prefix as a <see cref="HarmonyMethod"/></param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
-		public PatchProcessor AddPrefix(HarmonyMethod prefix)
+		public PatchProcessor AddPrefix(HarmonyMethod? prefix)
 		{
 			AttributePatch.ValidateOrdinary(prefix);
 			this.prefix = prefix;
@@ -61,7 +63,7 @@ namespace HarmonyLib
 		/// <param name="postfix">The postfix as a <see cref="HarmonyMethod"/></param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
-		public PatchProcessor AddPostfix(HarmonyMethod postfix)
+		public PatchProcessor AddPostfix(HarmonyMethod? postfix)
 		{
 			AttributePatch.ValidateOrdinary(postfix);
 			this.postfix = postfix;
@@ -83,7 +85,7 @@ namespace HarmonyLib
 		/// <param name="transpiler">The transpiler as a <see cref="HarmonyMethod"/></param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
-		public PatchProcessor AddTranspiler(HarmonyMethod transpiler)
+		public PatchProcessor AddTranspiler(HarmonyMethod? transpiler)
 		{
 			AttributePatch.ValidateOrdinary(transpiler);
 			this.transpiler = transpiler;
@@ -105,7 +107,7 @@ namespace HarmonyLib
 		/// <param name="finalizer">The finalizer as a <see cref="HarmonyMethod"/></param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
-		public PatchProcessor AddFinalizer(HarmonyMethod finalizer)
+		public PatchProcessor AddFinalizer(HarmonyMethod? finalizer)
 		{
 			AttributePatch.ValidateOrdinary(finalizer);
 			this.finalizer = finalizer;
@@ -127,7 +129,7 @@ namespace HarmonyLib
 		/// <param name="innerPrefix">The inner prefix as a <see cref="HarmonyMethod"/>. Its inner target comes from <see cref="HarmonyMethod.innerMethod"/>, <see cref="HarmonyMethod.innerTarget"/> or a <see cref="HarmonyInfix"/> annotation on the method</param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
-		public PatchProcessor AddInnerPrefix(HarmonyMethod innerPrefix)
+		public PatchProcessor AddInnerPrefix(HarmonyMethod? innerPrefix)
 		{
 			if (innerPrefix is not null) innerprefixes.Add(innerPrefix);
 			return this;
@@ -148,7 +150,7 @@ namespace HarmonyLib
 		/// <param name="innerPostfix">The inner postfix as a <see cref="HarmonyMethod"/>. Its inner target comes from <see cref="HarmonyMethod.innerMethod"/>, <see cref="HarmonyMethod.innerTarget"/> or a <see cref="HarmonyInfix"/> annotation on the method</param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
-		public PatchProcessor AddInnerPostfix(HarmonyMethod innerPostfix)
+		public PatchProcessor AddInnerPostfix(HarmonyMethod? innerPostfix)
 		{
 			if (innerPostfix is not null) innerpostfixes.Add(innerPostfix);
 			return this;
@@ -169,7 +171,7 @@ namespace HarmonyLib
 		/// <param name="innerFinalizer">The inner finalizer as a <see cref="HarmonyMethod"/>. Its inner target comes from <see cref="HarmonyMethod.innerMethod"/>, <see cref="HarmonyMethod.innerTarget"/> or a <see cref="HarmonyInfix"/> annotation on the method</param>
 		/// <returns>A <see cref="PatchProcessor"/> for chaining calls</returns>
 		///
-		public PatchProcessor AddInnerFinalizer(HarmonyMethod innerFinalizer)
+		public PatchProcessor AddInnerFinalizer(HarmonyMethod? innerFinalizer)
 		{
 			if (innerFinalizer is not null) innerfinalizers.Add(innerFinalizer);
 			return this;
@@ -199,7 +201,7 @@ namespace HarmonyLib
 		/// Use a separate processor for each body, for example when an Infix uses <see cref="InfixOuterBody.Auto"/></remarks>
 		/// <returns>The generated replacement method. If a runtime host installs the method through a generic definition with its <see cref="MethodBodyPatching"/> installer, there is no replacement method and you get the original itself, or null for a constructor</returns>
 		///
-		public MethodInfo Patch()
+		public MethodInfo? Patch()
 		{
 			if (original is null)
 				throw new NullReferenceException($"Null method for {instance.Id}");
@@ -313,9 +315,9 @@ namespace HarmonyLib
 
 		/// <summary>Gets patch information on an original</summary>
 		/// <param name="method">The original method/constructor</param>
-		/// <returns>The patch information as <see cref="Patches"/></returns>
+		/// <returns>The patch information, or null if Harmony has no patch information for the method</returns>
 		///
-		public static Patches GetPatchInfo(MethodBase method)
+		public static Patches? GetPatchInfo(MethodBase method)
 		{
 			PatchInfo patchInfo;
 			lock (locker) { patchInfo = HarmonySharedState.GetPatchInfo(method); }
@@ -390,7 +392,7 @@ namespace HarmonyLib
 		/// <param name="generator">Optionally an existing generator that will be used to create all local variables and labels contained in the result (if not specified, an internal generator is used)</param>
 		/// <returns>A list containing all the original <see cref="CodeInstruction"/></returns>
 		/// 
-		public static List<CodeInstruction> GetOriginalInstructions(MethodBase original, ILGenerator generator = null) => MethodCopier.GetInstructions(generator ?? CreateILGenerator(original), original, 0);
+		public static List<CodeInstruction> GetOriginalInstructions(MethodBase original, ILGenerator? generator = null) => MethodCopier.GetInstructions(generator ?? CreateILGenerator(original), original, 0);
 
 		/// <summary>Returns the methods unmodified list of code instructions</summary>
 		/// <param name="original">The original method/constructor</param>
@@ -409,7 +411,7 @@ namespace HarmonyLib
 		/// <param name="generator">Optionally an existing generator that will be used to create all local variables and labels contained in the result (if not specified, an internal generator is used)</param>
 		/// <returns>A list of <see cref="CodeInstruction"/></returns>
 		/// 
-		public static List<CodeInstruction> GetCurrentInstructions(MethodBase original, int maxTranspilers = int.MaxValue, ILGenerator generator = null) => MethodCopier.GetInstructions(generator ?? CreateILGenerator(original), original, maxTranspilers);
+		public static List<CodeInstruction> GetCurrentInstructions(MethodBase original, int maxTranspilers = int.MaxValue, ILGenerator? generator = null) => MethodCopier.GetInstructions(generator ?? CreateILGenerator(original), original, maxTranspilers);
 
 		/// <summary>Returns the methods current list of code instructions after all existing transpilers have been applied</summary>
 		/// <param name="original">The original method/constructor</param>
@@ -427,7 +429,7 @@ namespace HarmonyLib
 		/// <param name="method">The original method</param>
 		/// <returns>All instructions as opcode/operand pairs</returns>
 		///
-		public static IEnumerable<KeyValuePair<OpCode, object>> ReadMethodBody(MethodBase method)
+		public static IEnumerable<KeyValuePair<OpCode, object?>> ReadMethodBody(MethodBase method)
 		{
 			return MethodBodyReader.GetInstructions(CreateILGenerator(method), method)
 				.Select(instr => new KeyValuePair<OpCode, object>(instr.opcode, instr.operand));
@@ -438,7 +440,7 @@ namespace HarmonyLib
 		/// <param name="generator">An existing generator that will be used to create all local variables and labels contained in the result</param>
 		/// <returns>All instructions as opcode/operand pairs</returns>
 		///
-		public static IEnumerable<KeyValuePair<OpCode, object>> ReadMethodBody(MethodBase method, ILGenerator generator)
+		public static IEnumerable<KeyValuePair<OpCode, object?>> ReadMethodBody(MethodBase method, ILGenerator generator)
 		{
 			return MethodBodyReader.GetInstructions(generator, method)
 				.Select(instr => new KeyValuePair<OpCode, object>(instr.opcode, instr.operand));

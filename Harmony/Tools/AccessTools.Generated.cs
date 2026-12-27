@@ -5,6 +5,8 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 
+#nullable enable annotations
+
 namespace HarmonyLib
 {
 	public static partial class AccessTools
@@ -25,7 +27,7 @@ namespace HarmonyLib
 		/// <exception cref="ArgumentException">The state machine metadata is malformed or cannot be closed from the given method</exception>
 		/// <remarks>For an async iterator, you get IAsyncStateMachine.MoveNext and not MoveNextAsync. An open generic method must be closed first</remarks>
 		///
-		public static MethodInfo StateMachineMoveNext(MethodBase method)
+		public static MethodInfo? StateMachineMoveNext(MethodBase method)
 		{
 			if (method is null) throw new ArgumentNullException(nameof(method));
 			if (method is MethodInfo dynamicMethod && dynamicMethod.IsDynamicMethod()) return null;
@@ -71,7 +73,7 @@ namespace HarmonyLib
 		/// <exception cref="ArgumentException">The compiler did not keep the local function as a generated method that the containing method references</exception>
 		/// <exception cref="AmbiguousMatchException">Several referenced local functions match</exception>
 		///
-		public static MethodInfo LocalFunction(MethodBase containingMethod, string name, Type[] parameters = null)
+		public static MethodInfo LocalFunction(MethodBase containingMethod, string name, Type[]? parameters = null)
 		{
 			if (containingMethod is null) throw new ArgumentNullException(nameof(containingMethod));
 			if (string.IsNullOrEmpty(name)) throw new ArgumentException("A local function name is required", nameof(name));

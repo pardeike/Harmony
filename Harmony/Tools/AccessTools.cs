@@ -16,6 +16,8 @@ using System.Threading;
 using System.Threading.Tasks;
 #endif
 
+#nullable enable annotations
+
 namespace HarmonyLib
 {
 	// ---------------------------------------------------------------------------------------------------------------------
@@ -54,7 +56,7 @@ namespace HarmonyLib
 		/// <param name="name">The name</param>
 		/// <returns>A type or null if not found</returns>
 		///
-		public static Type TypeByName(string name)
+		public static Type? TypeByName(string name)
 		{
 			var localType = Type.GetType(name, false);
 			if (localType is not null)
@@ -86,7 +88,7 @@ namespace HarmonyLib
 		/// <param name="invalidateCache">Refetches the cached types if set to true</param>
 		/// <returns>The first type where FullName or Name matches the search</returns>
 		///
-		public static Type TypeSearch(Regex search, bool invalidateCache = false)
+		public static Type? TypeSearch(Regex search, bool invalidateCache = false)
 		{
 			if (allTypesCached == null || invalidateCache)
 				allTypesCached = [.. AllTypes()];
@@ -151,7 +153,7 @@ namespace HarmonyLib
 		/// The top-most type in the type hierarchy of all non-interface types (including value types) is <see cref="object"/>.
 		/// </remarks>
 		///
-		public static T FindIncludingBaseTypes<T>(Type type, Func<Type, T> func) where T : class
+		public static T? FindIncludingBaseTypes<T>(Type type, Func<Type, T?> func) where T : class
 		{
 			while (true)
 			{
@@ -170,7 +172,7 @@ namespace HarmonyLib
 		/// <param name="func">The evaluation function returning T</param>
 		/// <returns>The first non-<c>null</c> result, or <c>null</c> if no match</returns>
 		///
-		public static T FindIncludingInnerTypes<T>(Type type, Func<Type, T> func) where T : class
+		public static T? FindIncludingInnerTypes<T>(Type type, Func<Type, T?> func) where T : class
 		{
 			var result = func(type);
 			if (result is object)
@@ -194,7 +196,7 @@ namespace HarmonyLib
 		/// <param name="name">The name of the field</param>
 		/// <returns>A field or null when type/name is null or when the field cannot be found</returns>
 		///
-		public static FieldInfo DeclaredField(Type type, string name)
+		public static FieldInfo? DeclaredField(Type? type, string? name)
 		{
 			if (type is null)
 			{
@@ -216,7 +218,7 @@ namespace HarmonyLib
 		/// <param name="typeColonName">The member in the form <c>TypeFullName:MemberName</c>, where TypeFullName matches the form recognized by <a href="https://docs.microsoft.com/en-us/dotnet/api/system.type.gettype">Type.GetType</a> like <c>Some.Namespace.Type</c>.</param>
 		/// <returns>A field or null when the field cannot be found</returns>
 		///
-		public static FieldInfo DeclaredField(string typeColonName)
+		public static FieldInfo? DeclaredField(string typeColonName)
 		{
 			var info = Tools.TypColonName(typeColonName);
 			var fieldInfo = info.type.GetField(info.name, allDeclared);
@@ -230,7 +232,7 @@ namespace HarmonyLib
 		/// <param name="name">The name of the field (case sensitive)</param>
 		/// <returns>A field or null when type/name is null or when the field cannot be found</returns>
 		///
-		public static FieldInfo Field(Type type, string name)
+		public static FieldInfo? Field(Type? type, string? name)
 		{
 			if (type is null)
 			{
@@ -252,7 +254,7 @@ namespace HarmonyLib
 		/// <param name="typeColonName">The member in the form <c>TypeFullName:MemberName</c>, where TypeFullName matches the form recognized by <a href="https://docs.microsoft.com/en-us/dotnet/api/system.type.gettype">Type.GetType</a> like <c>Some.Namespace.Type</c>.</param>
 		/// <returns>A field or null when the field cannot be found</returns>
 		///
-		public static FieldInfo Field(string typeColonName)
+		public static FieldInfo? Field(string typeColonName)
 		{
 			var info = Tools.TypColonName(typeColonName);
 			var fieldInfo = FindIncludingBaseTypes(info.type, t => t.GetField(info.name, all));
@@ -266,7 +268,7 @@ namespace HarmonyLib
 		/// <param name="idx">The zero-based index of the field inside the class definition</param>
 		/// <returns>A field or null when type is null or when the field cannot be found</returns>
 		///
-		public static FieldInfo DeclaredField(Type type, int idx)
+		public static FieldInfo? DeclaredField(Type? type, int idx)
 		{
 			if (type is null)
 			{
@@ -284,7 +286,7 @@ namespace HarmonyLib
 		/// <param name="name">The name of the property (case sensitive)</param>
 		/// <returns>A property or null when type/name is null or when the property cannot be found</returns>
 		///
-		public static PropertyInfo DeclaredProperty(Type type, string name)
+		public static PropertyInfo? DeclaredProperty(Type? type, string? name)
 		{
 			if (type is null)
 			{
@@ -306,7 +308,7 @@ namespace HarmonyLib
 		/// <param name="typeColonName">The member in the form <c>TypeFullName:MemberName</c>, where TypeFullName matches the form recognized by <a href="https://docs.microsoft.com/en-us/dotnet/api/system.type.gettype">Type.GetType</a> like <c>Some.Namespace.Type</c>.</param>
 		/// <returns>A property or null when the property cannot be found</returns>
 		///
-		public static PropertyInfo DeclaredProperty(string typeColonName)
+		public static PropertyInfo? DeclaredProperty(string typeColonName)
 		{
 			var info = Tools.TypColonName(typeColonName);
 			var property = info.type.GetProperty(info.name, allDeclared);
@@ -320,7 +322,7 @@ namespace HarmonyLib
 		/// <param name="parameters">Optional parameters to target a specific overload of multiple indexers</param>
 		/// <returns>An indexer property or null when type is null or when it cannot be found</returns>
 		///
-		public static PropertyInfo DeclaredIndexer(Type type, Type[] parameters = null)
+		public static PropertyInfo? DeclaredIndexer(Type? type, Type[]? parameters = null)
 		{
 			if (type is null)
 			{
@@ -351,47 +353,47 @@ namespace HarmonyLib
 		/// <param name="name">The name of the property (case sensitive)</param>
 		/// <returns>A method or null when type/name is null or when the property cannot be found</returns>
 		///
-		public static MethodInfo DeclaredPropertyGetter(Type type, string name) => DeclaredProperty(type, name)?.GetGetMethod(true);
+		public static MethodInfo? DeclaredPropertyGetter(Type? type, string? name) => DeclaredProperty(type, name)?.GetGetMethod(true);
 
 		/// <summary>Gets the reflection information for the getter method of a directly declared property</summary>
 		/// <param name="typeColonName">The member in the form <c>TypeFullName:MemberName</c>, where TypeFullName matches the form recognized by <a href="https://docs.microsoft.com/en-us/dotnet/api/system.type.gettype">Type.GetType</a> like <c>Some.Namespace.Type</c>.</param>
 		/// <returns>A method or null when the property cannot be found</returns>
 		///
-		public static MethodInfo DeclaredPropertyGetter(string typeColonName) => DeclaredProperty(typeColonName)?.GetGetMethod(true);
+		public static MethodInfo? DeclaredPropertyGetter(string typeColonName) => DeclaredProperty(typeColonName)?.GetGetMethod(true);
 
 		/// <summary>Gets the reflection information for the getter method of a directly declared indexer property</summary>
 		/// <param name="type">The class/type where the indexer property is declared</param>
 		/// <param name="parameters">Optional parameters to target a specific overload of multiple indexers</param>
 		/// <returns>A method or null when type is null or when indexer property cannot be found</returns>
 		///
-		public static MethodInfo DeclaredIndexerGetter(Type type, Type[] parameters = null) => DeclaredIndexer(type, parameters)?.GetGetMethod(true);
+		public static MethodInfo? DeclaredIndexerGetter(Type? type, Type[]? parameters = null) => DeclaredIndexer(type, parameters)?.GetGetMethod(true);
 
 		/// <summary>Gets the reflection information for the setter method of a directly declared property</summary>
 		/// <param name="type">The class/type where the property is declared</param>
 		/// <param name="name">The name of the property (case sensitive)</param>
 		/// <returns>A method or null when type/name is null or when the property cannot be found</returns>
 		///
-		public static MethodInfo DeclaredPropertySetter(Type type, string name) => DeclaredProperty(type, name)?.GetSetMethod(true);
+		public static MethodInfo? DeclaredPropertySetter(Type? type, string? name) => DeclaredProperty(type, name)?.GetSetMethod(true);
 
 		/// <summary>Gets the reflection information for the Setter method of a directly declared property</summary>
 		/// <param name="typeColonName">The member in the form <c>TypeFullName:MemberName</c>, where TypeFullName matches the form recognized by <a href="https://docs.microsoft.com/en-us/dotnet/api/system.type.gettype">Type.GetType</a> like <c>Some.Namespace.Type</c>.</param>
 		/// <returns>A method or null when the property cannot be found</returns>
 		///
-		public static MethodInfo DeclaredPropertySetter(string typeColonName) => DeclaredProperty(typeColonName)?.GetSetMethod(true);
+		public static MethodInfo? DeclaredPropertySetter(string typeColonName) => DeclaredProperty(typeColonName)?.GetSetMethod(true);
 
 		/// <summary>Gets the reflection information for the setter method of a directly declared indexer property</summary>
 		/// <param name="type">The class/type where the indexer property is declared</param>
 		/// <param name="parameters">Optional parameters to target a specific overload of multiple indexers</param>
 		/// <returns>A method or null when type is null or when indexer property cannot be found</returns>
 		///
-		public static MethodInfo DeclaredIndexerSetter(Type type, Type[] parameters) => DeclaredIndexer(type, parameters)?.GetSetMethod(true);
+		public static MethodInfo? DeclaredIndexerSetter(Type? type, Type[]? parameters) => DeclaredIndexer(type, parameters)?.GetSetMethod(true);
 
 		/// <summary>Gets the reflection information for a property by searching the type and all its super types</summary>
 		/// <param name="type">The class/type</param>
 		/// <param name="name">The name</param>
 		/// <returns>A property or null when type/name is null or when the property cannot be found</returns>
 		///
-		public static PropertyInfo Property(Type type, string name)
+		public static PropertyInfo? Property(Type? type, string? name)
 		{
 			if (type is null)
 			{
@@ -413,7 +415,7 @@ namespace HarmonyLib
 		/// <param name="typeColonName">The member in the form <c>TypeFullName:MemberName</c>, where TypeFullName matches the form recognized by <a href="https://docs.microsoft.com/en-us/dotnet/api/system.type.gettype">Type.GetType</a> like <c>Some.Namespace.Type</c>.</param>
 		/// <returns>A property or null when the property cannot be found</returns>
 		///
-		public static PropertyInfo Property(string typeColonName)
+		public static PropertyInfo? Property(string typeColonName)
 		{
 			var info = Tools.TypColonName(typeColonName);
 			var property = FindIncludingBaseTypes(info.type, t => t.GetProperty(info.name, all));
@@ -427,7 +429,7 @@ namespace HarmonyLib
 		/// <param name="parameters">Optional parameters to target a specific overload of multiple indexers</param>
 		/// <returns>An indexer property or null when type is null or when it cannot be found</returns>
 		///
-		public static PropertyInfo Indexer(Type type, Type[] parameters = null)
+		public static PropertyInfo? Indexer(Type? type, Type[]? parameters = null)
 		{
 			if (type is null)
 			{
@@ -460,47 +462,47 @@ namespace HarmonyLib
 		/// <param name="name">The name</param>
 		/// <returns>A method or null when type/name is null or when the property cannot be found</returns>
 		///
-		public static MethodInfo PropertyGetter(Type type, string name) => Property(type, name)?.GetGetMethod(true);
+		public static MethodInfo? PropertyGetter(Type? type, string? name) => Property(type, name)?.GetGetMethod(true);
 
 		/// <summary>Gets the reflection information for the getter method of a property by searching the type and all its super types</summary>
 		/// <param name="typeColonName">The member in the form <c>TypeFullName:MemberName</c>, where TypeFullName matches the form recognized by <a href="https://docs.microsoft.com/en-us/dotnet/api/system.type.gettype">Type.GetType</a> like <c>Some.Namespace.Type</c>.</param>
 		/// <returns>A method or null when type/name is null or when the property cannot be found</returns>
 		///
-		public static MethodInfo PropertyGetter(string typeColonName) => Property(typeColonName)?.GetGetMethod(true);
+		public static MethodInfo? PropertyGetter(string typeColonName) => Property(typeColonName)?.GetGetMethod(true);
 
 		/// <summary>Gets the reflection information for the getter method of an indexer property by searching the type and all its super types</summary>
 		/// <param name="type">The class/type</param>
 		/// <param name="parameters">Optional parameters to target a specific overload of multiple indexers</param>
 		/// <returns>A method or null when type is null or when the indexer property cannot be found</returns>
 		///
-		public static MethodInfo IndexerGetter(Type type, Type[] parameters = null) => Indexer(type, parameters)?.GetGetMethod(true);
+		public static MethodInfo? IndexerGetter(Type? type, Type[]? parameters = null) => Indexer(type, parameters)?.GetGetMethod(true);
 
 		/// <summary>Gets the reflection information for the setter method of a property by searching the type and all its super types</summary>
 		/// <param name="type">The class/type</param>
 		/// <param name="name">The name</param>
 		/// <returns>A method or null when type/name is null or when the property cannot be found</returns>
 		///
-		public static MethodInfo PropertySetter(Type type, string name) => Property(type, name)?.GetSetMethod(true);
+		public static MethodInfo? PropertySetter(Type? type, string? name) => Property(type, name)?.GetSetMethod(true);
 
 		/// <summary>Gets the reflection information for the setter method of a property by searching the type and all its super types</summary>
 		/// <param name="typeColonName">The member in the form <c>TypeFullName:MemberName</c>, where TypeFullName matches the form recognized by <a href="https://docs.microsoft.com/en-us/dotnet/api/system.type.gettype">Type.GetType</a> like <c>Some.Namespace.Type</c>.</param>
 		/// <returns>A method or null when type/name is null or when the property cannot be found</returns>
 		///
-		public static MethodInfo PropertySetter(string typeColonName) => Property(typeColonName)?.GetSetMethod(true);
+		public static MethodInfo? PropertySetter(string typeColonName) => Property(typeColonName)?.GetSetMethod(true);
 
 		/// <summary>Gets the reflection information for the setter method of an indexer property by searching the type and all its super types</summary>
 		/// <param name="type">The class/type</param>
 		/// <param name="parameters">Optional parameters to target a specific overload of multiple indexers</param>
 		/// <returns>A method or null when type is null or when the indexer property cannot be found</returns>
 		///
-		public static MethodInfo IndexerSetter(Type type, Type[] parameters = null) => Indexer(type, parameters)?.GetSetMethod(true);
+		public static MethodInfo? IndexerSetter(Type? type, Type[]? parameters = null) => Indexer(type, parameters)?.GetSetMethod(true);
 
 		/// <summary>Gets the reflection information for a directly declared event</summary>
 		/// <param name="type">The class/type where the event is declared</param>
 		/// <param name="name">The name of the event (case sensitive)</param>
 		/// <returns>An event or null when type/name is null or when the event cannot be found</returns>
 		///
-		public static EventInfo DeclaredEvent(Type type, string name)
+		public static EventInfo? DeclaredEvent(Type? type, string? name)
 		{
 			if (type is null)
 			{
@@ -522,7 +524,7 @@ namespace HarmonyLib
 		/// <param name="typeColonName">The member in the form <c>TypeFullName:MemberName</c>, where TypeFullName matches the form recognized by <a href="https://docs.microsoft.com/en-us/dotnet/api/system.type.gettype">Type.GetType</a> like <c>Some.Namespace.Type</c>.</param>
 		/// <returns>An event or null when the event cannot be found</returns>
 		///
-		public static EventInfo DeclaredEvent(string typeColonName)
+		public static EventInfo? DeclaredEvent(string typeColonName)
 		{
 			var info = Tools.TypColonName(typeColonName);
 			var eventInfo = info.type.GetEvent(info.name, allDeclared);
@@ -536,7 +538,7 @@ namespace HarmonyLib
 		/// <param name="name">The name of the event (case sensitive)</param>
 		/// <returns>An event or null when type/name is null or when the event cannot be found</returns>
 		///
-		public static EventInfo Event(Type type, string name)
+		public static EventInfo? Event(Type? type, string? name)
 		{
 			if (type is null)
 			{
@@ -558,7 +560,7 @@ namespace HarmonyLib
 		/// <param name="typeColonName">The member in the form <c>TypeFullName:MemberName</c>, where TypeFullName matches the form recognized by <a href="https://docs.microsoft.com/en-us/dotnet/api/system.type.gettype">Type.GetType</a> like <c>Some.Namespace.Type</c>.</param>
 		/// <returns>An event or null when the event cannot be found</returns>
 		///
-		public static EventInfo Event(string typeColonName)
+		public static EventInfo? Event(string typeColonName)
 		{
 			var info = Tools.TypColonName(typeColonName);
 			var eventInfo = FindIncludingBaseTypes(info.type, t => t.GetEvent(info.name, all));
@@ -572,52 +574,52 @@ namespace HarmonyLib
 		/// <param name="name">The name of the event (case sensitive)</param>
 		/// <returns>A method or null when type/name is null or when the event cannot be found</returns>
 		///
-		public static MethodInfo DeclaredEventAdder(Type type, string name) => DeclaredEvent(type, name)?.GetAddMethod(true);
+		public static MethodInfo? DeclaredEventAdder(Type? type, string? name) => DeclaredEvent(type, name)?.GetAddMethod(true);
 
 		/// <summary>Gets the reflection information for the add method of a directly declared event</summary>
 		/// <param name="typeColonName">The member in the form <c>TypeFullName:MemberName</c>, where TypeFullName matches the form recognized by <a href="https://docs.microsoft.com/en-us/dotnet/api/system.type.gettype">Type.GetType</a> like <c>Some.Namespace.Type</c>.</param>
 		/// <returns>A method or null when the event cannot be found</returns>
 		///
-		public static MethodInfo DeclaredEventAdder(string typeColonName) => DeclaredEvent(typeColonName)?.GetAddMethod(true);
+		public static MethodInfo? DeclaredEventAdder(string typeColonName) => DeclaredEvent(typeColonName)?.GetAddMethod(true);
 
 		/// <summary>Gets the reflection information for the add method of an event by searching the type and all its super types</summary>
 		/// <param name="type">The class/type where the event is declared</param>
 		/// <param name="name">The name of the event (case sensitive)</param>
 		/// <returns>A method or null when type/name is null or when the event cannot be found</returns>
 		///
-		public static MethodInfo EventAdder(Type type, string name) => Event(type, name)?.GetAddMethod(true);
+		public static MethodInfo? EventAdder(Type? type, string? name) => Event(type, name)?.GetAddMethod(true);
 
 		/// <summary>Gets the reflection information for the add method of an event by searching the type and all its super types</summary>
 		/// <param name="typeColonName">The member in the form <c>TypeFullName:MemberName</c>, where TypeFullName matches the form recognized by <a href="https://docs.microsoft.com/en-us/dotnet/api/system.type.gettype">Type.GetType</a> like <c>Some.Namespace.Type</c>.</param>
 		/// <returns>A method or null when the event cannot be found</returns>
 		///
-		public static MethodInfo EventAdder(string typeColonName) => Event(typeColonName)?.GetAddMethod(true);
+		public static MethodInfo? EventAdder(string typeColonName) => Event(typeColonName)?.GetAddMethod(true);
 
 		/// <summary>Gets the reflection information for the remove method of a directly declared event</summary>
 		/// <param name="type">The class/type where the event is declared</param>
 		/// <param name="name">The name of the event (case sensitive)</param>
 		/// <returns>A method or null when type/name is null or when the event cannot be found</returns>
 		///
-		public static MethodInfo DeclaredEventRemover(Type type, string name) => DeclaredEvent(type, name)?.GetRemoveMethod(true);
+		public static MethodInfo? DeclaredEventRemover(Type? type, string? name) => DeclaredEvent(type, name)?.GetRemoveMethod(true);
 
 		/// <summary>Gets the reflection information for the remove method of a directly declared event</summary>
 		/// <param name="typeColonName">The member in the form <c>TypeFullName:MemberName</c>, where TypeFullName matches the form recognized by <a href="https://docs.microsoft.com/en-us/dotnet/api/system.type.gettype">Type.GetType</a> like <c>Some.Namespace.Type</c>.</param>
 		/// <returns>A method or null when the event cannot be found</returns>
 		///
-		public static MethodInfo DeclaredEventRemover(string typeColonName) => DeclaredEvent(typeColonName)?.GetRemoveMethod(true);
+		public static MethodInfo? DeclaredEventRemover(string typeColonName) => DeclaredEvent(typeColonName)?.GetRemoveMethod(true);
 
 		/// <summary>Gets the reflection information for the remove method of an event by searching the type and all its super types</summary>
 		/// <param name="type">The class/type where the event is declared</param>
 		/// <param name="name">The name of the event (case sensitive)</param>
 		/// <returns>A method or null when type/name is null or when the event cannot be found</returns>
 		///
-		public static MethodInfo EventRemover(Type type, string name) => Event(type, name)?.GetRemoveMethod(true);
+		public static MethodInfo? EventRemover(Type? type, string? name) => Event(type, name)?.GetRemoveMethod(true);
 
 		/// <summary>Gets the reflection information for the remove method of an event by searching the type and all its super types</summary>
 		/// <param name="typeColonName">The member in the form <c>TypeFullName:MemberName</c>, where TypeFullName matches the form recognized by <a href="https://docs.microsoft.com/en-us/dotnet/api/system.type.gettype">Type.GetType</a> like <c>Some.Namespace.Type</c>.</param>
 		/// <returns>A method or null when the event cannot be found</returns>
 		///
-		public static MethodInfo EventRemover(string typeColonName) => Event(typeColonName)?.GetRemoveMethod(true);
+		public static MethodInfo? EventRemover(string typeColonName) => Event(typeColonName)?.GetRemoveMethod(true);
 
 		/// <summary>Gets the reflection information for a directly declared method</summary>
 		/// <param name="type">The class/type where the method is declared</param>
@@ -626,7 +628,7 @@ namespace HarmonyLib
 		/// <param name="generics">Optional list of types that define the generic version of the method</param>
 		/// <returns>A method or null when type/name is null or when the method cannot be found</returns>
 		///
-		public static MethodInfo DeclaredMethod(Type type, string name, Type[] parameters = null, Type[] generics = null)
+		public static MethodInfo? DeclaredMethod(Type? type, string? name, Type[]? parameters = null, Type[]? generics = null)
 		{
 			if (type is null)
 			{
@@ -663,7 +665,7 @@ namespace HarmonyLib
 		/// <param name="generics">Optional list of types that define the generic version of the method</param>
 		/// <returns>A method or null when the method cannot be found</returns>
 		///
-		public static MethodInfo DeclaredMethod(string typeColonName, Type[] parameters = null, Type[] generics = null)
+		public static MethodInfo? DeclaredMethod(string typeColonName, Type[]? parameters = null, Type[]? generics = null)
 		{
 			var info = Tools.TypColonName(typeColonName);
 			return DeclaredMethod(info.type, info.name, parameters, generics);
@@ -676,7 +678,7 @@ namespace HarmonyLib
 		/// <param name="generics">Optional list of types that define the generic version of the method</param>
 		/// <returns>A method or null when type/name is null or when the method cannot be found</returns>
 		///
-		public static MethodInfo Method(Type type, string name, Type[] parameters = null, Type[] generics = null)
+		public static MethodInfo? Method(Type? type, string? name, Type[]? parameters = null, Type[]? generics = null)
 		{
 			if (type is null)
 			{
@@ -727,7 +729,7 @@ namespace HarmonyLib
 		/// <param name="generics">Optional list of types that define the generic version of the method</param>
 		/// <returns>A method or null when the method cannot be found</returns>
 		///
-		public static MethodInfo Method(string typeColonName, Type[] parameters = null, Type[] generics = null)
+		public static MethodInfo? Method(string typeColonName, Type[]? parameters = null, Type[]? generics = null)
 		{
 			var info = Tools.TypColonName(typeColonName);
 			return Method(info.type, info.name, parameters, generics);
@@ -737,7 +739,7 @@ namespace HarmonyLib
 		/// <param name="method">Enumerator method that creates the enumerator <see cref="IEnumerator" /></param>
 		/// <returns>The internal <see cref="IEnumerator.MoveNext"/> method of the enumerator or <b>null</b> if no valid enumerator is detected</returns>
 		///
-		public static MethodInfo EnumeratorMoveNext(MethodBase method)
+		public static MethodInfo? EnumeratorMoveNext(MethodBase? method)
 		{
 			if (method is null)
 			{
@@ -772,7 +774,7 @@ namespace HarmonyLib
 		/// <returns>The internal <see cref="IAsyncStateMachine.MoveNext"/> method of the async state machine or <b>null</b> if no valid async method is detected</returns>
 		/// <remarks>Not available in the net35 build</remarks>
 		///
-		public static MethodInfo AsyncMoveNext(MethodBase method)
+		public static MethodInfo? AsyncMoveNext(MethodBase? method)
 		{
 			if (method is null)
 			{
@@ -803,19 +805,19 @@ namespace HarmonyLib
 		/// <param name="type">The class/type that defines the finalizer</param>
 		/// <returns>A method or null when type is null or when the finalizer cannot be found</returns>
 		///
-		public static MethodInfo Finalizer(Type type) => Method(type, "Finalize");
+		public static MethodInfo? Finalizer(Type? type) => Method(type, "Finalize");
 
 		/// <summary>Gets the reflection information for a directly declared finalizer</summary>
 		/// <param name="type">The class/type that defines the finalizer</param>
 		/// <returns>A method or null when type is null or when the finalizer cannot be found</returns>
 		///
-		public static MethodInfo DeclaredFinalizer(Type type) => DeclaredMethod(type, "Finalize");
+		public static MethodInfo? DeclaredFinalizer(Type? type) => DeclaredMethod(type, "Finalize");
 
 		/// <summary>Gets the names of all method that are declared in a type</summary>
 		/// <param name="type">The declaring class/type</param>
 		/// <returns>A list of method names</returns>
 		///
-		public static List<string> GetMethodNames(Type type)
+		public static List<string> GetMethodNames(Type? type)
 		{
 			if (type is null)
 			{
@@ -829,7 +831,7 @@ namespace HarmonyLib
 		/// <param name="instance">An instance of the type to search in</param>
 		/// <returns>A list of method names</returns>
 		///
-		public static List<string> GetMethodNames(object instance)
+		public static List<string> GetMethodNames(object? instance)
 		{
 			if (instance is null)
 			{
@@ -843,7 +845,7 @@ namespace HarmonyLib
 		/// <param name="type">The declaring class/type</param>
 		/// <returns>A list of field names</returns>
 		///
-		public static List<string> GetFieldNames(Type type)
+		public static List<string> GetFieldNames(Type? type)
 		{
 			if (type is null)
 			{
@@ -857,7 +859,7 @@ namespace HarmonyLib
 		/// <param name="instance">An instance of the type to search in</param>
 		/// <returns>A list of field names</returns>
 		///
-		public static List<string> GetFieldNames(object instance)
+		public static List<string> GetFieldNames(object? instance)
 		{
 			if (instance is null)
 			{
@@ -871,7 +873,7 @@ namespace HarmonyLib
 		/// <param name="type">The declaring class/type</param>
 		/// <returns>A list of property names</returns>
 		///
-		public static List<string> GetPropertyNames(Type type)
+		public static List<string> GetPropertyNames(Type? type)
 		{
 			if (type is null)
 			{
@@ -885,7 +887,7 @@ namespace HarmonyLib
 		/// <param name="instance">An instance of the type to search in</param>
 		/// <returns>A list of property names</returns>
 		///
-		public static List<string> GetPropertyNames(object instance)
+		public static List<string> GetPropertyNames(object? instance)
 		{
 			if (instance is null)
 			{
@@ -899,7 +901,7 @@ namespace HarmonyLib
 		/// <param name="member">A member</param>
 		/// <returns>The class/type of this member</returns>
 		///
-		public static Type GetUnderlyingType(this MemberInfo member)
+		public static Type? GetUnderlyingType(this MemberInfo member)
 		{
 			return member.MemberType switch
 			{
@@ -915,7 +917,7 @@ namespace HarmonyLib
 		/// <param name="moduleGUID">The module of the method</param>
 		/// <param name="token">The token of the method</param>
 		/// <returns></returns>
-		public static MethodInfo GetMethodByModuleAndToken(string moduleGUID, int token)
+		public static MethodInfo? GetMethodByModuleAndToken(string moduleGUID, int token)
 		{
 #if NET5_0_OR_GREATER
 			Module module = null;
@@ -972,7 +974,7 @@ namespace HarmonyLib
 		/// <param name="searchForStatic">Optional parameters to only consider static constructors</param>
 		/// <returns>A constructor info or null when type is null or when the constructor cannot be found</returns>
 		///
-		public static ConstructorInfo DeclaredConstructor(Type type, Type[] parameters = null, bool searchForStatic = false)
+		public static ConstructorInfo? DeclaredConstructor(Type? type, Type[]? parameters = null, bool searchForStatic = false)
 		{
 			if (type is null)
 			{
@@ -990,7 +992,7 @@ namespace HarmonyLib
 		/// <param name="searchForStatic">Optional parameters to only consider static constructors</param>
 		/// <returns>A constructor info or null when type is null or when the method cannot be found</returns>
 		///
-		public static ConstructorInfo Constructor(Type type, Type[] parameters = null, bool searchForStatic = false)
+		public static ConstructorInfo? Constructor(Type? type, Type[]? parameters = null, bool searchForStatic = false)
 		{
 			if (type is null)
 			{
@@ -1007,7 +1009,7 @@ namespace HarmonyLib
 		/// <param name="searchForStatic">Optional parameters to only consider static constructors</param>
 		/// <returns>A list of constructor infos</returns>
 		///
-		public static List<ConstructorInfo> GetDeclaredConstructors(Type type, bool? searchForStatic = null)
+		public static List<ConstructorInfo> GetDeclaredConstructors(Type? type, bool? searchForStatic = null)
 		{
 			if (type is null)
 			{
@@ -1024,7 +1026,7 @@ namespace HarmonyLib
 		/// <param name="type">The class/type where the methods are declared</param>
 		/// <returns>A list of methods</returns>
 		///
-		public static List<MethodInfo> GetDeclaredMethods(Type type)
+		public static List<MethodInfo> GetDeclaredMethods(Type? type)
 		{
 			if (type is null)
 			{
@@ -1038,7 +1040,7 @@ namespace HarmonyLib
 		/// <param name="type">The class/type where the properties are declared</param>
 		/// <returns>A list of properties</returns>
 		///
-		public static List<PropertyInfo> GetDeclaredProperties(Type type)
+		public static List<PropertyInfo> GetDeclaredProperties(Type? type)
 		{
 			if (type is null)
 			{
@@ -1052,7 +1054,7 @@ namespace HarmonyLib
 		/// <param name="type">The class/type where the fields are declared</param>
 		/// <returns>A list of fields</returns>
 		///
-		public static List<FieldInfo> GetDeclaredFields(Type type)
+		public static List<FieldInfo> GetDeclaredFields(Type? type)
 		{
 			if (type is null)
 			{
@@ -1066,7 +1068,7 @@ namespace HarmonyLib
 		/// <param name="methodOrConstructor">The method/constructor</param>
 		/// <returns>The return type</returns>
 		///
-		public static Type GetReturnedType(MethodBase methodOrConstructor)
+		public static Type? GetReturnedType(MethodBase? methodOrConstructor)
 		{
 			if (methodOrConstructor is null)
 			{
@@ -1084,7 +1086,7 @@ namespace HarmonyLib
 		/// <param name="name">The name of the inner type (case sensitive)</param>
 		/// <returns>The inner type or null if type/name is null or if a type with that name cannot be found</returns>
 		///
-		public static Type Inner(Type type, string name)
+		public static Type? Inner(Type? type, string? name)
 		{
 			if (type is null)
 			{
@@ -1104,7 +1106,7 @@ namespace HarmonyLib
 		/// <param name="predicate">The predicate to search with</param>
 		/// <returns>The inner type or null if type/predicate is null or if a type with that name cannot be found</returns>
 		///
-		public static Type FirstInner(Type type, Func<Type, bool> predicate)
+		public static Type? FirstInner(Type? type, Func<Type, bool>? predicate)
 		{
 			if (type is null)
 			{
@@ -1124,7 +1126,7 @@ namespace HarmonyLib
 		/// <param name="predicate">The predicate to search with</param>
 		/// <returns>The method or null if type/predicate is null or if a type with that name cannot be found</returns>
 		///
-		public static MethodInfo FirstMethod(Type type, Func<MethodInfo, bool> predicate)
+		public static MethodInfo? FirstMethod(Type? type, Func<MethodInfo, bool>? predicate)
 		{
 			if (type is null)
 			{
@@ -1144,7 +1146,7 @@ namespace HarmonyLib
 		/// <param name="predicate">The predicate to search with</param>
 		/// <returns>The constructor info or null if type/predicate is null or if a type with that name cannot be found</returns>
 		///
-		public static ConstructorInfo FirstConstructor(Type type, Func<ConstructorInfo, bool> predicate)
+		public static ConstructorInfo? FirstConstructor(Type? type, Func<ConstructorInfo, bool>? predicate)
 		{
 			if (type is null)
 			{
@@ -1164,7 +1166,7 @@ namespace HarmonyLib
 		/// <param name="predicate">The predicate to search with</param>
 		/// <returns>The property or null if type/predicate is null or if a type with that name cannot be found</returns>
 		///
-		public static PropertyInfo FirstProperty(Type type, Func<PropertyInfo, bool> predicate)
+		public static PropertyInfo? FirstProperty(Type? type, Func<PropertyInfo, bool>? predicate)
 		{
 			if (type is null)
 			{
@@ -1183,7 +1185,7 @@ namespace HarmonyLib
 		/// <param name="parameters">An array of objects</param>
 		/// <returns>An array of types or an empty array if parameters is null (if an object is null, the type for it will be object)</returns>
 		///
-		public static Type[] GetTypes(object[] parameters)
+		public static Type[] GetTypes(object?[]? parameters)
 		{
 			if (parameters is null)
 				return [];
@@ -1195,7 +1197,7 @@ namespace HarmonyLib
 		/// <param name="inputs"> The possible input parameters in any order</param>
 		/// <returns>An object array matching the method signature</returns>
 		///
-		public static object[] ActualParameters(MethodBase method, object[] inputs)
+		public static object?[] ActualParameters(MethodBase method, object?[] inputs)
 		{
 			var inputTypes = inputs.Select(obj => obj?.GetType()).ToList();
 			return [.. method.GetParameters().Select(p => p.ParameterType).Select(pType =>
@@ -1206,6 +1208,8 @@ namespace HarmonyLib
 				return GetDefaultValue(pType);
 			})];
 		}
+
+#nullable restore annotations
 
 		/// <summary>A readable/assignable reference delegate to an instance field of a class or static field (NOT an instance field of a struct)</summary>
 		/// <typeparam name="T">
@@ -1722,6 +1726,8 @@ namespace HarmonyLib
 			}
 		}
 
+#nullable enable annotations
+
 		/// <summary>Creates a static field reference delegate</summary>
 		/// <typeparam name="F">
 		/// The type of the field; or if the field's type is a reference type (a class or interface, NOT a struct or other value type),
@@ -1748,7 +1754,7 @@ namespace HarmonyLib
 #pragma warning disable CS1591
 		[Obsolete("This overload only exists for runtime backwards compatibility and will be removed in Harmony 3. Use MethodDelegate(MethodInfo, object, bool, Type[]) instead")]
 		[EditorBrowsable(EditorBrowsableState.Never)]
-		public static DelegateType MethodDelegate<DelegateType>(MethodInfo method, object instance, bool virtualCall) where DelegateType : Delegate
+		public static DelegateType MethodDelegate<DelegateType>(MethodInfo method, object? instance, bool virtualCall) where DelegateType : Delegate
 			 => MethodDelegate<DelegateType>(method, instance, virtualCall, null);
 #pragma warning restore CS1591
 
@@ -1786,7 +1792,7 @@ namespace HarmonyLib
 		/// </para>
 		/// </remarks>
 		///
-		public static DelegateType MethodDelegate<DelegateType>(MethodInfo method, object instance = null, bool virtualCall = true, Type[] delegateArgs = null) where DelegateType : Delegate
+		public static DelegateType MethodDelegate<DelegateType>(MethodInfo method, object? instance = null, bool virtualCall = true, Type[]? delegateArgs = null) where DelegateType : Delegate
 		{
 			if (method is null)
 				throw new ArgumentNullException(nameof(method));
@@ -1938,7 +1944,7 @@ namespace HarmonyLib
 #pragma warning disable CS1591
 		[Obsolete("This overload only exists for runtime backwards compatibility and will be removed in Harmony 3. Use MethodDelegate(string, object, bool, Type[]) instead")]
 		[EditorBrowsable(EditorBrowsableState.Never)]
-		public static DelegateType MethodDelegate<DelegateType>(string typeColonName, object instance, bool virtualCall) where DelegateType : Delegate
+		public static DelegateType MethodDelegate<DelegateType>(string typeColonName, object? instance, bool virtualCall) where DelegateType : Delegate
 			 => MethodDelegate<DelegateType>(typeColonName, instance, virtualCall, null);
 #pragma warning restore CS1591
 
@@ -1976,7 +1982,7 @@ namespace HarmonyLib
 		/// </para>
 		/// </remarks>
 		///
-		public static DelegateType MethodDelegate<DelegateType>(string typeColonName, object instance = null, bool virtualCall = true, Type[] delegateArgs = null) where DelegateType : Delegate
+		public static DelegateType MethodDelegate<DelegateType>(string typeColonName, object? instance = null, bool virtualCall = true, Type[]? delegateArgs = null) where DelegateType : Delegate
 			=> MethodDelegate<DelegateType>(DeclaredMethod(typeColonName), instance, virtualCall, delegateArgs);
 
 		/// <summary>Creates a delegate for a given delegate definition, attributed with [<see cref="HarmonyLib.HarmonyDelegate"/>]</summary>
@@ -1994,7 +2000,7 @@ namespace HarmonyLib
 		/// and the given <paramref name="instance"/> (for closed instance delegates).
 		/// </remarks>
 		///
-		public static DelegateType HarmonyDelegate<DelegateType>(object instance = null) where DelegateType : Delegate
+		public static DelegateType HarmonyDelegate<DelegateType>(object? instance = null) where DelegateType : Delegate
 		{
 			var harmonyMethod = HarmonyMethodExtensions.GetMergedFromType(typeof(DelegateType));
 			harmonyMethod.methodType ??= MethodType.Normal;
@@ -2011,7 +2017,7 @@ namespace HarmonyLib
 		/// <returns>A delegate that invokes the matched constructor</returns>
 		/// <remarks>This overload calls <see cref="DeclaredConstructor(Type, Type[], bool)"/> and then <see cref="ConstructorDelegate{DelegateType}(ConstructorInfo)"/></remarks>
 		///
-		public static DelegateType ConstructorDelegate<DelegateType>(Type type, Type[] parameters = null) where DelegateType : Delegate
+		public static DelegateType ConstructorDelegate<DelegateType>(Type type, Type[]? parameters = null) where DelegateType : Delegate
 			=> ConstructorDelegate<DelegateType>(DeclaredConstructor(type, parameters));
 
 		/// <summary>Creates a delegate that invokes a given constructor</summary>
@@ -2220,7 +2226,7 @@ namespace HarmonyLib
 		/// <param name="type">The class/type</param>
 		/// <returns>The default value</returns>
 		///
-		public static object GetDefaultValue(Type type)
+		public static object? GetDefaultValue(Type? type)
 		{
 			if (type is null)
 			{
@@ -2233,6 +2239,8 @@ namespace HarmonyLib
 				return Activator.CreateInstance(type);
 			return null;
 		}
+
+#nullable restore annotations
 
 		/// <summary>Creates an (possibly uninitialized) instance of a given type</summary>
 		/// <param name="type">The class/type</param>

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
+#nullable enable annotations
+
 namespace HarmonyLib
 {
 
@@ -10,19 +12,19 @@ namespace HarmonyLib
 	/// 
 	public class HarmonyMethod
 	{
-		/// <summary>The original method</summary>
+		/// <summary>The patch method, or null until one is assigned</summary>
 		/// 
-		public MethodInfo method; // need to be called 'method'
+		public MethodInfo? method; // need to be called 'method'
 
 		/// <summary>For an Infix, the method call inside the outer method that the patch applies to, see <see cref="InnerMethod"/></summary>
 		/// 
-		public InnerMethod innerMethod;
+		public InnerMethod? innerMethod;
 
 		/// <summary>For an Infix, the operation inside the outer method that the patch applies to (a call, a property or field access, a construction or a literal), see <see cref="InnerTarget"/></summary>
 		/// <remarks>If <see cref="innerMethod"/> or a <see cref="HarmonyInfix"/> annotation defines a target too, all of them must define the same operation and the same positions.
 		/// Otherwise patching throws an ArgumentException</remarks>
 		/// 
-		public InnerTarget innerTarget;
+		public InnerTarget? innerTarget;
 
 		/// <summary>For an Infix, the method body in which Harmony searches for the target (null means the declared method), see <see cref="HarmonyInfix.OuterBody"/></summary>
 		/// 
@@ -30,15 +32,15 @@ namespace HarmonyLib
 
 		/// <summary>Patch Category</summary>
 		/// 
-		public string category = null;
+		public string? category = null;
 
 		/// <summary>Class/type declaring this patch</summary>
 		/// 
-		public Type declaringType;
+		public Type? declaringType;
 
 		/// <summary>Patch method name</summary>
 		/// 
-		public string methodName;
+		public string? methodName;
 
 		/// <summary>Optional patch <see cref="MethodType"/></summary>
 		/// 
@@ -46,7 +48,7 @@ namespace HarmonyLib
 
 		/// <summary>Array of argument types of the patch method</summary>
 		/// 
-		public Type[] argumentTypes;
+		public Type[]? argumentTypes;
 
 		/// <summary><see cref="Priority"/> of the patch</summary>
 		/// 
@@ -54,11 +56,11 @@ namespace HarmonyLib
 
 		/// <summary>Install this patch before patches with these Harmony IDs</summary>
 		/// 
-		public string[] before;
+		public string[]? before;
 
 		/// <summary>Install this patch after patches with these Harmony IDs</summary>
 		/// 
-		public string[] after;
+		public string[]? after;
 
 		/// <summary>Reverse patch type, see <see cref="HarmonyReversePatchType"/></summary>
 		/// 
@@ -119,7 +121,7 @@ namespace HarmonyLib
 		/// <param name="after">A list of harmony IDs that should come before this patch</param>
 		/// <param name="debug">Set to true to generate debug output</param>
 		///
-		public HarmonyMethod(MethodInfo method, int priority = -1, string[] before = null, string[] after = null, bool? debug = null)
+		public HarmonyMethod(MethodInfo method, int priority = -1, string[]? before = null, string[]? after = null, bool? debug = null)
 		{
 			if (method is null)
 				throw new ArgumentNullException(nameof(method));
@@ -137,7 +139,7 @@ namespace HarmonyLib
 		/// <param name="after">A list of harmony IDs that should come before this patch</param>
 		/// <param name="debug">Set to true to generate debug output</param>
 		///
-		public HarmonyMethod(Delegate @delegate, int priority = -1, string[] before = null, string[] after = null, bool? debug = null)
+		public HarmonyMethod(Delegate @delegate, int priority = -1, string[]? before = null, string[]? after = null, bool? debug = null)
 			: this(@delegate.Method, priority, before, after, debug)
 		{ }
 
@@ -146,7 +148,7 @@ namespace HarmonyLib
 		/// <param name="methodName">The patch method name</param>
 		/// <param name="argumentTypes">The optional argument types of the patch method (for overloaded methods)</param>
 		///
-		public HarmonyMethod(Type methodType, string methodName, Type[] argumentTypes = null)
+		public HarmonyMethod(Type methodType, string methodName, Type[]? argumentTypes = null)
 		{
 			var result = AccessTools.Method(methodType, methodName, argumentTypes);
 			if (result is null)
@@ -168,7 +170,7 @@ namespace HarmonyLib
 		/// <param name="attributes">The list of <see cref="HarmonyMethod"/> to merge</param>
 		/// <returns>The merged <see cref="HarmonyMethod"/></returns>
 		///
-		public static HarmonyMethod Merge(List<HarmonyMethod> attributes)
+		public static HarmonyMethod Merge(List<HarmonyMethod>? attributes)
 		{
 			var result = new HarmonyMethod();
 			if (attributes is null || attributes.Count == 0)
@@ -280,7 +282,7 @@ namespace HarmonyLib
 		/// <param name="detail">The detail <see cref="HarmonyMethod"/></param>
 		/// <returns>A new, merged <see cref="HarmonyMethod"/></returns>
 		///
-		public static HarmonyMethod Merge(this HarmonyMethod master, HarmonyMethod detail)
+		public static HarmonyMethod Merge(this HarmonyMethod master, HarmonyMethod? detail)
 		{
 			if (detail is null)
 				return master;

@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 
+#nullable enable annotations
+
 namespace HarmonyLib
 {
 	/// <summary>A group of patches</summary>
@@ -63,7 +65,7 @@ namespace HarmonyLib
 		/// <param name="innerprefixes">An array of inner prefixes as <see cref="Patch"/></param>
 		/// <param name="innerpostfixes">An array of inner postfixes as <see cref="Patch"/></param>
 		///
-		public Patches(Patch[] prefixes, Patch[] postfixes, Patch[] transpilers, Patch[] finalizers, Patch[] innerprefixes, Patch[] innerpostfixes)
+		public Patches(Patch[]? prefixes, Patch[]? postfixes, Patch[]? transpilers, Patch[]? finalizers, Patch[]? innerprefixes, Patch[]? innerpostfixes)
 			: this(prefixes, postfixes, transpilers, finalizers, innerprefixes, innerpostfixes, []) { }
 
 		/// <summary>Creates a group of patches</summary>
@@ -75,7 +77,7 @@ namespace HarmonyLib
 		/// <param name="innerpostfixes">An array of inner postfixes as <see cref="Patch"/></param>
 		/// <param name="innerfinalizers">An array of inner finalizers as <see cref="Patch"/></param>
 		/// 
-		public Patches(Patch[] prefixes, Patch[] postfixes, Patch[] transpilers, Patch[] finalizers, Patch[] innerprefixes, Patch[] innerpostfixes, Patch[] innerfinalizers)
+		public Patches(Patch[]? prefixes, Patch[]? postfixes, Patch[]? transpilers, Patch[]? finalizers, Patch[]? innerprefixes, Patch[]? innerpostfixes, Patch[]? innerfinalizers)
 		{
 			prefixes ??= [];
 			postfixes ??= [];

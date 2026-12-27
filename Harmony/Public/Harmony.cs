@@ -6,6 +6,8 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
+#nullable enable annotations
+
 namespace HarmonyLib
 {
 	/// <summary>The Harmony instance is the main entry to Harmony. After creating one with an unique identifier, it is used to patch and query the current application domain</summary>
@@ -207,7 +209,7 @@ namespace HarmonyLib
 		/// <returns>The replacement method that was created to patch the original method</returns>
 		/// <remarks>If a runtime host installs the method through a generic definition with its <see cref="MethodBodyPatching"/> installer, there is no replacement method. You then get the original that you passed, or null for a constructor</remarks>
 		///
-		public MethodInfo Patch(MethodBase original, HarmonyMethod prefix = null, HarmonyMethod postfix = null, HarmonyMethod transpiler = null, HarmonyMethod finalizer = null/*, HarmonyMethod infix = null*/)
+		public MethodInfo? Patch(MethodBase original, HarmonyMethod? prefix = null, HarmonyMethod? postfix = null, HarmonyMethod? transpiler = null, HarmonyMethod? finalizer = null/*, HarmonyMethod infix = null*/)
 		{
 			var processor = CreateProcessor(original);
 			_ = processor.AddPrefix(prefix);
@@ -224,13 +226,13 @@ namespace HarmonyLib
 		/// <param name="transpiler">An optional transpiler as method that will be applied during the process</param>
 		/// <returns>The replacement method that was created to patch the stub method</returns>
 		///
-		public static MethodInfo ReversePatch(MethodBase original, HarmonyMethod standin, MethodInfo transpiler = null) => PatchFunctions.ReversePatch(standin, original, transpiler);
+		public static MethodInfo ReversePatch(MethodBase original, HarmonyMethod standin, MethodInfo? transpiler = null) => PatchFunctions.ReversePatch(standin, original, transpiler);
 
 		/// <summary>Unpatches methods by patching them with zero patches. Fully unpatching is not supported. Be careful, unpatching is global</summary>
 		/// <param name="harmonyID">The optional Harmony ID to restrict unpatching to a specific Harmony instance</param>
 		/// <remarks>This method could be static if it wasn't for the fact that unpatching creates a new replacement method that contains your harmony ID</remarks>
 		///
-		public void UnpatchAll(string harmonyID = null)
+		public void UnpatchAll(string? harmonyID = null)
 		{
 			var originals = GetAllPatchedMethods().ToList(); // keep as is to avoid "Collection was modified"
 			foreach (var original in originals)
@@ -296,9 +298,9 @@ namespace HarmonyLib
 
 		/// <summary>Gets patch information for a given original method</summary>
 		/// <param name="method">The original method/constructor</param>
-		/// <returns>The patch information as <see cref="Patches"/></returns>
+		/// <returns>The patch information, or null if Harmony has no patch information for the method</returns>
 		///
-		public static Patches GetPatchInfo(MethodBase method) => PatchProcessor.GetPatchInfo(method);
+		public static Patches? GetPatchInfo(MethodBase method) => PatchProcessor.GetPatchInfo(method);
 
 		/// <summary>Gets the methods this instance has patched</summary>
 		/// <returns>An enumeration of original methods/constructors</returns>
@@ -328,7 +330,7 @@ namespace HarmonyLib
 		/// <param name="frame">The <see cref="StackFrame"/></param>
 		/// <returns>For normal frames, <c>frame.GetMethod()</c> is returned. For frames containing patched methods, the replacement method is returned or <c>null</c> if no method can be found</returns>
 		///
-		public static MethodBase GetMethodFromStackframe(StackFrame frame)
+		public static MethodBase? GetMethodFromStackframe(StackFrame frame)
 		{
 			if (frame == null) throw new ArgumentNullException(nameof(frame));
 			return HarmonySharedState.GetStackFrameMethod(frame, useReplacement: true);
@@ -337,7 +339,7 @@ namespace HarmonyLib
 		/// <summary>Gets the original method from the stackframe and uses original if method is a dynamic replacement</summary>
 		/// <param name="frame">The <see cref="StackFrame"/></param>
 		/// <returns>The original method from that stackframe</returns>
-		public static MethodBase GetOriginalMethodFromStackframe(StackFrame frame)
+		public static MethodBase? GetOriginalMethodFromStackframe(StackFrame frame)
 		{
 			if (frame == null) throw new ArgumentNullException(nameof(frame));
 			return HarmonySharedState.GetStackFrameMethod(frame, useReplacement: false);
@@ -349,6 +351,8 @@ namespace HarmonyLib
 		///
 		public static Dictionary<string, Version> VersionInfo(out Version currentVersion)
 			=> PatchProcessor.VersionInfo(out currentVersion);
+
+#nullable restore annotations
 
 		/// <summary>Sets a MonoMod switch value (e.g., "DMDDebug", "DMDDumpTo")</summary>
 		/// <param name="name">The switch name</param>

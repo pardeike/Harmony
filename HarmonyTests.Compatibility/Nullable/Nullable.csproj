@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup Condition="'$(CheckWarnings)' == 'true'">
+    <DefineConstants>$(DefineConstants);CHECK_WARNINGS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="0Harmony" HintPath="$(CURRENT_HARMONY)" />
+  </ItemGroup>
+</Project>
