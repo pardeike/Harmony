@@ -95,6 +95,18 @@ public static unsafe void LogBytes(long ptr, int len)
 // Same as Log(string str) but logs a hex dump and MD5 hash.
 ```
 
+#### Receiving messages in your own logger
+
+If you write a mod loader, you may want patch errors in the same log as the rest of the game. With `FileLog.Subscribe` you get the exception, the Harmony ID and the original method when Harmony knows it. Your code still gets the exception from the patch call.
+
+[!code-csharp[diagnostics](../examples/utilities.cs?name=diagnostics)]
+
+This example listens only while `PatchAll` runs. Keep the subscription for as long as you need it and dispose it when you unload your mod. It receives messages from all users of the same Harmony assembly.
+
+Choose `Info` to include calls to `FileLog.Log`. The default, `Debug`, also includes buffered lines when Harmony adds them and calls to `FileLog.Debug` when `Harmony.DEBUG` is on. The file settings still control the file. A subscription works even if you disable the file with `HARMONY_NO_LOG`.
+
+Harmony calls your logger on the thread that reports the message. Several threads can call it at once. Keep it short and avoid waiting for another patch. If your logger throws, Harmony continues with the next logger. Messages you write inside the callback on that thread still go to the file as usual, but do not trigger another callback.
+
 #### Environment variables
 
 See [Controlling FileLog with Environment Variables](basics.md#controlling-filelog-with-environment-variables) for `HARMONY_DEBUG`, `HARMONY_NO_LOG` and `HARMONY_LOG_FILE`. `HARMONY_VALIDATE_STACK` is explained under [stack depth](patching-transpiler-codes.md#stack-depth).

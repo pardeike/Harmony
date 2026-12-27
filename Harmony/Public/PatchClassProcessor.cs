@@ -72,6 +72,17 @@ namespace HarmonyLib
 		///
 		public List<MethodInfo> Patch()
 		{
+			MethodBase lastOriginal = null;
+			try { return ApplyPatches(ref lastOriginal); }
+			catch (Exception error)
+			{
+				HarmonyDiagnostic.Send(HarmonyLogLevel.Error, "Could not apply patch class", lastOriginal, instance?.Id, error);
+				throw;
+			}
+		}
+
+		List<MethodInfo> ApplyPatches(ref MethodBase lastOriginal)
+		{
 			Exception exception = null;
 
 			var mainPrepareResult = RunMethod<HarmonyPrepare, bool>(true, false);
@@ -83,7 +94,6 @@ namespace HarmonyLib
 			}
 
 			var replacements = new List<MethodInfo>();
-			MethodBase lastOriginal = null;
 			try
 			{
 				var originals = GetBulkMethods();

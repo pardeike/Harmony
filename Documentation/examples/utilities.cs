@@ -5,6 +5,19 @@ namespace Utilities
 
 	class Example
 	{
+		// <diagnostics>
+		static void PatchGame(Harmony harmony)
+		{
+			using var subscription = FileLog.Subscribe(entry =>
+			{
+				Console.Error.WriteLine($"{entry.Owner} could not patch {entry.Original}");
+				Console.Error.WriteLine(entry.Exception);
+			}, HarmonyLogLevel.Error);
+
+			harmony.PatchAll(typeof(Example).Assembly);
+		}
+		// </diagnostics>
+
 		// <constructor>
 		class Item
 		{

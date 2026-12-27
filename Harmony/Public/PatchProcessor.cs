@@ -203,6 +203,16 @@ namespace HarmonyLib
 		///
 		public MethodInfo? Patch()
 		{
+			try { return ApplyPatches(); }
+			catch (Exception error)
+			{
+				HarmonyDiagnostic.Send(HarmonyLogLevel.Error, "Could not apply patches", original, instance?.Id, error);
+				throw;
+			}
+		}
+
+		MethodInfo? ApplyPatches()
+		{
 			if (original is null)
 				throw new NullReferenceException($"Null method for {instance.Id}");
 

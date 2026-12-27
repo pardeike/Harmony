@@ -20,6 +20,22 @@ namespace HarmonyLib
 #else
 		private static readonly object fileLock = new();
 #endif
+		/// <summary>Receives log messages and patch failures on the thread that reports them</summary>
+		/// <param name="listener">The method to call for each message</param>
+		/// <param name="minimum">The lowest severity to receive</param>
+		/// <returns>A subscription that stops future deliveries when you dispose it</returns>
+		/// <remarks>Harmony ignores exceptions from the listener and skips nested messages on the same thread.
+		/// A delivery already in progress can finish after you dispose the subscription</remarks>
+		///
+		public static IDisposable Subscribe(Action<HarmonyDiagnostic> listener, HarmonyLogLevel minimum = HarmonyLogLevel.Debug)
+		{
+			if (listener is null) throw new ArgumentNullException(nameof(listener));
+			if (minimum < HarmonyLogLevel.Debug || minimum > HarmonyLogLevel.Error) throw new ArgumentOutOfRangeException(nameof(minimum));
+			var subscription = new HarmonyDiagnostic.Subscription(listener, minimum);
+			subscription.Add();
+			return subscription;
+		}
+
 		private static bool _logPathInited;
 		private static string _logPath;
 
@@ -96,6 +112,7 @@ namespace HarmonyLib
 			{
 				buffer.Add(IndentString() + str);
 			}
+			HarmonyDiagnostic.Send(HarmonyLogLevel.Debug, str);
 		}
 
 		/// <summary>Logs a list of string in a buffered way. Use this method only if you are sure that FlushBuffer will be called
@@ -104,10 +121,14 @@ namespace HarmonyLib
 		///
 		public static void LogBuffered(List<string> strings)
 		{
+			string[] snapshot;
 			lock (fileLock)
 			{
+				snapshot = HarmonyDiagnostic.HasListeners ? strings?.ToArray() : null;
 				buffer.AddRange(strings);
 			}
+			if (snapshot != null)
+				foreach (var line in snapshot) HarmonyDiagnostic.Send(HarmonyLogLevel.Debug, line);
 		}
 
 		/// <summary>Returns the log buffer and optionally empties it</summary>
@@ -171,8 +192,11 @@ namespace HarmonyLib
 		/// <summary>Logs a string directly to disk to avoid losing information in case of a crash</summary>
 		/// <param name="str">The string to log.</param>
 		/// 
-		public static void Log(string str)
+		public static void Log(string str) => Write(str, HarmonyLogLevel.Info);
+
+		static void Write(string str, HarmonyLogLevel level)
 		{
+			HarmonyDiagnostic.Send(level, str);
 			lock (fileLock)
 			{
 				if (LogWriter is not null)
@@ -332,7 +356,7 @@ namespace HarmonyLib
 		///
 		public static void Debug(string str)
 		{
-			if (Harmony.DEBUG) Log(str);
+			if (Harmony.DEBUG) Write(str, HarmonyLogLevel.Debug);
 		}
 
 		/// <summary>Resets and deletes the log</summary>
