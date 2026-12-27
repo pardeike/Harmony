@@ -755,6 +755,63 @@ Class SymbolExtensions  <a class="header-action link-secondary" title="View sour
 
 
 
+  <a id="HarmonyLib_SymbolExtensions_GetPropertyInfoFor_" data-uid="HarmonyLib.SymbolExtensions.GetPropertyInfoFor*"></a>
+
+  <h3 id="HarmonyLib_SymbolExtensions_GetPropertyInfoFor__2_System_Linq_Expressions_Expression_System_Func___0___1___" data-uid="HarmonyLib.SymbolExtensions.GetPropertyInfoFor``2(System.Linq.Expressions.Expression{System.Func{``0,``1}})">
+  GetPropertyInfoFor&lt;T, TResult&gt;(Expression&lt;Func&lt;T, TResult&gt;&gt;)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/SymbolExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the property or indexer read by a lambda</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static PropertyInfo GetPropertyInfoFor&lt;T, TResult&gt;(Expression&lt;Func&lt;T, TResult&gt;&gt; expression)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>expression</code> <span class="xref">Expression</span>&lt;<span class="xref">Func</span>&lt;T, TResult&gt;&gt;</dt>
+    <dd><p>The lambda that selects the property or indexer</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">PropertyInfo</span></dt>
+    <dd><p>The selected property</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>T</code></dt>
+    <dd><p>The lambda parameter type</p>
+</dd>
+    <dt><code>TResult</code></dt>
+    <dd><p>The result type</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><span class="xref">ArgumentNullException</span></dt>
+    <dd><p>The expression is null</p>
+</dd>
+    <dt><span class="xref">ArgumentException</span></dt>
+    <dd><p>The expression does not read a property or indexer.</p>
+</dd>
+  </dl>
+
+
+
   <a id="HarmonyLib_SymbolExtensions_GetPropertyInfo_" data-uid="HarmonyLib.SymbolExtensions.GetPropertyInfo*"></a>
 
   <h3 id="HarmonyLib_SymbolExtensions_GetPropertyInfo__1_System_Linq_Expressions_Expression_System_Func___0___" data-uid="HarmonyLib.SymbolExtensions.GetPropertyInfo``1(System.Linq.Expressions.Expression{System.Func{``0}})">
@@ -816,12 +873,13 @@ Class SymbolExtensions  <a class="header-action link-secondary" title="View sour
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/SymbolExtensions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Returns the property or indexer read by a lambda</p>
+  <div class="markdown level1 summary"><p>Returns the property or indexer for a mod compiled with Harmony 3.0.0-rc.12</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static PropertyInfo GetPropertyInfo&lt;T, TResult&gt;(Expression&lt;Func&lt;T, TResult&gt;&gt; expression)</code></pre>
+    <pre><code class="lang-csharp hljs">[Obsolete(&quot;Use GetPropertyInfoFor&lt;T, TResult&gt;(expression) or cast the expression to LambdaExpression to call GetPropertyInfo on earlier versions.&quot;, true)]
+public static PropertyInfo GetPropertyInfo&lt;T, TResult&gt;(Expression&lt;Func&lt;T, TResult&gt;&gt; expression)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -853,16 +911,10 @@ Class SymbolExtensions  <a class="header-action link-secondary" title="View sour
 
 
 
+  <h4 class="section" id="HarmonyLib_SymbolExtensions_GetPropertyInfo__2_System_Linq_Expressions_Expression_System_Func___0___1____remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>In rc.12 the compiler could silently select this overload when you recompiled an existing mod</p>
+</div>
 
-  <h4 class="section">Exceptions</h4>
-  <dl class="parameters">
-    <dt><span class="xref">ArgumentNullException</span></dt>
-    <dd><p>The expression is null</p>
-</dd>
-    <dt><span class="xref">ArgumentException</span></dt>
-    <dd><p>The expression does not read a property or indexer.</p>
-</dd>
-  </dl>
 
 
 

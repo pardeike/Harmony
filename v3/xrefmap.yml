@@ -9249,6 +9249,51 @@ references:
   fullName.vb: HarmonyLib.HarmonyInfix.New(Object)
   nameWithType: HarmonyInfix.HarmonyInfix(object)
   nameWithType.vb: HarmonyInfix.New(Object)
+- uid: HarmonyLib.HarmonyInfix.#ctor(System.String,HarmonyLib.InnerTargetKind,System.Type[])
+  name: HarmonyInfix(string, InnerTargetKind, params Type[])
+  href: api/HarmonyLib.HarmonyInfix.html#HarmonyLib_HarmonyInfix__ctor_System_String_HarmonyLib_InnerTargetKind_System_Type___
+  commentId: M:HarmonyLib.HarmonyInfix.#ctor(System.String,HarmonyLib.InnerTargetKind,System.Type[])
+  name.vb: New(String, InnerTargetKind, ParamArray Type())
+  fullName: HarmonyLib.HarmonyInfix.HarmonyInfix(string, HarmonyLib.InnerTargetKind, params System.Type[])
+  fullName.vb: HarmonyLib.HarmonyInfix.New(String, HarmonyLib.InnerTargetKind, ParamArray System.Type())
+  nameWithType: HarmonyInfix.HarmonyInfix(string, InnerTargetKind, params Type[])
+  nameWithType.vb: HarmonyInfix.New(String, InnerTargetKind, ParamArray Type())
+- uid: HarmonyLib.HarmonyInfix.#ctor(System.String,System.String)
+  name: HarmonyInfix(string, string)
+  href: api/HarmonyLib.HarmonyInfix.html#HarmonyLib_HarmonyInfix__ctor_System_String_System_String_
+  commentId: M:HarmonyLib.HarmonyInfix.#ctor(System.String,System.String)
+  name.vb: New(String, String)
+  fullName: HarmonyLib.HarmonyInfix.HarmonyInfix(string, string)
+  fullName.vb: HarmonyLib.HarmonyInfix.New(String, String)
+  nameWithType: HarmonyInfix.HarmonyInfix(string, string)
+  nameWithType.vb: HarmonyInfix.New(String, String)
+- uid: HarmonyLib.HarmonyInfix.#ctor(System.String,System.String,HarmonyLib.InnerTargetKind,System.Type[])
+  name: HarmonyInfix(string, string, InnerTargetKind, params Type[])
+  href: api/HarmonyLib.HarmonyInfix.html#HarmonyLib_HarmonyInfix__ctor_System_String_System_String_HarmonyLib_InnerTargetKind_System_Type___
+  commentId: M:HarmonyLib.HarmonyInfix.#ctor(System.String,System.String,HarmonyLib.InnerTargetKind,System.Type[])
+  name.vb: New(String, String, InnerTargetKind, ParamArray Type())
+  fullName: HarmonyLib.HarmonyInfix.HarmonyInfix(string, string, HarmonyLib.InnerTargetKind, params System.Type[])
+  fullName.vb: HarmonyLib.HarmonyInfix.New(String, String, HarmonyLib.InnerTargetKind, ParamArray System.Type())
+  nameWithType: HarmonyInfix.HarmonyInfix(string, string, InnerTargetKind, params Type[])
+  nameWithType.vb: HarmonyInfix.New(String, String, InnerTargetKind, ParamArray Type())
+- uid: HarmonyLib.HarmonyInfix.#ctor(System.String,System.String,System.Type[])
+  name: HarmonyInfix(string, string, params Type[])
+  href: api/HarmonyLib.HarmonyInfix.html#HarmonyLib_HarmonyInfix__ctor_System_String_System_String_System_Type___
+  commentId: M:HarmonyLib.HarmonyInfix.#ctor(System.String,System.String,System.Type[])
+  name.vb: New(String, String, ParamArray Type())
+  fullName: HarmonyLib.HarmonyInfix.HarmonyInfix(string, string, params System.Type[])
+  fullName.vb: HarmonyLib.HarmonyInfix.New(String, String, ParamArray System.Type())
+  nameWithType: HarmonyInfix.HarmonyInfix(string, string, params Type[])
+  nameWithType.vb: HarmonyInfix.New(String, String, ParamArray Type())
+- uid: HarmonyLib.HarmonyInfix.#ctor(System.String,System.String,System.Type[],HarmonyLib.ArgumentType[])
+  name: HarmonyInfix(string, string, Type[], ArgumentType[])
+  href: api/HarmonyLib.HarmonyInfix.html#HarmonyLib_HarmonyInfix__ctor_System_String_System_String_System_Type___HarmonyLib_ArgumentType___
+  commentId: M:HarmonyLib.HarmonyInfix.#ctor(System.String,System.String,System.Type[],HarmonyLib.ArgumentType[])
+  name.vb: New(String, String, Type(), ArgumentType())
+  fullName: HarmonyLib.HarmonyInfix.HarmonyInfix(string, string, System.Type[], HarmonyLib.ArgumentType[])
+  fullName.vb: HarmonyLib.HarmonyInfix.New(String, String, System.Type(), HarmonyLib.ArgumentType())
+  nameWithType: HarmonyInfix.HarmonyInfix(string, string, Type[], ArgumentType[])
+  nameWithType.vb: HarmonyInfix.New(String, String, Type(), ArgumentType())
 - uid: HarmonyLib.HarmonyInfix.#ctor(System.Type,HarmonyLib.InnerTargetKind,System.Type[])
   name: HarmonyInfix(Type, InnerTargetKind, params Type[])
   href: api/HarmonyLib.HarmonyInfix.html#HarmonyLib_HarmonyInfix__ctor_System_Type_HarmonyLib_InnerTargetKind_System_Type___
@@ -12474,6 +12519,21 @@ references:
   commentId: Overload:HarmonyLib.SymbolExtensions.GetPropertyInfo
   fullName: HarmonyLib.SymbolExtensions.GetPropertyInfo
   nameWithType: SymbolExtensions.GetPropertyInfo
+- uid: HarmonyLib.SymbolExtensions.GetPropertyInfoFor*
+  name: GetPropertyInfoFor
+  href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetPropertyInfoFor_
+  commentId: Overload:HarmonyLib.SymbolExtensions.GetPropertyInfoFor
+  fullName: HarmonyLib.SymbolExtensions.GetPropertyInfoFor
+  nameWithType: SymbolExtensions.GetPropertyInfoFor
+- uid: HarmonyLib.SymbolExtensions.GetPropertyInfoFor``2(System.Linq.Expressions.Expression{System.Func{``0,``1}})
+  name: GetPropertyInfoFor<T, TResult>(Expression<Func<T, TResult>>)
+  href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetPropertyInfoFor__2_System_Linq_Expressions_Expression_System_Func___0___1___
+  commentId: M:HarmonyLib.SymbolExtensions.GetPropertyInfoFor``2(System.Linq.Expressions.Expression{System.Func{``0,``1}})
+  name.vb: GetPropertyInfoFor(Of T, TResult)(Expression(Of Func(Of T, TResult)))
+  fullName: HarmonyLib.SymbolExtensions.GetPropertyInfoFor<T, TResult>(System.Linq.Expressions.Expression<System.Func<T, TResult>>)
+  fullName.vb: HarmonyLib.SymbolExtensions.GetPropertyInfoFor(Of T, TResult)(System.Linq.Expressions.Expression(Of System.Func(Of T, TResult)))
+  nameWithType: SymbolExtensions.GetPropertyInfoFor<T, TResult>(Expression<Func<T, TResult>>)
+  nameWithType.vb: SymbolExtensions.GetPropertyInfoFor(Of T, TResult)(Expression(Of Func(Of T, TResult)))
 - uid: HarmonyLib.SymbolExtensions.GetPropertyInfo``1(System.Linq.Expressions.Expression{System.Func{``0}})
   name: GetPropertyInfo<T>(Expression<Func<T>>)
   href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetPropertyInfo__1_System_Linq_Expressions_Expression_System_Func___0___

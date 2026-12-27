@@ -196,6 +196,22 @@ postfix: False, False
 <p>An Infix patch method must be static and non-generic, and its class must be non-generic too. Dynamic patch methods and patch factories are not supported.</p>
 <div id="exact-targets-and-generic-families"></div>
 <p>If the inner method is generic, you can select one construction of it or the whole family. See <a href="patching-infix-limits.html#exact-targets-and-generic-families">exact targets and generic families</a>.</p>
+<h3 id="when-you-only-know-the-type-name">When you only know the type name</h3>
+<p>Suppose you can call <code>Outer.Run</code>, but you cannot write <code>typeof(Helper)</code> in your mod. If you know the full name of the type, you can use it in place of <code>typeof(Helper)</code>.</p>
+<pre><code class="lang-csharp" name="by-name">[HarmonyPatch(typeof(Outer), nameof(Outer.Run))]
+static class EmptyNamePatch
+{
+    [HarmonyInfix(&quot;Patching_Infix.Helper&quot;, &quot;Decide&quot;)]
+    static void Prefix(ref string __0)
+    {
+        if (__0 == &quot;&quot;) __0 = &quot;Guest&quot;;
+    }
+}
+</code></pre>
+<p>Now <code>Outer.Run(&quot;&quot;, 1)</code> returns <code>true</code> because <code>Decide</code> receives <code>&quot;Guest&quot;</code>. A direct call to <code>Helper.Decide(&quot;&quot;)</code> still returns <code>false</code>. If the caller passes a local variable by value, changing <code>__0</code> changes the argument for this call. The local keeps its value.</p>
+<p>Use the full name, including the namespace. For a nested type, write <code>Game.Outer+Inner</code>. Harmony looks for the type in the loaded assemblies after <code>Prepare</code> accepts the patch. If the type is missing or more than one type has that name, Harmony reports an error. When you need to choose between two types with the same name, pass the <code>Type</code> or select the member yourself.</p>
+<p>You can also use the type name for properties, fields and constructors. A single string such as <code>[HarmonyInfix(&quot;Guest&quot;)]</code> still selects a string literal.</p>
+<p>The compiler cannot tell whether <code>[HarmonyInfix(null, &quot;Read&quot;)]</code> means a <code>Type</code> or a <code>string</code>. If you cast <code>null</code> to either type, Harmony rejects the patch.</p>
 <h3 id="choosing-between-several-matches">Choosing between several matches</h3>
 <p>A method can contain the same call several times. Each of them is a match. Without <code>Positions</code>, your patch applies to all matches. With <code>Positions</code>, you choose:</p>
 <ul>

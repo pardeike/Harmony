@@ -179,6 +179,204 @@ public sealed class HarmonyInfix : HarmonyAttribute</code></pre>
 
   <a id="HarmonyLib_HarmonyInfix__ctor_" data-uid="HarmonyLib.HarmonyInfix.#ctor*"></a>
 
+  <h3 id="HarmonyLib_HarmonyInfix__ctor_System_String_HarmonyLib_InnerTargetKind_System_Type___" data-uid="HarmonyLib.HarmonyInfix.#ctor(System.String,HarmonyLib.InnerTargetKind,System.Type[])">
+  HarmonyInfix(string, InnerTargetKind, params Type[])
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/Attributes.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Specifies an object construction by type name</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public HarmonyInfix(string typeName, InnerTargetKind kind, params Type[] argumentTypes)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>typeName</code> <span class="xref">string</span></dt>
+    <dd><p>The full type name, including the namespace</p>
+</dd>
+    <dt><code>kind</code> <a class="xref" href="HarmonyLib.InnerTargetKind.html">InnerTargetKind</a></dt>
+    <dd><p>Use <a class="xref" href="HarmonyLib.InnerTargetKind.html#HarmonyLib_InnerTargetKind_Constructor">Constructor</a></p>
+</dd>
+    <dt><code>argumentTypes</code> <span class="xref">Type</span>[]</dt>
+    <dd><p>The argument types of the constructor</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="HarmonyLib_HarmonyInfix__ctor_" data-uid="HarmonyLib.HarmonyInfix.#ctor*"></a>
+
+  <h3 id="HarmonyLib_HarmonyInfix__ctor_System_String_System_String_" data-uid="HarmonyLib.HarmonyInfix.#ctor(System.String,System.String)">
+  HarmonyInfix(string, string)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/Attributes.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Specifies a call by the full name of the declaring type and an unambiguous method name</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public HarmonyInfix(string typeName, string methodName)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>typeName</code> <span class="xref">string</span></dt>
+    <dd><p>The full type name, including the namespace</p>
+</dd>
+    <dt><code>methodName</code> <span class="xref">string</span></dt>
+    <dd><p>The name of the called method</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="HarmonyLib_HarmonyInfix__ctor_" data-uid="HarmonyLib.HarmonyInfix.#ctor*"></a>
+
+  <h3 id="HarmonyLib_HarmonyInfix__ctor_System_String_System_String_HarmonyLib_InnerTargetKind_System_Type___" data-uid="HarmonyLib.HarmonyInfix.#ctor(System.String,System.String,HarmonyLib.InnerTargetKind,System.Type[])">
+  HarmonyInfix(string, string, InnerTargetKind, params Type[])
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/Attributes.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Specifies a method call or access to a property or field by type name</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public HarmonyInfix(string typeName, string memberName, InnerTargetKind kind, params Type[] argumentTypes)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>typeName</code> <span class="xref">string</span></dt>
+    <dd><p>The full type name, including the namespace</p>
+</dd>
+    <dt><code>memberName</code> <span class="xref">string</span></dt>
+    <dd><p>The name of the method, property or field</p>
+</dd>
+    <dt><code>kind</code> <a class="xref" href="HarmonyLib.InnerTargetKind.html">InnerTargetKind</a></dt>
+    <dd><p>The operation to patch</p>
+</dd>
+    <dt><code>argumentTypes</code> <span class="xref">Type</span>[]</dt>
+    <dd><p>The method arguments or index types. Leave empty for a field</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="HarmonyLib_HarmonyInfix__ctor_" data-uid="HarmonyLib.HarmonyInfix.#ctor*"></a>
+
+  <h3 id="HarmonyLib_HarmonyInfix__ctor_System_String_System_String_System_Type___" data-uid="HarmonyLib.HarmonyInfix.#ctor(System.String,System.String,System.Type[])">
+  HarmonyInfix(string, string, params Type[])
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/Attributes.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Specifies a call by the full name of the declaring type and the method signature</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public HarmonyInfix(string typeName, string methodName, params Type[] argumentTypes)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>typeName</code> <span class="xref">string</span></dt>
+    <dd><p>The full type name, including the namespace</p>
+</dd>
+    <dt><code>methodName</code> <span class="xref">string</span></dt>
+    <dd><p>The name of the called method</p>
+</dd>
+    <dt><code>argumentTypes</code> <span class="xref">Type</span>[]</dt>
+    <dd><p>The argument types of the overload</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="HarmonyLib_HarmonyInfix__ctor_" data-uid="HarmonyLib.HarmonyInfix.#ctor*"></a>
+
+  <h3 id="HarmonyLib_HarmonyInfix__ctor_System_String_System_String_System_Type___HarmonyLib_ArgumentType___" data-uid="HarmonyLib.HarmonyInfix.#ctor(System.String,System.String,System.Type[],HarmonyLib.ArgumentType[])">
+  HarmonyInfix(string, string, Type[], ArgumentType[])
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/Attributes.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Specifies a call by type name with ref, out or pointer arguments</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public HarmonyInfix(string typeName, string methodName, Type[] argumentTypes, ArgumentType[] argumentVariations)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>typeName</code> <span class="xref">string</span></dt>
+    <dd><p>The full type name, including the namespace</p>
+</dd>
+    <dt><code>methodName</code> <span class="xref">string</span></dt>
+    <dd><p>The name of the called method</p>
+</dd>
+    <dt><code>argumentTypes</code> <span class="xref">Type</span>[]</dt>
+    <dd><p>The argument types of the overload</p>
+</dd>
+    <dt><code>argumentVariations</code> <a class="xref" href="HarmonyLib.ArgumentType.html">ArgumentType</a>[]</dt>
+    <dd><p>One <a class="xref" href="HarmonyLib.ArgumentType.html">ArgumentType</a> per argument</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="HarmonyLib_HarmonyInfix__ctor_" data-uid="HarmonyLib.HarmonyInfix.#ctor*"></a>
+
   <h3 id="HarmonyLib_HarmonyInfix__ctor_System_Type_HarmonyLib_InnerTargetKind_System_Type___" data-uid="HarmonyLib.HarmonyInfix.#ctor(System.Type,HarmonyLib.InnerTargetKind,System.Type[])">
   HarmonyInfix(Type, InnerTargetKind, params Type[])
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/Attributes.cs"><i class="bi bi-code-slash"></i></a>

@@ -1,8 +1,5 @@
-- With `AccessTools.ConstructorDelegate`, you can create a delegate once and call it each time you need a new instance. Thanks to @JWJUN233233 for [#799](https://github.com/pardeike/Harmony/pull/799).
-- `SymbolExtensions` lets you select constructors, properties, indexers and their accessors with lambda expressions. Harmony reads the expression without running your code.
-- Use `FileLog.Subscribe` to send Harmony messages to your own logger. For patch errors, you also get the exception, the patch owner and the original method when available.
-- If you enable nullable reference types, the compiler can now warn you about unchecked reflection lookups and patch results that can be null.
-- `AccessTools.MethodDelegate` could mistake the return type of a delegate for an extra parameter. This broke some open delegates for struct methods. Harmony now reads the parameters from the delegate's `Invoke` method.
+- In rc.12, recompiling a mod could silently change which `GetPropertyInfo` overload it called. Already compiled mods keep working. If you get CS0619 when you recompile, use `GetPropertyInfoFor(selector)` for a lambda with an instance parameter. To keep the call that worked before rc.12, use `GetPropertyInfo((LambdaExpression)selector)`.
+- You can now write `[HarmonyInfix("Namespace.Type", "SomeMethod")]` when you cannot use `typeof`. Harmony looks up the full type name when it applies the patch. A single string still selects a string literal. If you pass an untyped `null` as the declaring type, the compiler now reports an ambiguous call (CS0121).
 
 ### Known issues
 

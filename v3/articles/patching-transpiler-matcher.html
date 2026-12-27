@@ -229,7 +229,9 @@ CodeMatch.SetsProperty(typeof(Character).Property(&quot;Health&quot;))
 }
 </code></pre>
 <p>The numbers in the lambdas select the overloads. The match works for any capacity and any index. Harmony reads the expressions without creating a list or looking up an item.</p>
-<p>Use <code>GetPropertyInfo</code> for the property itself. Both <code>GetPropertyGetter</code> and <code>GetPropertySetter</code> take a lambda that reads the property. They also work with indexers. If the property has no setter, <code>GetPropertySetter</code> throws an <code>ArgumentException</code>.</p>
+<p>For the property itself, use <code>GetPropertyInfo</code> with a lambda that takes no arguments. If your lambda takes the instance as an argument, use <code>GetPropertyInfoFor&lt;T, TResult&gt;</code>.</p>
+<p>If you used <code>GetPropertyInfo&lt;T, TResult&gt;</code> in rc.12, change the name to <code>GetPropertyInfoFor</code> when you recompile. The compiler could select the rc.12 overload even if your code previously called <code>GetPropertyInfo(LambdaExpression)</code>. To keep that earlier call, use <code>GetPropertyInfo((LambdaExpression)expression)</code>. Mods already compiled with rc.12 can still call the original overload.</p>
+<p>Both <code>GetPropertyGetter</code> and <code>GetPropertySetter</code> take a lambda that reads the property. They also work with indexers. If the property has no setter, <code>GetPropertySetter</code> throws an <code>ArgumentException</code>.</p>
 <p>A cast around the expression does not change the selected member. Array access has no indexer property. For a constructor, use a plain <code>new</code> expression without an object or collection initializer. A struct's implicit default value has no constructor to select.</p>
 
 </article>
