@@ -25,4 +25,11 @@ then
 	echo "Nullable warning check failed. See $work/warnings.log" >&2
 	exit 1
 fi
+if "${build[@]}" --no-restore -p:DefineConstants=CHECK_BINDING >"$work/binding.log" 2>&1 ||
+	! grep -q 'error CS0619: .*GetPropertyInfoFor' "$work/binding.log" ||
+	grep 'error ' "$work/binding.log" | grep -v 'error CS0619:' >/dev/null
+then
+	echo "Expected a compiler error for the rc.12 property overload. See $work/binding.log" >&2
+	exit 1
+fi
 echo ok

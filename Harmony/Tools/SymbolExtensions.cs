@@ -88,7 +88,17 @@ namespace HarmonyLib
 		/// <exception cref="ArgumentNullException">The expression is null</exception>
 		/// <exception cref="ArgumentException">The expression does not read a property or indexer.</exception>
 		///
-		public static PropertyInfo GetPropertyInfo<T, TResult>(Expression<Func<T, TResult>> expression) => GetPropertyInfo((LambdaExpression)expression);
+		public static PropertyInfo GetPropertyInfoFor<T, TResult>(Expression<Func<T, TResult>> expression) => GetPropertyInfo((LambdaExpression)expression);
+
+		/// <summary>Returns the property or indexer for a mod compiled with Harmony 3.0.0-rc.12</summary>
+		/// <typeparam name="T">The lambda parameter type</typeparam>
+		/// <typeparam name="TResult">The result type</typeparam>
+		/// <param name="expression">The lambda that selects the property or indexer</param>
+		/// <returns>The selected property</returns>
+		/// <remarks>In rc.12 the compiler could silently select this overload when you recompiled an existing mod</remarks>
+		///
+		[Obsolete("Use GetPropertyInfoFor<T, TResult>(expression) or cast the expression to LambdaExpression to call GetPropertyInfo on earlier versions.", true)]
+		public static PropertyInfo GetPropertyInfo<T, TResult>(Expression<Func<T, TResult>> expression) => GetPropertyInfoFor(expression);
 
 		/// <summary>Returns the property or indexer read by a lambda</summary>
 		/// <param name="expression">The lambda that selects the property or indexer</param>

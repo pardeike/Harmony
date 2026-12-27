@@ -58,7 +58,11 @@ Suppose you want to find where a game creates a list of item names and then read
 
 The numbers in the lambdas select the overloads. The match works for any capacity and any index. Harmony reads the expressions without creating a list or looking up an item.
 
-Use `GetPropertyInfo` for the property itself. Both `GetPropertyGetter` and `GetPropertySetter` take a lambda that reads the property. They also work with indexers. If the property has no setter, `GetPropertySetter` throws an `ArgumentException`.
+For the property itself, use `GetPropertyInfo` with a lambda that takes no arguments. If your lambda takes the instance as an argument, use `GetPropertyInfoFor<T, TResult>`.
+
+If you used `GetPropertyInfo<T, TResult>` in rc.12, change the name to `GetPropertyInfoFor` when you recompile. The compiler could select the rc.12 overload even if your code previously called `GetPropertyInfo(LambdaExpression)`. To keep that earlier call, use `GetPropertyInfo((LambdaExpression)expression)`. Mods already compiled with rc.12 can still call the original overload.
+
+Both `GetPropertyGetter` and `GetPropertySetter` take a lambda that reads the property. They also work with indexers. If the property has no setter, `GetPropertySetter` throws an `ArgumentException`.
 
 A cast around the expression does not change the selected member. Array access has no indexer property. For a constructor, use a plain `new` expression without an object or collection initializer. A struct's implicit default value has no constructor to select.
 

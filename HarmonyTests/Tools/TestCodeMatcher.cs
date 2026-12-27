@@ -203,6 +203,18 @@ namespace HarmonyLibTests.Tools
 		}
 
 		[Test]
+		public void GetPropertyInfo_Rc12BinaryStillWorksButRecompilationRequiresAnExplicitChoice()
+		{
+			var legacy = typeof(SymbolExtensions).GetMethods().Single(m => m.Name == nameof(SymbolExtensions.GetPropertyInfo) && m.GetGenericArguments().Length == 2);
+			Expression<Func<Inventory, int>> selector = items => items[0];
+			var expected = SymbolExtensions.GetPropertyInfo((LambdaExpression)selector);
+			Assert.AreEqual(expected, SymbolExtensions.GetPropertyInfoFor(selector));
+			Assert.AreEqual(expected, legacy.MakeGenericMethod(typeof(Inventory), typeof(int)).Invoke(null, [selector]));
+			var obsolete = (ObsoleteAttribute)Attribute.GetCustomAttribute(legacy, typeof(ObsoleteAttribute));
+			Assert.That(obsolete?.IsError, Is.True, "An unchanged rc.11 caller must not silently switch overloads");
+		}
+
+		[Test]
 		public void Test_SymbolExtensions_GetPropertyInfo_Invalid()
 		{
 			Expression<Action> methodCall = () => CodeMatcherClass.Foo();
@@ -238,7 +250,7 @@ namespace HarmonyLibTests.Tools
 			var getter = property.GetGetMethod();
 			var setter = property.GetSetMethod(true);
 			Inventory inventory = null;
-			Assert.AreEqual(property, SymbolExtensions.GetPropertyInfo<Inventory, object>(i => i[GetSize()]));
+			Assert.AreEqual(property, SymbolExtensions.GetPropertyInfoFor<Inventory, object>(i => i[GetSize()]));
 			Assert.AreEqual(getter, SymbolExtensions.GetPropertyGetter(() => inventory[GetSize()]));
 			Assert.AreEqual(setter, SymbolExtensions.GetPropertySetter<Inventory, int>(i => i[1]));
 			Assert.AreEqual(typeof(Shelf<int>).GetProperty("First").GetGetMethod(), SymbolExtensions.GetPropertyGetter<Inventory, int>(i => i.First));

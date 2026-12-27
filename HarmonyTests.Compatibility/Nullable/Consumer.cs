@@ -1,4 +1,5 @@
 using HarmonyLib;
+using System.Linq.Expressions;
 using System.Reflection;
 
 static class Consumer
@@ -23,6 +24,12 @@ static class Consumer
 		_ = new Harmony("example").CreateProcessor(known).Patch().Name;
 		_ = AccessTools.Constructor(typeof(string)).Name;
 		_ = AccessTools.FindIncludingBaseTypes(typeof(string), t => t.GetMethod("Missing")).Name;
+#endif
+		Expression<Func<string, int>> selector = text => text.Length;
+		_ = SymbolExtensions.GetPropertyInfo((LambdaExpression)selector);
+		_ = SymbolExtensions.GetPropertyInfoFor(selector);
+#if CHECK_BINDING
+		_ = SymbolExtensions.GetPropertyInfo(selector);
 #endif
 	}
 }
