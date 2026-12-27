@@ -110,6 +110,27 @@ public static Type FirstInner(Type type, Func&lt;Type, bool&gt; predicate)
 <p>You don't have to think about binding flags with these methods. They find a member regardless of whether it is public or private, static or not. There is one exception. <code>Constructor</code> searches for instance constructors. If you leave out the parameter types, it looks for a constructor without parameters. To search for a static constructor instead, pass <code>searchForStatic: true</code>. <code>Constructor</code> also searches the base types. Use <code>DeclaredConstructor</code> if you only want the type that you pass.</p>
 <p>One more method needs an explanation. <code>AccessTools.GetOutsideCaller()</code> returns the first visible method on the call stack that is outside of the current Harmony assembly. It compares assemblies, not namespaces. So it does not skip your code just because you use the <code>HarmonyLib</code> namespace. It can also return a method without a declaring type, such as a dynamic method.</p>
 <p>Use <code>GetOutsideCaller()</code> for diagnostics only. The runtime can inline methods and use tail calls, and then the caller you expect is no longer on the stack. The method cannot bring that caller back. It also cannot reliably tell you which assembly contains your patches. If you need that assembly, select it yourself, for example with <code>typeof(MyPatchClass).Assembly</code>.</p>
+<h4 id="calling-a-private-constructor">Calling a private constructor</h4>
+<p>Suppose a game has an <code>Item</code> class with a private constructor. You want to create several items, but you cannot write <code>new Item(&quot;Sword&quot;)</code> in your mod. With <code>AccessTools.ConstructorDelegate</code> you can look up the constructor once and call it as often as you like.</p>
+<pre><code class="lang-csharp" name="constructor">class Item
+{
+    public readonly string Name;
+
+    private Item(string name) =&gt; Name = name;
+}
+
+static readonly Func&lt;string, Item&gt; CreateItem =
+    AccessTools.ConstructorDelegate&lt;Func&lt;string, Item&gt;&gt;(typeof(Item), [typeof(string)]);
+
+void GiveItems()
+{
+    var sword = CreateItem(&quot;Sword&quot;);
+    var shield = CreateItem(&quot;Shield&quot;);
+    Console.WriteLine(sword.Name + &quot; and &quot; + shield.Name); // Sword and Shield
+}
+</code></pre>
+<p>Here, <code>typeof(string)</code> selects the constructor that takes a name. The static field keeps the delegate. Each call to <code>CreateItem</code> returns a new item. If you already have a <code>ConstructorInfo</code>, you can pass it to <code>ConstructorDelegate</code> instead of the type and parameter types.</p>
+<p>The easiest way to declare the delegate is to give it the same parameters as the constructor and return the type you want to create. For a generic type, supply its type arguments, for example <code>List&lt;Item&gt;</code>. This also works for structs with a declared constructor. If the constructor takes a <code>ref</code> or <code>out</code> parameter, declare your own delegate with the same modifier.</p>
 <h3 id="traverse">Traverse</h3>
 <p>Often the thing you want is buried deep inside other objects, like a field of a property of an object that some method returns. With plain reflection, every step costs you several lines of code. For this, Harmony contains a utility called <code>Traverse</code>. It lets you chain those steps. Think of it as LINQ for classes. Here are the main methods:</p>
 <pre><code class="lang-csharp">// starting from a type or instance
