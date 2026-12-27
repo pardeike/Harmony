@@ -14,15 +14,15 @@ public static class Entry
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	public static void AddPrefix(MethodBase target, string owner) => new Harmony(owner).CreateProcessor(target)
-		.AddPrefix(typeof(Entry).GetMethod(nameof(Prefix))).Patch();
+		.AddPrefix(typeof(Entry).GetMethod(nameof(Prefix))!).Patch();
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	public static void AddPostfix(MethodBase target, string owner) => new Harmony(owner).CreateProcessor(target)
-		.AddPostfix(typeof(Entry).GetMethod(nameof(Postfix))).Patch();
+		.AddPostfix(typeof(Entry).GetMethod(nameof(Postfix))!).Patch();
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	public static void AddTranspiler(MethodBase target, string owner) => new Harmony(owner).CreateProcessor(target)
-		.AddTranspiler(new HarmonyMethod(typeof(Entry).GetMethod(nameof(Transpiler))) { priority = Priority.First }).Patch();
+		.AddTranspiler(new HarmonyMethod(typeof(Entry).GetMethod(nameof(Transpiler))!) { priority = Priority.First }).Patch();
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	public static void Rebuild(MethodBase target) => new Harmony("compat.rebuild").CreateProcessor(target).Patch();

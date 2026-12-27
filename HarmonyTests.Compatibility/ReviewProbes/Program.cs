@@ -251,7 +251,8 @@ public static partial class Program
 	{
 		var original = Method(nameof(Handlers));
 		var harmony = new Harmony("review.wrapper-lifetime");
-		var retired = harmony.Patch(original, prefix: new HarmonyMethod(Method(nameof(PlainPrefix))));
+		var retired = harmony.Patch(original, prefix: new HarmonyMethod(Method(nameof(PlainPrefix))))
+			?? throw new InvalidOperationException("The wrapper lifetime probe requires a replacement method.");
 		harmony.UnpatchAll(harmony.Id);
 		Collect();
 		observations["retiredResult"] = retired.Invoke(null, null);
@@ -269,7 +270,8 @@ public static partial class Program
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	static WeakReference ReleasedWrapper(Harmony harmony, MethodInfo original)
 	{
-		var replacement = harmony.Patch(original, prefix: new HarmonyMethod(Method(nameof(Noop))));
+		var replacement = harmony.Patch(original, prefix: new HarmonyMethod(Method(nameof(Noop))))
+			?? throw new InvalidOperationException("The wrapper lifetime probe requires a replacement method.");
 		var reference = new WeakReference(replacement is DynamicMethod ? (object)replacement : replacement.Module.Assembly);
 		harmony.UnpatchAll(harmony.Id);
 		return reference;

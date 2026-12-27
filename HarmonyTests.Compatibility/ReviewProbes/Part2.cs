@@ -65,17 +65,20 @@ public static partial class Program
 		finally { harmony.UnpatchAll(harmony.Id); }
 	}
 
+	static Patches RequiredPatches(MethodBase original) => Harmony.GetPatchInfo(original)
+		?? throw new InvalidOperationException($"Expected patch metadata for {original}");
+
 	static void Part2PatchEquality()
 	{
 		var callback = LoadPlugin(pluginPath).GetType("Patches")!.GetMethod("Prefix")!;
 		var outer = Method(nameof(Outer));
 		var harmony = new Harmony("review.part2.patch-equality");
 		harmony.CreateProcessor(outer).AddInnerPrefix(new HarmonyMethod(callback) { innerMethod = new InnerMethod(Method(nameof(Inner))) }).Patch();
-		var held = Harmony.GetPatchInfo(outer).InnerPrefixes.Single();
+		var held = RequiredPatches(outer).InnerPrefixes.Single();
 		var hash = held.GetHashCode();
 		var duplicate = LoadPlugin(pluginPath);
 		Require(duplicate != callback.Module.Assembly && duplicate.ManifestModule.ModuleVersionId == callback.Module.ModuleVersionId, "duplicate real callback module");
-		var fresh = Harmony.GetPatchInfo(outer).InnerPrefixes.Single();
+		var fresh = RequiredPatches(outer).InnerPrefixes.Single();
 		Observe("cachedHashStable", () => held.GetHashCode() == hash);
 		Observe("freshSelfEquality", () => fresh.Equals(fresh));
 		Observe("freshHashCode", () => fresh.GetHashCode());
@@ -95,7 +98,7 @@ public static partial class Program
 			Observe("invalidRegistration", () => harmony.CreateProcessor(outer).AddInnerPostfix(new HarmonyMethod(Method(nameof(Part2InvalidPostfix)))
 			{ innerMethod = new InnerMethod(Method(nameof(Inner))) }).Patch()?.Name);
 			observations["after"] = Outer(10);
-			observations["survivingPostfixes"] = Harmony.GetPatchInfo(outer).InnerPostfixes.Count;
+			observations["survivingPostfixes"] = RequiredPatches(outer).InnerPostfixes.Count;
 		}
 		finally { harmony.UnpatchAll(harmony.Id); }
 	}
