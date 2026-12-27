@@ -1,3 +1,5 @@
+Apply the four [mandatory compatibility rules](../CONTRIBUTING.md#mandatory-compatibility-rules) to every API or behavior change. Block silent rebinding on recompilation.
+
 For editing C# code changes:
 - prefer `var` in variable declarations.
 - use the latest C# version features.

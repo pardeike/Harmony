@@ -4,6 +4,17 @@ Welcome, and thank you for your interest in contributing to the Harmony library!
 
 There are many ways in which you can contribute, beyond writing code. The goal of this document is to provide a high-level overview of how you can get involved.
 
+## Mandatory compatibility rules
+
+Within a major version, all four rules are mandatory for merge and release. They cover public API and behavior changes, including additions and release candidates. A new major version may introduce intentional breaking changes.
+
+1. **Binary compatibility.** Existing compiled mods must keep working without recompilation.
+2. **Source compatibility.** Existing mod source must compile unchanged. The only exception is the explicit binding error allowed by rule 3.
+3. **Binding compatibility.** Recompiling unchanged source must select the same member and overload with the same argument semantics. If that binding cannot be preserved, the compiler must reject the call with a clear error. A warning is insufficient. Never silently select a different binding, even if the result looks equivalent.
+4. **Behavioral compatibility.** Existing patches must retain their observable behavior. Only an intentional, documented bug fix with a regression test may change it. This exception applies only to rule 4.
+
+Before merging, run an existing consumer binary with the candidate. Build the same source against the previous release in this major version and the candidate. Keep the compiler and build options fixed. Verify the selected members, argument mapping and behavior. Include affected attributes, conversions, optional arguments, `params` and generic constraints. If a call must fail, test the diagnostic. Record the evidence in the change review and keep regression tests for affected cases.
+
 ## Asking Questions
 
 Have a question? Rather than opening an issue, please ask away on the [Discord Server](https://discord.gg/xXgghXR).

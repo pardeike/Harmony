@@ -4,6 +4,8 @@ The manually dispatched **Release Harmony** workflow reads the configured versio
 
 Every Ubuntu Release build in Platform Tests retains a `release-packages` artifact for 30 days. It contains only the six files for the configured version and a manifest recording their checksums, package frameworks, and source commit. Older tracked packages cannot enter the release bundle. Transient test artifacts are cleaned up independently.
 
+Before preparing a release, verify all four [mandatory compatibility rules](../CONTRIBUTING.md#mandatory-compatibility-rules) for changes since the previous release in the same major version. Stop if evidence is missing or any rule fails. Check the actual bindings of recompiled consumers, even when the build succeeds.
+
 1. Update the version and `docs/release-intro.md`, then push the intended release branch. Wait for Platform Tests, including its compatibility jobs, to succeed on that exact commit.
 2. In Actions, select **Release Harmony**, **Run workflow**, and the intended branch (for Harmony 3, `v3`). Keep mode **prepare**. The CI run field can be blank or name a successful Platform Tests run for that commit.
 3. Review the preparation's summary and `prepared-release` artifact. It contains the exact notes from `docs/release-intro.md`, the three packages, the three ZIPs, and the manifest. GitHub notes are generated only when no release introduction is provided. Preparation verifies NuGet trusted publishing access without uploading. It restores the actual packages into fresh consumer projects and compiles Ref. Fat and Thin patch/unpatch smoke tests run on the newest advertised .NET framework, currently .NET 11/x64. For Harmony 3 this includes an Infix execution and scope check. Nothing is published in this mode.

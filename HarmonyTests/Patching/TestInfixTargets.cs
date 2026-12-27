@@ -193,6 +193,24 @@ namespace HarmonyLibTests.Patching
 		[HarmonyInfix("anchor")]
 		static void ConstantDeclaration() { }
 
+		[Test]
+		public void RecompiledStringLiteralKeepsTheObjectConstructor()
+		{
+			var method = AccessTools.DeclaredMethod(typeof(TestInfixTargets), nameof(ConstantDeclaration));
+			var declaration = CustomAttributeData.GetCustomAttributes(method).Single(a => a.Constructor.DeclaringType == typeof(HarmonyInfix));
+			Assert.That(declaration.Constructor.GetParameters().Select(p => p.ParameterType), Is.EqualTo(new[] { typeof(object) }));
+		}
+
+		// Adding a public parameterless constructor would make the generic overload applicable in existing mods.
+		static Type SelectOverload(object value) => typeof(object);
+		static Type SelectOverload<T>(T value) where T : new() => typeof(T);
+
+		[Test]
+		public void RecompiledConsumerKeepsTheUnconstrainedOverload()
+		{
+			Assert.That(SelectOverload(new HarmonyInfix("anchor")), Is.EqualTo(typeof(object)));
+		}
+
 		class StaticAndInstanceConstructor
 		{
 			public static readonly object Shared;

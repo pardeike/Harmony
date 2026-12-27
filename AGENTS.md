@@ -6,6 +6,11 @@
 * Apply only urgent fixes to Harmony 2 on `master`, unless Andreas explicitly authorizes other work.
 * If a request would apply non-urgent changes to `master`, remind Andreas of this policy before making changes.
 
+## Mandatory compatibility gate
+
+* Apply all four [compatibility rules](CONTRIBUTING.md#mandatory-compatibility-rules) during design, implementation, review and release. Within a major version, block merge and release if binary, source, binding or behavioral compatibility is violated or unverified.
+* Within that major version, unchanged source must never silently bind differently. Only a clear binding error may prevent recompilation. A successful build alone proves neither binding nor behavior.
+
 ## Development
 
 * Relevant drafts and information are located in `./drafts/` and is named according to the topic.
