@@ -658,6 +658,7 @@ namespace HarmonyLibTests.Tools
 		delegate string InvalidReturnFactory();
 		delegate AccessToolsConstructorDelegate.Simple WrongParamTypeFactory(string value, int text);
 #if NETCOREAPP3_0_OR_GREATER
+		delegate Span<int> SpanFactory(int[] values);
 		delegate AccessToolsConstructorDelegate.RefStructBoxConstructed SpanBoxFactory(ReadOnlySpan<char> value);
 		delegate AccessToolsConstructorDelegate.RefStructExactConstructed SpanExactFactory(ReadOnlySpan<char> value);
 		delegate AccessToolsConstructorDelegate.RefStructExactConstructed ObjectToSpanFactory(object value);
@@ -691,6 +692,27 @@ namespace HarmonyLibTests.Tools
 			Assert.NotNull(nullableCtor);
 			var nullableFactory = AccessTools.ConstructorDelegate<NullableFactory>(nullableCtor);
 			Assert.AreEqual(123, nullableFactory(123).Value);
+		}
+
+		sealed class MarkerAttribute : Attribute
+		{
+			public static int Instances;
+			public MarkerAttribute() => Instances++;
+		}
+
+		[Marker]
+		readonly struct MarkedValue(int value)
+		{
+			public int Value => value;
+		}
+
+		[Test]
+		public void Test_AccessTools_ConstructorDelegate_BoxingDoesNotInstantiateAttributes()
+		{
+			MarkerAttribute.Instances = 0;
+			var create = AccessTools.ConstructorDelegate<Func<int, object>>(typeof(MarkedValue), [typeof(int)]);
+			Assert.AreEqual(42, ((MarkedValue)create(42)).Value);
+			Assert.AreEqual(0, MarkerAttribute.Instances);
 		}
 
 		[Test]
@@ -913,6 +935,9 @@ namespace HarmonyLibTests.Tools
 		[Test]
 		public void Test_AccessTools_ConstructorDelegate_RefStructs()
 		{
+			var createSpan = AccessTools.ConstructorDelegate<SpanFactory>(typeof(Span<int>), [typeof(int[])]);
+			Assert.AreEqual(42, createSpan([42])[0]);
+
 			var spanReturnEx = Assert.Throws<ArgumentException>(() =>
 				AccessTools.ConstructorDelegate<Func<int[], object>>(typeof(Span<int>), [typeof(int[])]));
 			StringAssert.Contains("box", spanReturnEx.Message);

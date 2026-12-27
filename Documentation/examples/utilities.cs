@@ -5,6 +5,25 @@ namespace Utilities
 
 	class Example
 	{
+		// <constructor>
+		class Item
+		{
+			public readonly string Name;
+
+			private Item(string name) => Name = name;
+		}
+
+		static readonly Func<string, Item> CreateItem =
+			AccessTools.ConstructorDelegate<Func<string, Item>>(typeof(Item), [typeof(string)]);
+
+		void GiveItems()
+		{
+			var sword = CreateItem("Sword");
+			var shield = CreateItem("Shield");
+			Console.WriteLine(sword.Name + " and " + shield.Name); // Sword and Shield
+		}
+		// </constructor>
+
 		// <example>
 		class Foo
 		{

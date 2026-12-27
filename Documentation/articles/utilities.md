@@ -27,6 +27,16 @@ One more method needs an explanation. `AccessTools.GetOutsideCaller()` returns t
 
 Use `GetOutsideCaller()` for diagnostics only. The runtime can inline methods and use tail calls, and then the caller you expect is no longer on the stack. The method cannot bring that caller back. It also cannot reliably tell you which assembly contains your patches. If you need that assembly, select it yourself, for example with `typeof(MyPatchClass).Assembly`.
 
+#### Calling a private constructor
+
+Suppose a game has an `Item` class with a private constructor. You want to create several items, but you cannot write `new Item("Sword")` in your mod. With `AccessTools.ConstructorDelegate` you can look up the constructor once and call it as often as you like.
+
+[!code-csharp[constructor](../examples/utilities.cs?name=constructor)]
+
+Here, `typeof(string)` selects the constructor that takes a name. The static field keeps the delegate. Each call to `CreateItem` returns a new item. If you already have a `ConstructorInfo`, you can pass it to `ConstructorDelegate` instead of the type and parameter types.
+
+The easiest way to declare the delegate is to give it the same parameters as the constructor and return the type you want to create. For a generic type, supply its type arguments, for example `List<Item>`. This also works for structs with a declared constructor. If the constructor takes a `ref` or `out` parameter, declare your own delegate with the same modifier.
+
 ### Traverse
 
 Often the thing you want is buried deep inside other objects, like a field of a property of an object that some method returns. With plain reflection, every step costs you several lines of code. For this, Harmony contains a utility called `Traverse`. It lets you chain those steps. Think of it as LINQ for classes. Here are the main methods:

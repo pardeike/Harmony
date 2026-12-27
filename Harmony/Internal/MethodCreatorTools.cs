@@ -379,7 +379,12 @@ namespace HarmonyLib
 		{
 			if (IsNativePointer(type) || type.IsByRef || type.IsGenericParameter && ((int)type.GenericParameterAttributes & 0x20) != 0
 				|| type == typeof(TypedReference) || type == typeof(ArgIterator) || type == typeof(RuntimeArgumentHandle)) return false;
-			return !type.GetCustomAttributes(false).Any(attribute => attribute.GetType().FullName == "System.Runtime.CompilerServices.IsByRefLikeAttribute");
+#if NETCOREAPP3_0_OR_GREATER
+			return !type.IsByRefLike;
+#else
+			return !CustomAttributeData.GetCustomAttributes(type)
+				.Any(attribute => attribute.Constructor.DeclaringType.FullName == "System.Runtime.CompilerServices.IsByRefLikeAttribute");
+#endif
 		}
 
 		static ArgumentException BindingError(MethodInfo patch, InjectedParameter injection, PatchBindingContext context, string reason)

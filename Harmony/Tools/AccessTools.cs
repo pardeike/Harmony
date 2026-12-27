@@ -2073,9 +2073,7 @@ namespace HarmonyLib
 				throw new ArgumentException($"Delegate takes {delegateParameters.Length} parameters but constructor takes {parameters.Length} parameters");
 
 			var numParameters = parameters.Length;
-			var boxing = new bool[numParameters];
-			var unboxing = new bool[numParameters];
-			var casting = new bool[numParameters];
+			var conversions = new OpCode?[numParameters];
 
 			for (var i = 0; i < numParameters; i++)
 			{
@@ -2094,7 +2092,7 @@ namespace HarmonyLib
 							if (!MethodCreatorTools.CanStoreInObjectArray(delegateParameterType))
 								throw new ArgumentException($"Cannot box delegate parameter {i} type {delegateParameterType}");
 							typesMatch = true;
-							boxing[i] = true;
+							conversions[i] = OpCodes.Box;
 						}
 					}
 					else if (parameterType.IsValueType)
@@ -2104,7 +2102,7 @@ namespace HarmonyLib
 							if (!MethodCreatorTools.CanStoreInObjectArray(parameterType))
 								throw new ArgumentException($"Cannot unbox constructor parameter {i} type {parameterType}");
 							typesMatch = true;
-							unboxing[i] = true;
+							conversions[i] = OpCodes.Unbox_Any;
 						}
 					}
 					else if (parameterType.IsAssignableFrom(delegateParameterType))
@@ -2112,7 +2110,7 @@ namespace HarmonyLib
 					else if (delegateParameterType.IsAssignableFrom(parameterType))
 					{
 						typesMatch = true;
-						casting[i] = true;
+						conversions[i] = OpCodes.Castclass;
 					}
 				}
 				if (!typesMatch)
@@ -2144,12 +2142,8 @@ namespace HarmonyLib
 			for (var i = 0; i < numParameters; i++)
 			{
 				ilGen.Emit(OpCodes.Ldarg, i);
-				if (boxing[i])
-					ilGen.Emit(OpCodes.Box, delegateParameters[i].ParameterType);
-				else if (unboxing[i])
-					ilGen.Emit(OpCodes.Unbox_Any, parameters[i].ParameterType);
-				else if (casting[i])
-					ilGen.Emit(OpCodes.Castclass, parameters[i].ParameterType);
+				if (conversions[i] is OpCode conversion)
+					ilGen.Emit(conversion, conversion == OpCodes.Box ? delegateParameters[i].ParameterType : parameters[i].ParameterType);
 			}
 			ilGen.Emit(OpCodes.Newobj, ctor);
 			if (returnBoxing)
