@@ -120,6 +120,21 @@ Standard output is the JSON summary; build/progress output goes to standard erro
 
 Read both summary fields. `Passed: true` means all requested expectations held. `HasPublishedLimitations: true` means at least one case reached a classified loading or concurrent-update limit. A passing diagnostic is not successful Infix execution in that arrangement. Use [current validation status](../docs/infix/README.md) for candidate-specific results.
 
+## Shared state in Unity
+
+Use an installed Unity Editor with a valid license. The [Unity probe](Unity/SharedStateProbe.cs) runs in a fresh project under the ignored `artifacts` directory. Two copies of Harmony start together. A third copy loads later. All three must use the same patch dictionary. The first copy installs a prefix and the second installs a postfix on the same method. The probe checks the result after each change.
+
+Build the Thin package with its dependencies in the output directory. Set `UNITY_EDITOR` to the editor executable, then run the probe from the repository root.
+
+```bash
+dotnet build Lib.Harmony.Thin/Lib.Harmony.Thin.csproj -c Release \
+  -p:TargetFrameworks=net472 -p:CopyLocalLockFileAssemblies=true -p:GeneratePackageOnBuild=false
+HARMONY_THIN=1 CURRENT_HARMONY="$PWD/Lib.Harmony.Thin/bin/Release/net472/0Harmony.dll" \
+  bash HarmonyTests.Compatibility/Unity/run.sh
+```
+
+Unity Editor 2022.3.62f3 on macOS ARM64 passed with Thin copies sharing MonoMod. For a Fat build, omit `HARMONY_THIN` and point `CURRENT_HARMONY` at its DLL. With independently byte-loaded Fat copies, MonoMod's `ILGeneratorShim.GetProxy` failed while Harmony initialized the stack frame reader. The probe reports that failure. This case does not establish duplicate state. Neither test covers a Unity player or IL2CPP.
+
 ## Known boundaries retained by the probes
 
 - Published 2.4.2 can lose a foreign `CodeInstruction` type's load-context identity while reconstructing its instruction list by name. The probe reports `known-published-ordinary-limitation` at the exact failing stage.
