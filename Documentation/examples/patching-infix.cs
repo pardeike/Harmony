@@ -51,6 +51,18 @@ namespace Patching_Infix
 	}
 	// </example>
 
+	// <by-name>
+	[HarmonyPatch(typeof(Outer), nameof(Outer.Run))]
+	static class EmptyNamePatch
+	{
+		[HarmonyInfix("Patching_Infix.Helper", "Decide")]
+		static void Prefix(ref string __0)
+		{
+			if (__0 == "") __0 = "Guest";
+		}
+	}
+	// </by-name>
+
 	public static class Installation
 	{
 		// <install>

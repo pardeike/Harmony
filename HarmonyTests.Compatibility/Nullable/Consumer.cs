@@ -4,6 +4,11 @@ using System.Reflection;
 
 static class Consumer
 {
+#if CHECK_NULL_INFIX
+	[HarmonyInfix(null, "Read")]
+	static void AmbiguousType() { }
+#endif
+
 	static void Check(Type? type, string? name, MethodInfo known, HarmonyMethod patch)
 	{
 		var method = AccessTools.Method(type, name, null, null);

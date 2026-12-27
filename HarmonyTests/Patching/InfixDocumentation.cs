@@ -10,6 +10,20 @@ namespace HarmonyLibTests.Patching
 	public class InfixDocumentation : TestLogger
 	{
 		[Test]
+		public void Compiled_type_name_example_only_changes_the_argument_passed_to_Decide()
+		{
+			var harmony = new Harmony("test.infix.docs.byname");
+			try
+			{
+				harmony.CreateClassProcessor(typeof(EmptyNamePatch)).Patch();
+				Assert.IsTrue(Outer.Run("", 1));
+				Assert.IsFalse(Helper.Decide(""));
+			}
+			finally { harmony.UnpatchAll(harmony.Id); }
+			Assert.IsFalse(Outer.Run("", 1));
+		}
+
+		[Test]
 		public void Compiled_finalizer_example_preserves_the_waiting_outer_value()
 		{
 			var harmony = new Harmony("test.infix.docs.finalizer." + Guid.NewGuid());

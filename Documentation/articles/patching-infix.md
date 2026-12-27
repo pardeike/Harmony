@@ -65,6 +65,20 @@ An Infix patch method must be static and non-generic, and its class must be non-
 
 If the inner method is generic, you can select one construction of it or the whole family. See [exact targets and generic families](patching-infix-limits.md#exact-targets-and-generic-families).
 
+### When you only know the type name
+
+Suppose you can call `Outer.Run`, but you cannot write `typeof(Helper)` in your mod. If you know the full name of the type, you can use it in place of `typeof(Helper)`.
+
+[!code-csharp[by-name](../examples/patching-infix.cs?name=by-name)]
+
+Now `Outer.Run("", 1)` returns `true` because `Decide` receives `"Guest"`. A direct call to `Helper.Decide("")` still returns `false`. If the caller passes a local variable by value, changing `__0` changes the argument for this call. The local keeps its value.
+
+Use the full name, including the namespace. For a nested type, write `Game.Outer+Inner`. Harmony looks for the type in the loaded assemblies after `Prepare` accepts the patch. If the type is missing or more than one type has that name, Harmony reports an error. When you need to choose between two types with the same name, pass the `Type` or select the member yourself.
+
+You can also use the type name for properties, fields and constructors. A single string such as `[HarmonyInfix("Guest")]` still selects a string literal.
+
+The compiler cannot tell whether `[HarmonyInfix(null, "Read")]` means a `Type` or a `string`. If you cast `null` to either type, Harmony rejects the patch.
+
 ### Choosing between several matches
 
 A method can contain the same call several times. Each of them is a match. Without `Positions`, your patch applies to all matches. With `Positions`, you choose:

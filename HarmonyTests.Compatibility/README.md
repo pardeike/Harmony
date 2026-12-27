@@ -126,7 +126,7 @@ The [delegate comparison](DelegateBench/README.md) checks behavior before measur
 
 ## Nullable consumers
 
-Run `CURRENT_HARMONY=/path/to/0Harmony.dll bash HarmonyTests.Compatibility/Nullable/run.sh` with a current build. The compiler must accept the guarded lookups and report a possible null dereference on each unchecked result in [Consumer.cs](Nullable/Consumer.cs). The same check requires CS0619 for the rc.12 property overload and compiles both explicit replacements.
+Run `CURRENT_HARMONY=/path/to/0Harmony.dll bash HarmonyTests.Compatibility/Nullable/run.sh` with a current build. The compiler must accept the guarded lookups and report a possible null dereference on each unchecked result in [Consumer.cs](Nullable/Consumer.cs). The same check requires CS0619 for the rc.12 property overload and compiles both explicit replacements. An untyped null in `[HarmonyInfix(null, "Read")]` must produce CS0121.
 
 The annotated APIs cover reflection lookups and their extension methods, delegate creation, expression selectors, patch descriptors, patch installation and patch information. A missing lookup can return null. An empty list of declared members is still a list. A patch descriptor can exist before it has a method.
 

@@ -60,6 +60,12 @@ jobs:
             dotnet build -c ${{inputs.build_configuration}} Harmony.sln
           fi
 
+      - name: Check C# overloads and nullable annotations
+        if: inputs.os == 'ubuntu' && inputs.build_configuration == 'Release'
+        env:
+          CURRENT_HARMONY: Lib.Harmony/bin/Release/net10.0/0Harmony.dll
+        run: bash HarmonyTests.Compatibility/Nullable/run.sh
+
       - name: Upload Test Build Output Cache
         uses: actions/upload-artifact@v7
         with:

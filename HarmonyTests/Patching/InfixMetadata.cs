@@ -168,6 +168,14 @@ namespace HarmonyLibTests.Patching
 		}
 
 		[HarmonyPatch(typeof(InfixMetadata), nameof(Outer))]
+		class SkipMissingType
+		{
+			[HarmonyPrepare] static bool Prepare(MethodBase original) => original is null;
+			[HarmonyInfix("Optional.Missing", "Call")]
+			static void Prefix() { }
+		}
+
+		[HarmonyPatch(typeof(InfixMetadata), nameof(Outer))]
 		class ActiveClass
 		{
 			[HarmonyInfix(typeof(InfixMetadata), nameof(Call))]
@@ -185,6 +193,7 @@ namespace HarmonyLibTests.Patching
 
 		[TestCase(typeof(SkipClass))]
 		[TestCase(typeof(SkipOriginal))]
+		[TestCase(typeof(SkipMissingType))]
 		public void PrepareCanSkipUnresolvedInnerTarget(Type patchType)
 		{
 			var harmony = new Harmony("infix.metadata.prepare");

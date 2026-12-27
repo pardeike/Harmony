@@ -270,6 +270,7 @@ namespace HarmonyLib
 	public sealed class HarmonyInfix : HarmonyAttribute
 	{
 		internal readonly Type innerDeclaringType;
+		internal readonly string innerTypeName;
 		internal string innerName;
 		internal readonly Type[] innerArguments;
 		internal readonly ArgumentType[] innerVariations;
@@ -356,6 +357,45 @@ namespace HarmonyLib
 		///
 		public HarmonyInfix(Type declaringType, InnerTargetKind kind, params Type[] argumentTypes)
 			: this(declaringType, null, kind, argumentTypes) { }
+
+		/// <summary>Specifies a call by the full name of the declaring type and an unambiguous method name</summary>
+		/// <param name="typeName">The full type name, including the namespace</param>
+		/// <param name="methodName">The name of the called method</param>
+		///
+		public HarmonyInfix(string typeName, string methodName) : this(typeName, methodName, (Type[])null, null) { }
+
+		/// <summary>Specifies a call by the full name of the declaring type and the method signature</summary>
+		/// <param name="typeName">The full type name, including the namespace</param>
+		/// <param name="methodName">The name of the called method</param>
+		/// <param name="argumentTypes">The argument types of the overload</param>
+		///
+		public HarmonyInfix(string typeName, string methodName, params Type[] argumentTypes) : this(typeName, methodName, argumentTypes, null) { }
+
+		/// <summary>Specifies a call by type name with ref, out or pointer arguments</summary>
+		/// <param name="typeName">The full type name, including the namespace</param>
+		/// <param name="methodName">The name of the called method</param>
+		/// <param name="argumentTypes">The argument types of the overload</param>
+		/// <param name="argumentVariations">One <see cref="ArgumentType"/> per argument</param>
+		///
+		public HarmonyInfix(string typeName, string methodName, Type[] argumentTypes, ArgumentType[] argumentVariations)
+			: this((Type)null, methodName, argumentTypes, argumentVariations) => innerTypeName = typeName;
+
+		/// <summary>Specifies a method call or access to a property or field by type name</summary>
+		/// <param name="typeName">The full type name, including the namespace</param>
+		/// <param name="memberName">The name of the method, property or field</param>
+		/// <param name="kind">The operation to patch</param>
+		/// <param name="argumentTypes">The method arguments or index types. Leave empty for a field</param>
+		///
+		public HarmonyInfix(string typeName, string memberName, InnerTargetKind kind, params Type[] argumentTypes)
+			: this((Type)null, memberName, kind, argumentTypes) => innerTypeName = typeName;
+
+		/// <summary>Specifies an object construction by type name</summary>
+		/// <param name="typeName">The full type name, including the namespace</param>
+		/// <param name="kind">Use <see cref="InnerTargetKind.Constructor"/></param>
+		/// <param name="argumentTypes">The argument types of the constructor</param>
+		///
+		public HarmonyInfix(string typeName, InnerTargetKind kind, params Type[] argumentTypes)
+			: this(typeName, null, kind, argumentTypes) { }
 
 		/// <summary>An annotation that specifies a literal to patch (a non-null string, int, long, float or double)</summary>
 		/// <param name="constant">The exact value of the literal. Its CLR type decides which kind of IL literal Harmony searches for</param>

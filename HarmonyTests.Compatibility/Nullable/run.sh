@@ -16,7 +16,8 @@ if "${build[@]}" --no-restore -p:CheckWarnings=true >"$work/warnings.log" 2>&1 |
 import pathlib, re, sys
 source, log = (pathlib.Path(p).read_text() for p in sys.argv[1:])
 lines = source.splitlines()
-expected = set(map(str, range(lines.index('#if CHECK_WARNINGS') + 2, lines.index('#endif') + 1)))
+start = lines.index('#if CHECK_WARNINGS')
+expected = set(map(str, range(start + 2, lines.index('#endif', start) + 1)))
 actual = set(re.findall(r'Consumer\.cs\((\d+),\d+\): error CS8602:', log))
 if not expected or actual != expected or re.search(r': error (?!CS8602:)', log):
     sys.exit(f"Expected dereference errors on lines {sorted(expected)}, got {sorted(actual)}")
@@ -25,11 +26,16 @@ then
 	echo "Nullable warning check failed. See $work/warnings.log" >&2
 	exit 1
 fi
-if "${build[@]}" --no-restore -p:DefineConstants=CHECK_BINDING >"$work/binding.log" 2>&1 ||
-	! grep -q 'error CS0619: .*GetPropertyInfoFor' "$work/binding.log" ||
-	grep 'error ' "$work/binding.log" | grep -v 'error CS0619:' >/dev/null
-then
-	echo "Expected a compiler error for the rc.12 property overload. See $work/binding.log" >&2
-	exit 1
-fi
+check_compiler_error() {
+	local symbol="$1" code="$2" member="$3" log="$work/$1.log"
+	if "${build[@]}" --no-restore -p:DefineConstants="$symbol" >"$log" 2>&1 ||
+		! grep -q "error $code: .*$member" "$log" ||
+		grep 'error ' "$log" | grep -v "error $code:" >/dev/null
+	then
+		echo "Expected $code for $member. See $log" >&2
+		exit 1
+	fi
+}
+check_compiler_error CHECK_BINDING CS0619 GetPropertyInfoFor
+check_compiler_error CHECK_NULL_INFIX CS0121 HarmonyInfix
 echo ok

@@ -93,7 +93,7 @@ public sealed class HarmonyOuter : Attribute { }
 public InnerMethod innerMethod;
 ```
 
-Reuse Harmony's existing argument-variation transformation for `ref`, `out`, and pointer overload lookup. Accessors can use their actual method names, such as `get_Value`, or the property selector. Constructor targets and `OuterBody.Auto` use the explicit forms in the linked contracts. There are no string-type-name or target-factory overloads.
+Reuse Harmony's existing argument-variation transformation for `ref`, `out`, and pointer overload lookup. Accessors can use their actual method names, such as `get_Value`, or the property selector. Constructor targets and `OuterBody.Auto` use the explicit forms in the linked contracts. A full type name may replace the declaring type for each member selector. C# rejects an untyped null as ambiguous. Reject a typed null when applying the patch. Require a nonempty string and one distinct type in the loaded assemblies after prepare. Keep the resolved member as the only target identity. A lone string remains a constant. There are no target factories.
 
 Select the outer method on the patch class or with `TargetMethod`/`TargetMethods`. A method-level `[HarmonyPatch]` on an Infix method is rejected: older Harmony can merge it over the declaration safeguard described in section 8. Different outer targets use separate patch classes or manual registration. Priority and before/after annotations remain supported.
 

@@ -200,6 +200,24 @@ namespace HarmonyLib
 				throw new ArgumentException($"Inner finalizer {method.FullDescription()} must return void or an Exception");
 		}
 
+		static Type ResolveInfixType(MethodInfo patch, string typeName)
+		{
+			if (string.IsNullOrEmpty(typeName))
+				throw new ArgumentException($"Infix patch {patch.FullDescription()} requires a declaring type or a nonempty type name");
+
+			// A short name or the first assembly in load order can select a different mod's method.
+			Type match = null;
+			foreach (var assembly in AccessTools.AllAssemblies())
+			{
+				var candidate = assembly.GetType(typeName, false);
+				if (candidate is null || candidate == match) continue;
+				if (match is not null)
+					throw new AmbiguousMatchException($"Infix patch {patch.FullDescription()} found multiple types named '{typeName}'. Specify the Type or register the member manually.");
+				match = candidate;
+			}
+			return match ?? throw new TypeLoadException($"Infix patch {patch.FullDescription()} cannot find type '{typeName}' in the loaded assemblies");
+		}
+
 		static InnerTarget ResolveInfixTarget(MethodInfo patch, object declaration)
 		{
 			var attributeType = declaration.GetType();
@@ -211,13 +229,13 @@ namespace HarmonyLib
 			var kind = kindValue is null ? InnerTargetKind.Method : (InnerTargetKind)Convert.ToInt32(kindValue);
 			var positions = (int[])AccessTools.Property(attributeType, nameof(HarmonyInfix.Positions)).GetValue(declaration, null);
 			if (kind == InnerTargetKind.Constant) return InnerTarget.Constant(Read("innerConstant"), positions);
-			var declaringType = (Type)Read("innerDeclaringType");
+			var declaringType = (Type)Read("innerDeclaringType") ?? ResolveInfixType(patch, (string)Read("innerTypeName"));
 			var name = automaticBody ? (string)Read("bodyInnerMemberName") ?? (string)Read("bodyInnerName")
 				: (string)Read("innerMemberName") ?? (string)Read("innerName");
 			var arguments = (Type[])Read("innerArguments");
 			var variations = (Array)Read("innerVariations");
-			if (declaringType is null || kind != InnerTargetKind.Constructor && string.IsNullOrEmpty(name))
-				throw new ArgumentException($"Infix patch {patch.FullDescription()} requires a declaring type and member name");
+			if (kind != InnerTargetKind.Constructor && string.IsNullOrEmpty(name))
+				throw new ArgumentException($"Infix patch {patch.FullDescription()} requires a member name");
 			if (variations is not null)
 				arguments = new HarmonyPatch(arguments, variations.Cast<object>().Select(value => (ArgumentType)Convert.ToInt32(value)).ToArray()).info.argumentTypes;
 			try
