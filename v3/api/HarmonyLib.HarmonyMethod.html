@@ -135,7 +135,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
       <a class="xref" href="HarmonyLib.HarmonyMethodExtensions.html#HarmonyLib_HarmonyMethodExtensions_CopyTo_HarmonyLib_HarmonyMethod_HarmonyLib_HarmonyMethod_">HarmonyMethodExtensions.CopyTo(HarmonyMethod, HarmonyMethod)</a>
   </div>
   <div>
-      <a class="xref" href="HarmonyLib.HarmonyMethodExtensions.html#HarmonyLib_HarmonyMethodExtensions_Merge_HarmonyLib_HarmonyMethod_HarmonyLib_HarmonyMethod_">HarmonyMethodExtensions.Merge(HarmonyMethod, HarmonyMethod)</a>
+      <a class="xref" href="HarmonyLib.HarmonyMethodExtensions.html#HarmonyLib_HarmonyMethodExtensions_Merge_HarmonyLib_HarmonyMethod_HarmonyLib_HarmonyMethod_">HarmonyMethodExtensions.Merge(HarmonyMethod, HarmonyMethod?)</a>
   </div>
   </dd></dl>
 
@@ -210,7 +210,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
   <a id="HarmonyLib_HarmonyMethod__ctor_" data-uid="HarmonyLib.HarmonyMethod.#ctor*"></a>
 
   <h3 id="HarmonyLib_HarmonyMethod__ctor_System_Delegate_System_Int32_System_String___System_String___System_Nullable_System_Boolean__" data-uid="HarmonyLib.HarmonyMethod.#ctor(System.Delegate,System.Int32,System.String[],System.String[],System.Nullable{System.Boolean})">
-  HarmonyMethod(Delegate, int, string[], string[], bool?)
+  HarmonyMethod(Delegate, int, string[]?, string[]?, bool?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/HarmonyMethod.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -219,7 +219,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public HarmonyMethod(Delegate @delegate, int priority = -1, string[] before = null, string[] after = null, bool? debug = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public HarmonyMethod(Delegate @delegate, int priority = -1, string[]? before = null, string[]? after = null, bool? debug = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -288,7 +288,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
   <a id="HarmonyLib_HarmonyMethod__ctor_" data-uid="HarmonyLib.HarmonyMethod.#ctor*"></a>
 
   <h3 id="HarmonyLib_HarmonyMethod__ctor_System_Reflection_MethodInfo_System_Int32_System_String___System_String___System_Nullable_System_Boolean__" data-uid="HarmonyLib.HarmonyMethod.#ctor(System.Reflection.MethodInfo,System.Int32,System.String[],System.String[],System.Nullable{System.Boolean})">
-  HarmonyMethod(MethodInfo, int, string[], string[], bool?)
+  HarmonyMethod(MethodInfo, int, string[]?, string[]?, bool?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/HarmonyMethod.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -297,7 +297,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public HarmonyMethod(MethodInfo method, int priority = -1, string[] before = null, string[] after = null, bool? debug = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public HarmonyMethod(MethodInfo method, int priority = -1, string[]? before = null, string[]? after = null, bool? debug = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -333,7 +333,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
   <a id="HarmonyLib_HarmonyMethod__ctor_" data-uid="HarmonyLib.HarmonyMethod.#ctor*"></a>
 
   <h3 id="HarmonyLib_HarmonyMethod__ctor_System_Type_System_String_System_Type___" data-uid="HarmonyLib.HarmonyMethod.#ctor(System.Type,System.String,System.Type[])">
-  HarmonyMethod(Type, string, Type[])
+  HarmonyMethod(Type, string, Type[]?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/HarmonyMethod.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -342,7 +342,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public HarmonyMethod(Type methodType, string methodName, Type[] argumentTypes = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public HarmonyMethod(Type methodType, string methodName, Type[]? argumentTypes = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -384,7 +384,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string[] after</code></pre>
+    <pre><code class="lang-csharp hljs">public string[]? after</code></pre>
   </div>
 
 
@@ -415,7 +415,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public Type[] argumentTypes</code></pre>
+    <pre><code class="lang-csharp hljs">public Type[]? argumentTypes</code></pre>
   </div>
 
 
@@ -446,7 +446,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string[] before</code></pre>
+    <pre><code class="lang-csharp hljs">public string[]? before</code></pre>
   </div>
 
 
@@ -477,7 +477,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string category</code></pre>
+    <pre><code class="lang-csharp hljs">public string? category</code></pre>
   </div>
 
 
@@ -539,7 +539,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public Type declaringType</code></pre>
+    <pre><code class="lang-csharp hljs">public Type? declaringType</code></pre>
   </div>
 
 
@@ -601,7 +601,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public InnerMethod innerMethod</code></pre>
+    <pre><code class="lang-csharp hljs">public InnerMethod? innerMethod</code></pre>
   </div>
 
 
@@ -632,7 +632,7 @@ Class HarmonyMethod  <a class="header-action link-secondary" title="View source"
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public InnerTarget innerTarget</code></pre>
+    <pre><code class="lang-csharp hljs">public InnerTarget? innerTarget</code></pre>
   </div>
 
 
@@ -662,12 +662,12 @@ Otherwise patching throws an ArgumentException</p>
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/HarmonyMethod.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The original method</p>
+  <div class="markdown level1 summary"><p>The patch method, or null until one is assigned</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public MethodInfo method</code></pre>
+    <pre><code class="lang-csharp hljs">public MethodInfo? method</code></pre>
   </div>
 
 
@@ -698,7 +698,7 @@ Otherwise patching throws an ArgumentException</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string methodName</code></pre>
+    <pre><code class="lang-csharp hljs">public string? methodName</code></pre>
   </div>
 
 
@@ -917,7 +917,7 @@ for <a class="xref" href="HarmonyLib.HarmonyDelegate.html">HarmonyDelegate</a>-a
   <a id="HarmonyLib_HarmonyMethod_Merge_" data-uid="HarmonyLib.HarmonyMethod.Merge*"></a>
 
   <h3 id="HarmonyLib_HarmonyMethod_Merge_System_Collections_Generic_List_HarmonyLib_HarmonyMethod__" data-uid="HarmonyLib.HarmonyMethod.Merge(System.Collections.Generic.List{HarmonyLib.HarmonyMethod})">
-  Merge(List&lt;HarmonyMethod&gt;)
+  Merge(List&lt;HarmonyMethod&gt;?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/HarmonyMethod.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -926,7 +926,7 @@ for <a class="xref" href="HarmonyLib.HarmonyDelegate.html">HarmonyDelegate</a>-a
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static HarmonyMethod Merge(List&lt;HarmonyMethod&gt; attributes)</code></pre>
+    <pre><code class="lang-csharp hljs">public static HarmonyMethod Merge(List&lt;HarmonyMethod&gt;? attributes)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>

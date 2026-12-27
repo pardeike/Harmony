@@ -303,7 +303,7 @@ Class AccessTools  <a class="header-action link-secondary" title="View source" h
   <a id="HarmonyLib_AccessTools_ActualParameters_" data-uid="HarmonyLib.AccessTools.ActualParameters*"></a>
 
   <h3 id="HarmonyLib_AccessTools_ActualParameters_System_Reflection_MethodBase_System_Object___" data-uid="HarmonyLib.AccessTools.ActualParameters(System.Reflection.MethodBase,System.Object[])">
-  ActualParameters(MethodBase, object[])
+  ActualParameters(MethodBase, object?[])
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -312,7 +312,7 @@ Class AccessTools  <a class="header-action link-secondary" title="View source" h
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static object[] ActualParameters(MethodBase method, object[] inputs)</code></pre>
+    <pre><code class="lang-csharp hljs">public static object?[] ActualParameters(MethodBase method, object?[] inputs)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -411,7 +411,7 @@ Class AccessTools  <a class="header-action link-secondary" title="View source" h
   <a id="HarmonyLib_AccessTools_AsyncMoveNext_" data-uid="HarmonyLib.AccessTools.AsyncMoveNext*"></a>
 
   <h3 id="HarmonyLib_AccessTools_AsyncMoveNext_System_Reflection_MethodBase_" data-uid="HarmonyLib.AccessTools.AsyncMoveNext(System.Reflection.MethodBase)">
-  AsyncMoveNext(MethodBase)
+  AsyncMoveNext(MethodBase?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -420,7 +420,7 @@ Class AccessTools  <a class="header-action link-secondary" title="View source" h
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo AsyncMoveNext(MethodBase method)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? AsyncMoveNext(MethodBase? method)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -519,7 +519,7 @@ Class AccessTools  <a class="header-action link-secondary" title="View source" h
   <a id="HarmonyLib_AccessTools_Constructor_" data-uid="HarmonyLib.AccessTools.Constructor*"></a>
 
   <h3 id="HarmonyLib_AccessTools_Constructor_System_Type_System_Type___System_Boolean_" data-uid="HarmonyLib.AccessTools.Constructor(System.Type,System.Type[],System.Boolean)">
-  Constructor(Type, Type[], bool)
+  Constructor(Type?, Type[]?, bool)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -528,7 +528,7 @@ Class AccessTools  <a class="header-action link-secondary" title="View source" h
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static ConstructorInfo Constructor(Type type, Type[] parameters = null, bool searchForStatic = false)</code></pre>
+    <pre><code class="lang-csharp hljs">public static ConstructorInfo? Constructor(Type? type, Type[]? parameters = null, bool searchForStatic = false)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -613,7 +613,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_ConstructorDelegate_" data-uid="HarmonyLib.AccessTools.ConstructorDelegate*"></a>
 
   <h3 id="HarmonyLib_AccessTools_ConstructorDelegate__1_System_Type_System_Type___" data-uid="HarmonyLib.AccessTools.ConstructorDelegate``1(System.Type,System.Type[])">
-  ConstructorDelegate&lt;DelegateType&gt;(Type, Type[])
+  ConstructorDelegate&lt;DelegateType&gt;(Type, Type[]?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -622,7 +622,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static DelegateType ConstructorDelegate&lt;DelegateType&gt;(Type type, Type[] parameters = null) where DelegateType : Delegate</code></pre>
+    <pre><code class="lang-csharp hljs">public static DelegateType ConstructorDelegate&lt;DelegateType&gt;(Type type, Type[]? parameters = null) where DelegateType : Delegate</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -655,7 +655,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
 
 
   <h4 class="section" id="HarmonyLib_AccessTools_ConstructorDelegate__1_System_Type_System_Type____remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>This overload calls <a class="xref" href="HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredConstructor_System_Type_System_Type___System_Boolean_">DeclaredConstructor(Type, Type[], bool)</a> and then <a class="xref" href="HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_ConstructorDelegate__1_System_Reflection_ConstructorInfo_">ConstructorDelegate&lt;DelegateType&gt;(ConstructorInfo)</a></p>
+  <div class="markdown level1 remarks"><p>This overload calls <a class="xref" href="HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredConstructor_System_Type_System_Type___System_Boolean_">DeclaredConstructor(Type?, Type[]?, bool)</a> and then <a class="xref" href="HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_ConstructorDelegate__1_System_Reflection_ConstructorInfo_">ConstructorDelegate&lt;DelegateType&gt;(ConstructorInfo)</a></p>
 </div>
 
 
@@ -742,7 +742,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_DeclaredConstructor_" data-uid="HarmonyLib.AccessTools.DeclaredConstructor*"></a>
 
   <h3 id="HarmonyLib_AccessTools_DeclaredConstructor_System_Type_System_Type___System_Boolean_" data-uid="HarmonyLib.AccessTools.DeclaredConstructor(System.Type,System.Type[],System.Boolean)">
-  DeclaredConstructor(Type, Type[], bool)
+  DeclaredConstructor(Type?, Type[]?, bool)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -751,7 +751,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static ConstructorInfo DeclaredConstructor(Type type, Type[] parameters = null, bool searchForStatic = false)</code></pre>
+    <pre><code class="lang-csharp hljs">public static ConstructorInfo? DeclaredConstructor(Type? type, Type[]? parameters = null, bool searchForStatic = false)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -796,7 +796,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static EventInfo DeclaredEvent(string typeColonName)</code></pre>
+    <pre><code class="lang-csharp hljs">public static EventInfo? DeclaredEvent(string typeColonName)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -826,7 +826,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_DeclaredEvent_" data-uid="HarmonyLib.AccessTools.DeclaredEvent*"></a>
 
   <h3 id="HarmonyLib_AccessTools_DeclaredEvent_System_Type_System_String_" data-uid="HarmonyLib.AccessTools.DeclaredEvent(System.Type,System.String)">
-  DeclaredEvent(Type, string)
+  DeclaredEvent(Type?, string?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -835,7 +835,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static EventInfo DeclaredEvent(Type type, string name)</code></pre>
+    <pre><code class="lang-csharp hljs">public static EventInfo? DeclaredEvent(Type? type, string? name)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -877,7 +877,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo DeclaredEventAdder(string typeColonName)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? DeclaredEventAdder(string typeColonName)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -907,7 +907,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_DeclaredEventAdder_" data-uid="HarmonyLib.AccessTools.DeclaredEventAdder*"></a>
 
   <h3 id="HarmonyLib_AccessTools_DeclaredEventAdder_System_Type_System_String_" data-uid="HarmonyLib.AccessTools.DeclaredEventAdder(System.Type,System.String)">
-  DeclaredEventAdder(Type, string)
+  DeclaredEventAdder(Type?, string?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -916,7 +916,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo DeclaredEventAdder(Type type, string name)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? DeclaredEventAdder(Type? type, string? name)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -958,7 +958,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo DeclaredEventRemover(string typeColonName)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? DeclaredEventRemover(string typeColonName)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -988,7 +988,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_DeclaredEventRemover_" data-uid="HarmonyLib.AccessTools.DeclaredEventRemover*"></a>
 
   <h3 id="HarmonyLib_AccessTools_DeclaredEventRemover_System_Type_System_String_" data-uid="HarmonyLib.AccessTools.DeclaredEventRemover(System.Type,System.String)">
-  DeclaredEventRemover(Type, string)
+  DeclaredEventRemover(Type?, string?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -997,7 +997,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo DeclaredEventRemover(Type type, string name)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? DeclaredEventRemover(Type? type, string? name)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1039,7 +1039,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static FieldInfo DeclaredField(string typeColonName)</code></pre>
+    <pre><code class="lang-csharp hljs">public static FieldInfo? DeclaredField(string typeColonName)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1069,7 +1069,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_DeclaredField_" data-uid="HarmonyLib.AccessTools.DeclaredField*"></a>
 
   <h3 id="HarmonyLib_AccessTools_DeclaredField_System_Type_System_Int32_" data-uid="HarmonyLib.AccessTools.DeclaredField(System.Type,System.Int32)">
-  DeclaredField(Type, int)
+  DeclaredField(Type?, int)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1078,7 +1078,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static FieldInfo DeclaredField(Type type, int idx)</code></pre>
+    <pre><code class="lang-csharp hljs">public static FieldInfo? DeclaredField(Type? type, int idx)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1111,7 +1111,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_DeclaredField_" data-uid="HarmonyLib.AccessTools.DeclaredField*"></a>
 
   <h3 id="HarmonyLib_AccessTools_DeclaredField_System_Type_System_String_" data-uid="HarmonyLib.AccessTools.DeclaredField(System.Type,System.String)">
-  DeclaredField(Type, string)
+  DeclaredField(Type?, string?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1120,7 +1120,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static FieldInfo DeclaredField(Type type, string name)</code></pre>
+    <pre><code class="lang-csharp hljs">public static FieldInfo? DeclaredField(Type? type, string? name)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1153,7 +1153,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_DeclaredFinalizer_" data-uid="HarmonyLib.AccessTools.DeclaredFinalizer*"></a>
 
   <h3 id="HarmonyLib_AccessTools_DeclaredFinalizer_System_Type_" data-uid="HarmonyLib.AccessTools.DeclaredFinalizer(System.Type)">
-  DeclaredFinalizer(Type)
+  DeclaredFinalizer(Type?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1162,7 +1162,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo DeclaredFinalizer(Type type)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? DeclaredFinalizer(Type? type)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1192,7 +1192,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_DeclaredIndexer_" data-uid="HarmonyLib.AccessTools.DeclaredIndexer*"></a>
 
   <h3 id="HarmonyLib_AccessTools_DeclaredIndexer_System_Type_System_Type___" data-uid="HarmonyLib.AccessTools.DeclaredIndexer(System.Type,System.Type[])">
-  DeclaredIndexer(Type, Type[])
+  DeclaredIndexer(Type?, Type[]?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1201,7 +1201,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static PropertyInfo DeclaredIndexer(Type type, Type[] parameters = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public static PropertyInfo? DeclaredIndexer(Type? type, Type[]? parameters = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1234,7 +1234,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_DeclaredIndexerGetter_" data-uid="HarmonyLib.AccessTools.DeclaredIndexerGetter*"></a>
 
   <h3 id="HarmonyLib_AccessTools_DeclaredIndexerGetter_System_Type_System_Type___" data-uid="HarmonyLib.AccessTools.DeclaredIndexerGetter(System.Type,System.Type[])">
-  DeclaredIndexerGetter(Type, Type[])
+  DeclaredIndexerGetter(Type?, Type[]?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1243,7 +1243,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo DeclaredIndexerGetter(Type type, Type[] parameters = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? DeclaredIndexerGetter(Type? type, Type[]? parameters = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1276,7 +1276,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_DeclaredIndexerSetter_" data-uid="HarmonyLib.AccessTools.DeclaredIndexerSetter*"></a>
 
   <h3 id="HarmonyLib_AccessTools_DeclaredIndexerSetter_System_Type_System_Type___" data-uid="HarmonyLib.AccessTools.DeclaredIndexerSetter(System.Type,System.Type[])">
-  DeclaredIndexerSetter(Type, Type[])
+  DeclaredIndexerSetter(Type?, Type[]?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1285,7 +1285,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo DeclaredIndexerSetter(Type type, Type[] parameters)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? DeclaredIndexerSetter(Type? type, Type[]? parameters)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1318,7 +1318,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_DeclaredMethod_" data-uid="HarmonyLib.AccessTools.DeclaredMethod*"></a>
 
   <h3 id="HarmonyLib_AccessTools_DeclaredMethod_System_String_System_Type___System_Type___" data-uid="HarmonyLib.AccessTools.DeclaredMethod(System.String,System.Type[],System.Type[])">
-  DeclaredMethod(string, Type[], Type[])
+  DeclaredMethod(string, Type[]?, Type[]?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1327,7 +1327,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo DeclaredMethod(string typeColonName, Type[] parameters = null, Type[] generics = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? DeclaredMethod(string typeColonName, Type[]? parameters = null, Type[]? generics = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1363,7 +1363,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_DeclaredMethod_" data-uid="HarmonyLib.AccessTools.DeclaredMethod*"></a>
 
   <h3 id="HarmonyLib_AccessTools_DeclaredMethod_System_Type_System_String_System_Type___System_Type___" data-uid="HarmonyLib.AccessTools.DeclaredMethod(System.Type,System.String,System.Type[],System.Type[])">
-  DeclaredMethod(Type, string, Type[], Type[])
+  DeclaredMethod(Type?, string?, Type[]?, Type[]?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1372,7 +1372,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo DeclaredMethod(Type type, string name, Type[] parameters = null, Type[] generics = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? DeclaredMethod(Type? type, string? name, Type[]? parameters = null, Type[]? generics = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1420,7 +1420,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static PropertyInfo DeclaredProperty(string typeColonName)</code></pre>
+    <pre><code class="lang-csharp hljs">public static PropertyInfo? DeclaredProperty(string typeColonName)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1450,7 +1450,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_DeclaredProperty_" data-uid="HarmonyLib.AccessTools.DeclaredProperty*"></a>
 
   <h3 id="HarmonyLib_AccessTools_DeclaredProperty_System_Type_System_String_" data-uid="HarmonyLib.AccessTools.DeclaredProperty(System.Type,System.String)">
-  DeclaredProperty(Type, string)
+  DeclaredProperty(Type?, string?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1459,7 +1459,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static PropertyInfo DeclaredProperty(Type type, string name)</code></pre>
+    <pre><code class="lang-csharp hljs">public static PropertyInfo? DeclaredProperty(Type? type, string? name)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1501,7 +1501,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo DeclaredPropertyGetter(string typeColonName)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? DeclaredPropertyGetter(string typeColonName)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1531,7 +1531,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_DeclaredPropertyGetter_" data-uid="HarmonyLib.AccessTools.DeclaredPropertyGetter*"></a>
 
   <h3 id="HarmonyLib_AccessTools_DeclaredPropertyGetter_System_Type_System_String_" data-uid="HarmonyLib.AccessTools.DeclaredPropertyGetter(System.Type,System.String)">
-  DeclaredPropertyGetter(Type, string)
+  DeclaredPropertyGetter(Type?, string?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1540,7 +1540,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo DeclaredPropertyGetter(Type type, string name)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? DeclaredPropertyGetter(Type? type, string? name)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1582,7 +1582,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo DeclaredPropertySetter(string typeColonName)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? DeclaredPropertySetter(string typeColonName)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1612,7 +1612,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_DeclaredPropertySetter_" data-uid="HarmonyLib.AccessTools.DeclaredPropertySetter*"></a>
 
   <h3 id="HarmonyLib_AccessTools_DeclaredPropertySetter_System_Type_System_String_" data-uid="HarmonyLib.AccessTools.DeclaredPropertySetter(System.Type,System.String)">
-  DeclaredPropertySetter(Type, string)
+  DeclaredPropertySetter(Type?, string?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1621,7 +1621,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo DeclaredPropertySetter(Type type, string name)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? DeclaredPropertySetter(Type? type, string? name)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1654,7 +1654,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_EnumeratorMoveNext_" data-uid="HarmonyLib.AccessTools.EnumeratorMoveNext*"></a>
 
   <h3 id="HarmonyLib_AccessTools_EnumeratorMoveNext_System_Reflection_MethodBase_" data-uid="HarmonyLib.AccessTools.EnumeratorMoveNext(System.Reflection.MethodBase)">
-  EnumeratorMoveNext(MethodBase)
+  EnumeratorMoveNext(MethodBase?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1663,7 +1663,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo EnumeratorMoveNext(MethodBase method)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? EnumeratorMoveNext(MethodBase? method)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1702,7 +1702,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static EventInfo Event(string typeColonName)</code></pre>
+    <pre><code class="lang-csharp hljs">public static EventInfo? Event(string typeColonName)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1732,7 +1732,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_Event_" data-uid="HarmonyLib.AccessTools.Event*"></a>
 
   <h3 id="HarmonyLib_AccessTools_Event_System_Type_System_String_" data-uid="HarmonyLib.AccessTools.Event(System.Type,System.String)">
-  Event(Type, string)
+  Event(Type?, string?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1741,7 +1741,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static EventInfo Event(Type type, string name)</code></pre>
+    <pre><code class="lang-csharp hljs">public static EventInfo? Event(Type? type, string? name)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1783,7 +1783,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo EventAdder(string typeColonName)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? EventAdder(string typeColonName)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1813,7 +1813,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_EventAdder_" data-uid="HarmonyLib.AccessTools.EventAdder*"></a>
 
   <h3 id="HarmonyLib_AccessTools_EventAdder_System_Type_System_String_" data-uid="HarmonyLib.AccessTools.EventAdder(System.Type,System.String)">
-  EventAdder(Type, string)
+  EventAdder(Type?, string?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1822,7 +1822,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo EventAdder(Type type, string name)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? EventAdder(Type? type, string? name)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1864,7 +1864,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo EventRemover(string typeColonName)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? EventRemover(string typeColonName)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1894,7 +1894,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_EventRemover_" data-uid="HarmonyLib.AccessTools.EventRemover*"></a>
 
   <h3 id="HarmonyLib_AccessTools_EventRemover_System_Type_System_String_" data-uid="HarmonyLib.AccessTools.EventRemover(System.Type,System.String)">
-  EventRemover(Type, string)
+  EventRemover(Type?, string?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1903,7 +1903,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo EventRemover(Type type, string name)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? EventRemover(Type? type, string? name)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1945,7 +1945,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static FieldInfo Field(string typeColonName)</code></pre>
+    <pre><code class="lang-csharp hljs">public static FieldInfo? Field(string typeColonName)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1975,7 +1975,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <a id="HarmonyLib_AccessTools_Field_" data-uid="HarmonyLib.AccessTools.Field*"></a>
 
   <h3 id="HarmonyLib_AccessTools_Field_System_Type_System_String_" data-uid="HarmonyLib.AccessTools.Field(System.Type,System.String)">
-  Field(Type, string)
+  Field(Type?, string?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1984,7 +1984,7 @@ Parameters can use reference conversions or boxing and unboxing, and a <code>ref
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static FieldInfo Field(Type type, string name)</code></pre>
+    <pre><code class="lang-csharp hljs">public static FieldInfo? Field(Type? type, string? name)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -2374,7 +2374,7 @@ Instead, the non-value-type check is done at runtime within the method.
   <a id="HarmonyLib_AccessTools_Finalizer_" data-uid="HarmonyLib.AccessTools.Finalizer*"></a>
 
   <h3 id="HarmonyLib_AccessTools_Finalizer_System_Type_" data-uid="HarmonyLib.AccessTools.Finalizer(System.Type)">
-  Finalizer(Type)
+  Finalizer(Type?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -2383,7 +2383,7 @@ Instead, the non-value-type check is done at runtime within the method.
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo Finalizer(Type type)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? Finalizer(Type? type)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -2413,7 +2413,7 @@ Instead, the non-value-type check is done at runtime within the method.
   <a id="HarmonyLib_AccessTools_FindIncludingBaseTypes_" data-uid="HarmonyLib.AccessTools.FindIncludingBaseTypes*"></a>
 
   <h3 id="HarmonyLib_AccessTools_FindIncludingBaseTypes__1_System_Type_System_Func_System_Type___0__" data-uid="HarmonyLib.AccessTools.FindIncludingBaseTypes``1(System.Type,System.Func{System.Type,``0})">
-  FindIncludingBaseTypes&lt;T&gt;(Type, Func&lt;Type, T&gt;)
+  FindIncludingBaseTypes&lt;T&gt;(Type, Func&lt;Type, T?&gt;)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -2422,7 +2422,7 @@ Instead, the non-value-type check is done at runtime within the method.
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static T FindIncludingBaseTypes&lt;T&gt;(Type type, Func&lt;Type, T&gt; func) where T : class</code></pre>
+    <pre><code class="lang-csharp hljs">public static T? FindIncludingBaseTypes&lt;T&gt;(Type type, Func&lt;Type, T?&gt; func) where T : class</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -2466,7 +2466,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_FindIncludingInnerTypes_" data-uid="HarmonyLib.AccessTools.FindIncludingInnerTypes*"></a>
 
   <h3 id="HarmonyLib_AccessTools_FindIncludingInnerTypes__1_System_Type_System_Func_System_Type___0__" data-uid="HarmonyLib.AccessTools.FindIncludingInnerTypes``1(System.Type,System.Func{System.Type,``0})">
-  FindIncludingInnerTypes&lt;T&gt;(Type, Func&lt;Type, T&gt;)
+  FindIncludingInnerTypes&lt;T&gt;(Type, Func&lt;Type, T?&gt;)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -2475,7 +2475,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static T FindIncludingInnerTypes&lt;T&gt;(Type type, Func&lt;Type, T&gt; func) where T : class</code></pre>
+    <pre><code class="lang-csharp hljs">public static T? FindIncludingInnerTypes&lt;T&gt;(Type type, Func&lt;Type, T?&gt; func) where T : class</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -2514,7 +2514,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_FirstConstructor_" data-uid="HarmonyLib.AccessTools.FirstConstructor*"></a>
 
   <h3 id="HarmonyLib_AccessTools_FirstConstructor_System_Type_System_Func_System_Reflection_ConstructorInfo_System_Boolean__" data-uid="HarmonyLib.AccessTools.FirstConstructor(System.Type,System.Func{System.Reflection.ConstructorInfo,System.Boolean})">
-  FirstConstructor(Type, Func&lt;ConstructorInfo, bool&gt;)
+  FirstConstructor(Type?, Func&lt;ConstructorInfo, bool&gt;?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -2523,7 +2523,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static ConstructorInfo FirstConstructor(Type type, Func&lt;ConstructorInfo, bool&gt; predicate)</code></pre>
+    <pre><code class="lang-csharp hljs">public static ConstructorInfo? FirstConstructor(Type? type, Func&lt;ConstructorInfo, bool&gt;? predicate)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -2556,7 +2556,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_FirstInner_" data-uid="HarmonyLib.AccessTools.FirstInner*"></a>
 
   <h3 id="HarmonyLib_AccessTools_FirstInner_System_Type_System_Func_System_Type_System_Boolean__" data-uid="HarmonyLib.AccessTools.FirstInner(System.Type,System.Func{System.Type,System.Boolean})">
-  FirstInner(Type, Func&lt;Type, bool&gt;)
+  FirstInner(Type?, Func&lt;Type, bool&gt;?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -2565,7 +2565,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Type FirstInner(Type type, Func&lt;Type, bool&gt; predicate)</code></pre>
+    <pre><code class="lang-csharp hljs">public static Type? FirstInner(Type? type, Func&lt;Type, bool&gt;? predicate)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -2598,7 +2598,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_FirstMethod_" data-uid="HarmonyLib.AccessTools.FirstMethod*"></a>
 
   <h3 id="HarmonyLib_AccessTools_FirstMethod_System_Type_System_Func_System_Reflection_MethodInfo_System_Boolean__" data-uid="HarmonyLib.AccessTools.FirstMethod(System.Type,System.Func{System.Reflection.MethodInfo,System.Boolean})">
-  FirstMethod(Type, Func&lt;MethodInfo, bool&gt;)
+  FirstMethod(Type?, Func&lt;MethodInfo, bool&gt;?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -2607,7 +2607,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo FirstMethod(Type type, Func&lt;MethodInfo, bool&gt; predicate)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? FirstMethod(Type? type, Func&lt;MethodInfo, bool&gt;? predicate)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -2640,7 +2640,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_FirstProperty_" data-uid="HarmonyLib.AccessTools.FirstProperty*"></a>
 
   <h3 id="HarmonyLib_AccessTools_FirstProperty_System_Type_System_Func_System_Reflection_PropertyInfo_System_Boolean__" data-uid="HarmonyLib.AccessTools.FirstProperty(System.Type,System.Func{System.Reflection.PropertyInfo,System.Boolean})">
-  FirstProperty(Type, Func&lt;PropertyInfo, bool&gt;)
+  FirstProperty(Type?, Func&lt;PropertyInfo, bool&gt;?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -2649,7 +2649,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static PropertyInfo FirstProperty(Type type, Func&lt;PropertyInfo, bool&gt; predicate)</code></pre>
+    <pre><code class="lang-csharp hljs">public static PropertyInfo? FirstProperty(Type? type, Func&lt;PropertyInfo, bool&gt;? predicate)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -2682,7 +2682,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_GetDeclaredConstructors_" data-uid="HarmonyLib.AccessTools.GetDeclaredConstructors*"></a>
 
   <h3 id="HarmonyLib_AccessTools_GetDeclaredConstructors_System_Type_System_Nullable_System_Boolean__" data-uid="HarmonyLib.AccessTools.GetDeclaredConstructors(System.Type,System.Nullable{System.Boolean})">
-  GetDeclaredConstructors(Type, bool?)
+  GetDeclaredConstructors(Type?, bool?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -2691,7 +2691,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static List&lt;ConstructorInfo&gt; GetDeclaredConstructors(Type type, bool? searchForStatic = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public static List&lt;ConstructorInfo&gt; GetDeclaredConstructors(Type? type, bool? searchForStatic = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -2724,7 +2724,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_GetDeclaredFields_" data-uid="HarmonyLib.AccessTools.GetDeclaredFields*"></a>
 
   <h3 id="HarmonyLib_AccessTools_GetDeclaredFields_System_Type_" data-uid="HarmonyLib.AccessTools.GetDeclaredFields(System.Type)">
-  GetDeclaredFields(Type)
+  GetDeclaredFields(Type?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -2733,7 +2733,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static List&lt;FieldInfo&gt; GetDeclaredFields(Type type)</code></pre>
+    <pre><code class="lang-csharp hljs">public static List&lt;FieldInfo&gt; GetDeclaredFields(Type? type)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -2808,7 +2808,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_GetDeclaredMethods_" data-uid="HarmonyLib.AccessTools.GetDeclaredMethods*"></a>
 
   <h3 id="HarmonyLib_AccessTools_GetDeclaredMethods_System_Type_" data-uid="HarmonyLib.AccessTools.GetDeclaredMethods(System.Type)">
-  GetDeclaredMethods(Type)
+  GetDeclaredMethods(Type?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -2817,7 +2817,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static List&lt;MethodInfo&gt; GetDeclaredMethods(Type type)</code></pre>
+    <pre><code class="lang-csharp hljs">public static List&lt;MethodInfo&gt; GetDeclaredMethods(Type? type)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -2847,7 +2847,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_GetDeclaredProperties_" data-uid="HarmonyLib.AccessTools.GetDeclaredProperties*"></a>
 
   <h3 id="HarmonyLib_AccessTools_GetDeclaredProperties_System_Type_" data-uid="HarmonyLib.AccessTools.GetDeclaredProperties(System.Type)">
-  GetDeclaredProperties(Type)
+  GetDeclaredProperties(Type?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -2856,7 +2856,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static List&lt;PropertyInfo&gt; GetDeclaredProperties(Type type)</code></pre>
+    <pre><code class="lang-csharp hljs">public static List&lt;PropertyInfo&gt; GetDeclaredProperties(Type? type)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -2886,7 +2886,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_GetDefaultValue_" data-uid="HarmonyLib.AccessTools.GetDefaultValue*"></a>
 
   <h3 id="HarmonyLib_AccessTools_GetDefaultValue_System_Type_" data-uid="HarmonyLib.AccessTools.GetDefaultValue(System.Type)">
-  GetDefaultValue(Type)
+  GetDefaultValue(Type?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -2895,7 +2895,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static object GetDefaultValue(Type type)</code></pre>
+    <pre><code class="lang-csharp hljs">public static object? GetDefaultValue(Type? type)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -2925,7 +2925,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_GetFieldNames_" data-uid="HarmonyLib.AccessTools.GetFieldNames*"></a>
 
   <h3 id="HarmonyLib_AccessTools_GetFieldNames_System_Object_" data-uid="HarmonyLib.AccessTools.GetFieldNames(System.Object)">
-  GetFieldNames(object)
+  GetFieldNames(object?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -2934,7 +2934,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static List&lt;string&gt; GetFieldNames(object instance)</code></pre>
+    <pre><code class="lang-csharp hljs">public static List&lt;string&gt; GetFieldNames(object? instance)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -2964,7 +2964,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_GetFieldNames_" data-uid="HarmonyLib.AccessTools.GetFieldNames*"></a>
 
   <h3 id="HarmonyLib_AccessTools_GetFieldNames_System_Type_" data-uid="HarmonyLib.AccessTools.GetFieldNames(System.Type)">
-  GetFieldNames(Type)
+  GetFieldNames(Type?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -2973,7 +2973,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static List&lt;string&gt; GetFieldNames(Type type)</code></pre>
+    <pre><code class="lang-csharp hljs">public static List&lt;string&gt; GetFieldNames(Type? type)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -3012,7 +3012,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo GetMethodByModuleAndToken(string moduleGUID, int token)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? GetMethodByModuleAndToken(string moduleGUID, int token)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -3044,7 +3044,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_GetMethodNames_" data-uid="HarmonyLib.AccessTools.GetMethodNames*"></a>
 
   <h3 id="HarmonyLib_AccessTools_GetMethodNames_System_Object_" data-uid="HarmonyLib.AccessTools.GetMethodNames(System.Object)">
-  GetMethodNames(object)
+  GetMethodNames(object?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -3053,7 +3053,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static List&lt;string&gt; GetMethodNames(object instance)</code></pre>
+    <pre><code class="lang-csharp hljs">public static List&lt;string&gt; GetMethodNames(object? instance)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -3083,7 +3083,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_GetMethodNames_" data-uid="HarmonyLib.AccessTools.GetMethodNames*"></a>
 
   <h3 id="HarmonyLib_AccessTools_GetMethodNames_System_Type_" data-uid="HarmonyLib.AccessTools.GetMethodNames(System.Type)">
-  GetMethodNames(Type)
+  GetMethodNames(Type?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -3092,7 +3092,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static List&lt;string&gt; GetMethodNames(Type type)</code></pre>
+    <pre><code class="lang-csharp hljs">public static List&lt;string&gt; GetMethodNames(Type? type)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -3158,7 +3158,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_GetPropertyNames_" data-uid="HarmonyLib.AccessTools.GetPropertyNames*"></a>
 
   <h3 id="HarmonyLib_AccessTools_GetPropertyNames_System_Object_" data-uid="HarmonyLib.AccessTools.GetPropertyNames(System.Object)">
-  GetPropertyNames(object)
+  GetPropertyNames(object?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -3167,7 +3167,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static List&lt;string&gt; GetPropertyNames(object instance)</code></pre>
+    <pre><code class="lang-csharp hljs">public static List&lt;string&gt; GetPropertyNames(object? instance)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -3197,7 +3197,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_GetPropertyNames_" data-uid="HarmonyLib.AccessTools.GetPropertyNames*"></a>
 
   <h3 id="HarmonyLib_AccessTools_GetPropertyNames_System_Type_" data-uid="HarmonyLib.AccessTools.GetPropertyNames(System.Type)">
-  GetPropertyNames(Type)
+  GetPropertyNames(Type?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -3206,7 +3206,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static List&lt;string&gt; GetPropertyNames(Type type)</code></pre>
+    <pre><code class="lang-csharp hljs">public static List&lt;string&gt; GetPropertyNames(Type? type)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -3236,7 +3236,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_GetReturnedType_" data-uid="HarmonyLib.AccessTools.GetReturnedType*"></a>
 
   <h3 id="HarmonyLib_AccessTools_GetReturnedType_System_Reflection_MethodBase_" data-uid="HarmonyLib.AccessTools.GetReturnedType(System.Reflection.MethodBase)">
-  GetReturnedType(MethodBase)
+  GetReturnedType(MethodBase?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -3245,7 +3245,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Type GetReturnedType(MethodBase methodOrConstructor)</code></pre>
+    <pre><code class="lang-csharp hljs">public static Type? GetReturnedType(MethodBase? methodOrConstructor)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -3275,7 +3275,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <a id="HarmonyLib_AccessTools_GetTypes_" data-uid="HarmonyLib.AccessTools.GetTypes*"></a>
 
   <h3 id="HarmonyLib_AccessTools_GetTypes_System_Object___" data-uid="HarmonyLib.AccessTools.GetTypes(System.Object[])">
-  GetTypes(object[])
+  GetTypes(object?[]?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -3284,7 +3284,7 @@ The top-most type in the type hierarchy of all non-interface types (including va
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Type[] GetTypes(object[] parameters)</code></pre>
+    <pre><code class="lang-csharp hljs">public static Type[] GetTypes(object?[]? parameters)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -3367,7 +3367,7 @@ filtered for non-null values).</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Type GetUnderlyingType(this MemberInfo member)</code></pre>
+    <pre><code class="lang-csharp hljs">public static Type? GetUnderlyingType(this MemberInfo member)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -3397,7 +3397,7 @@ filtered for non-null values).</p>
   <a id="HarmonyLib_AccessTools_HarmonyDelegate_" data-uid="HarmonyLib.AccessTools.HarmonyDelegate*"></a>
 
   <h3 id="HarmonyLib_AccessTools_HarmonyDelegate__1_System_Object_" data-uid="HarmonyLib.AccessTools.HarmonyDelegate``1(System.Object)">
-  HarmonyDelegate&lt;DelegateType&gt;(object)
+  HarmonyDelegate&lt;DelegateType&gt;(object?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -3406,7 +3406,7 @@ filtered for non-null values).</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static DelegateType HarmonyDelegate&lt;DelegateType&gt;(object instance = null) where DelegateType : Delegate</code></pre>
+    <pre><code class="lang-csharp hljs">public static DelegateType HarmonyDelegate&lt;DelegateType&gt;(object? instance = null) where DelegateType : Delegate</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -3439,7 +3439,7 @@ attributes on <code class="typeparamref">DelegateType</code></p>
 
 
   <h4 class="section" id="HarmonyLib_AccessTools_HarmonyDelegate__1_System_Object__remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>This calls <a class="xref" href="HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_MethodDelegate__1_System_Reflection_MethodInfo_System_Object_System_Boolean_System_Type___">MethodDelegate&lt;DelegateType&gt;(MethodInfo, object, bool, Type[])</a> with the <code>method</code> and <code>virtualCall</code> arguments
+  <div class="markdown level1 remarks"><p>This calls <a class="xref" href="HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_MethodDelegate__1_System_Reflection_MethodInfo_System_Object_System_Boolean_System_Type___">MethodDelegate&lt;DelegateType&gt;(MethodInfo, object?, bool, Type[]?)</a> with the <code>method</code> and <code>virtualCall</code> arguments
 determined from the [<a class="xref" href="HarmonyLib.HarmonyDelegate.html">HarmonyDelegate</a>] attributes on <code class="typeparamref">DelegateType</code>,
 and the given <code class="paramref">instance</code> (for closed instance delegates).</p>
 </div>
@@ -3488,7 +3488,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <a id="HarmonyLib_AccessTools_Indexer_" data-uid="HarmonyLib.AccessTools.Indexer*"></a>
 
   <h3 id="HarmonyLib_AccessTools_Indexer_System_Type_System_Type___" data-uid="HarmonyLib.AccessTools.Indexer(System.Type,System.Type[])">
-  Indexer(Type, Type[])
+  Indexer(Type?, Type[]?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -3497,7 +3497,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static PropertyInfo Indexer(Type type, Type[] parameters = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public static PropertyInfo? Indexer(Type? type, Type[]? parameters = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -3530,7 +3530,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <a id="HarmonyLib_AccessTools_IndexerGetter_" data-uid="HarmonyLib.AccessTools.IndexerGetter*"></a>
 
   <h3 id="HarmonyLib_AccessTools_IndexerGetter_System_Type_System_Type___" data-uid="HarmonyLib.AccessTools.IndexerGetter(System.Type,System.Type[])">
-  IndexerGetter(Type, Type[])
+  IndexerGetter(Type?, Type[]?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -3539,7 +3539,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo IndexerGetter(Type type, Type[] parameters = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? IndexerGetter(Type? type, Type[]? parameters = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -3572,7 +3572,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <a id="HarmonyLib_AccessTools_IndexerSetter_" data-uid="HarmonyLib.AccessTools.IndexerSetter*"></a>
 
   <h3 id="HarmonyLib_AccessTools_IndexerSetter_System_Type_System_Type___" data-uid="HarmonyLib.AccessTools.IndexerSetter(System.Type,System.Type[])">
-  IndexerSetter(Type, Type[])
+  IndexerSetter(Type?, Type[]?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -3581,7 +3581,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo IndexerSetter(Type type, Type[] parameters = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? IndexerSetter(Type? type, Type[]? parameters = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -3614,7 +3614,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <a id="HarmonyLib_AccessTools_Inner_" data-uid="HarmonyLib.AccessTools.Inner*"></a>
 
   <h3 id="HarmonyLib_AccessTools_Inner_System_Type_System_String_" data-uid="HarmonyLib.AccessTools.Inner(System.Type,System.String)">
-  Inner(Type, string)
+  Inner(Type?, string?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -3623,7 +3623,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Type Inner(Type type, string name)</code></pre>
+    <pre><code class="lang-csharp hljs">public static Type? Inner(Type? type, string? name)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -4139,7 +4139,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <a id="HarmonyLib_AccessTools_LocalFunction_" data-uid="HarmonyLib.AccessTools.LocalFunction*"></a>
 
   <h3 id="HarmonyLib_AccessTools_LocalFunction_System_Reflection_MethodBase_System_String_System_Type___" data-uid="HarmonyLib.AccessTools.LocalFunction(System.Reflection.MethodBase,System.String,System.Type[])">
-  LocalFunction(MethodBase, string, Type[])
+  LocalFunction(MethodBase, string, Type[]?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.Generated.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -4148,7 +4148,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo LocalFunction(MethodBase containingMethod, string name, Type[] parameters = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo LocalFunction(MethodBase containingMethod, string name, Type[]? parameters = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -4334,7 +4334,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <a id="HarmonyLib_AccessTools_Method_" data-uid="HarmonyLib.AccessTools.Method*"></a>
 
   <h3 id="HarmonyLib_AccessTools_Method_System_String_System_Type___System_Type___" data-uid="HarmonyLib.AccessTools.Method(System.String,System.Type[],System.Type[])">
-  Method(string, Type[], Type[])
+  Method(string, Type[]?, Type[]?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -4343,7 +4343,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo Method(string typeColonName, Type[] parameters = null, Type[] generics = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? Method(string typeColonName, Type[]? parameters = null, Type[]? generics = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -4379,7 +4379,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <a id="HarmonyLib_AccessTools_Method_" data-uid="HarmonyLib.AccessTools.Method*"></a>
 
   <h3 id="HarmonyLib_AccessTools_Method_System_Type_System_String_System_Type___System_Type___" data-uid="HarmonyLib.AccessTools.Method(System.Type,System.String,System.Type[],System.Type[])">
-  Method(Type, string, Type[], Type[])
+  Method(Type?, string?, Type[]?, Type[]?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -4388,7 +4388,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo Method(Type type, string name, Type[] parameters = null, Type[] generics = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? Method(Type? type, string? name, Type[]? parameters = null, Type[]? generics = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -4427,7 +4427,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <a id="HarmonyLib_AccessTools_MethodDelegate_" data-uid="HarmonyLib.AccessTools.MethodDelegate*"></a>
 
   <h3 id="HarmonyLib_AccessTools_MethodDelegate__1_System_Reflection_MethodInfo_System_Object_System_Boolean_System_Type___" data-uid="HarmonyLib.AccessTools.MethodDelegate``1(System.Reflection.MethodInfo,System.Object,System.Boolean,System.Type[])">
-  MethodDelegate&lt;DelegateType&gt;(MethodInfo, object, bool, Type[])
+  MethodDelegate&lt;DelegateType&gt;(MethodInfo, object?, bool, Type[]?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -4436,7 +4436,7 @@ and the given <code class="paramref">instance</code> (for closed instance delega
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static DelegateType MethodDelegate&lt;DelegateType&gt;(MethodInfo method, object instance = null, bool virtualCall = true, Type[] delegateArgs = null) where DelegateType : Delegate</code></pre>
+    <pre><code class="lang-csharp hljs">public static DelegateType MethodDelegate&lt;DelegateType&gt;(MethodInfo method, object? instance = null, bool virtualCall = true, Type[]? delegateArgs = null) where DelegateType : Delegate</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -4456,12 +4456,8 @@ else, invocation of the delegate calls the exact specified <code class="paramref
 Note: if <code>false</code> and <code class="paramref">method</code> is an interface method, an ArgumentException is thrown.</p>
 </dd>
     <dt><code>delegateArgs</code> <span class="xref">Type</span>[]</dt>
-    <dd><p>Only applies for instance methods, and if argument <code class="paramref">instance</code> is null.
-This argument only matters if the target <code class="paramref">method</code> signature contains a value type (such as struct or primitive types),
-and your <code class="typeparamref">DelegateType</code> argument is replaced by a non-value type
-(usually <code>object</code>) instead of using said value type.
-Use this if the generic arguments of <code class="typeparamref">DelegateType</code> doesn't represent the delegate's
-arguments, and calling this function fails</p>
+    <dd><p>Optional parameter types for an open instance delegate, starting with the receiver.
+If you omit them, Harmony reads the parameters from the delegate's Invoke method</p>
 </dd>
   </dl>
 
@@ -4501,7 +4497,7 @@ and both class and struct methods.
   <a id="HarmonyLib_AccessTools_MethodDelegate_" data-uid="HarmonyLib.AccessTools.MethodDelegate*"></a>
 
   <h3 id="HarmonyLib_AccessTools_MethodDelegate__1_System_String_System_Object_System_Boolean_System_Type___" data-uid="HarmonyLib.AccessTools.MethodDelegate``1(System.String,System.Object,System.Boolean,System.Type[])">
-  MethodDelegate&lt;DelegateType&gt;(string, object, bool, Type[])
+  MethodDelegate&lt;DelegateType&gt;(string, object?, bool, Type[]?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -4510,7 +4506,7 @@ and both class and struct methods.
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static DelegateType MethodDelegate&lt;DelegateType&gt;(string typeColonName, object instance = null, bool virtualCall = true, Type[] delegateArgs = null) where DelegateType : Delegate</code></pre>
+    <pre><code class="lang-csharp hljs">public static DelegateType MethodDelegate&lt;DelegateType&gt;(string typeColonName, object? instance = null, bool virtualCall = true, Type[]? delegateArgs = null) where DelegateType : Delegate</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -4530,12 +4526,8 @@ else, invocation of the delegate calls the exact specified <code class="paramref
 Note: if <code>false</code> and <code class="paramref">typeColonName</code> is an interface method, an ArgumentException is thrown.</p>
 </dd>
     <dt><code>delegateArgs</code> <span class="xref">Type</span>[]</dt>
-    <dd><p>Only applies for instance methods, and if argument <code class="paramref">instance</code> is null.
-This argument only matters if the target <code class="paramref">typeColonName</code> signature contains a value type (such as struct or primitive types),
-and your <code class="typeparamref">DelegateType</code> argument is replaced by a non-value type
-(usually <code>object</code>) instead of using said value type.
-Use this if the generic arguments of <code class="typeparamref">DelegateType</code> doesn't represent the delegate's
-arguments, and calling this function fails</p>
+    <dd><p>Optional parameter types for an open instance delegate, starting with the receiver.
+If you omit them, Harmony reads the parameters from the delegate's Invoke method</p>
 </dd>
   </dl>
 
@@ -4584,7 +4576,7 @@ and both class and struct methods.
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static PropertyInfo Property(string typeColonName)</code></pre>
+    <pre><code class="lang-csharp hljs">public static PropertyInfo? Property(string typeColonName)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -4614,7 +4606,7 @@ and both class and struct methods.
   <a id="HarmonyLib_AccessTools_Property_" data-uid="HarmonyLib.AccessTools.Property*"></a>
 
   <h3 id="HarmonyLib_AccessTools_Property_System_Type_System_String_" data-uid="HarmonyLib.AccessTools.Property(System.Type,System.String)">
-  Property(Type, string)
+  Property(Type?, string?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -4623,7 +4615,7 @@ and both class and struct methods.
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static PropertyInfo Property(Type type, string name)</code></pre>
+    <pre><code class="lang-csharp hljs">public static PropertyInfo? Property(Type? type, string? name)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -4665,7 +4657,7 @@ and both class and struct methods.
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo PropertyGetter(string typeColonName)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? PropertyGetter(string typeColonName)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -4695,7 +4687,7 @@ and both class and struct methods.
   <a id="HarmonyLib_AccessTools_PropertyGetter_" data-uid="HarmonyLib.AccessTools.PropertyGetter*"></a>
 
   <h3 id="HarmonyLib_AccessTools_PropertyGetter_System_Type_System_String_" data-uid="HarmonyLib.AccessTools.PropertyGetter(System.Type,System.String)">
-  PropertyGetter(Type, string)
+  PropertyGetter(Type?, string?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -4704,7 +4696,7 @@ and both class and struct methods.
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo PropertyGetter(Type type, string name)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? PropertyGetter(Type? type, string? name)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -4746,7 +4738,7 @@ and both class and struct methods.
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo PropertySetter(string typeColonName)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? PropertySetter(string typeColonName)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -4776,7 +4768,7 @@ and both class and struct methods.
   <a id="HarmonyLib_AccessTools_PropertySetter_" data-uid="HarmonyLib.AccessTools.PropertySetter*"></a>
 
   <h3 id="HarmonyLib_AccessTools_PropertySetter_System_Type_System_String_" data-uid="HarmonyLib.AccessTools.PropertySetter(System.Type,System.String)">
-  PropertySetter(Type, string)
+  PropertySetter(Type?, string?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -4785,7 +4777,7 @@ and both class and struct methods.
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo PropertySetter(Type type, string name)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? PropertySetter(Type? type, string? name)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -4860,7 +4852,7 @@ and both class and struct methods.
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo StateMachineMoveNext(MethodBase method)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo? StateMachineMoveNext(MethodBase method)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -5416,7 +5408,7 @@ If you need to access a field's value for potentially multiple instances, use <a
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Type TypeByName(string name)</code></pre>
+    <pre><code class="lang-csharp hljs">public static Type? TypeByName(string name)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -5455,7 +5447,7 @@ If you need to access a field's value for potentially multiple instances, use <a
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Type TypeSearch(Regex search, bool invalidateCache = false)</code></pre>
+    <pre><code class="lang-csharp hljs">public static Type? TypeSearch(Regex search, bool invalidateCache = false)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>

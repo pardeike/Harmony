@@ -209,6 +209,22 @@ public static void Reset()
 public static unsafe void LogBytes(long ptr, int len)
 // Same as Log(string str) but logs a hex dump and MD5 hash.
 </code></pre>
+<h4 id="receiving-messages-in-your-own-logger">Receiving messages in your own logger</h4>
+<p>If you write a mod loader, you may want patch errors in the same log as the rest of the game. With <code>FileLog.Subscribe</code> you get the exception, the Harmony ID and the original method when Harmony knows it. Your code still gets the exception from the patch call.</p>
+<pre><code class="lang-csharp" name="diagnostics">static void PatchGame(Harmony harmony)
+{
+    using var subscription = FileLog.Subscribe(entry =&gt;
+    {
+        Console.Error.WriteLine($&quot;{entry.Owner} could not patch {entry.Original}&quot;);
+        Console.Error.WriteLine(entry.Exception);
+    }, HarmonyLogLevel.Error);
+
+    harmony.PatchAll(typeof(Example).Assembly);
+}
+</code></pre>
+<p>This example listens only while <code>PatchAll</code> runs. Keep the subscription for as long as you need it and dispose it when you unload your mod. It receives messages from all users of the same Harmony assembly.</p>
+<p>Choose <code>Info</code> to include calls to <code>FileLog.Log</code>. The default, <code>Debug</code>, also includes buffered lines when Harmony adds them and calls to <code>FileLog.Debug</code> when <code>Harmony.DEBUG</code> is on. The file settings still control the file. A subscription works even if you disable the file with <code>HARMONY_NO_LOG</code>.</p>
+<p>Harmony calls your logger on the thread that reports the message. Several threads can call it at once. Keep it short and avoid waiting for another patch. If your logger throws, Harmony continues with the next logger. Messages you write inside the callback on that thread still go to the file as usual, but do not trigger another callback.</p>
 <h4 id="environment-variables">Environment variables</h4>
 <p>See <a href="basics.html#controlling-filelog-with-environment-variables">Controlling FileLog with Environment Variables</a> for <code>HARMONY_DEBUG</code>, <code>HARMONY_NO_LOG</code> and <code>HARMONY_LOG_FILE</code>. <code>HARMONY_VALIDATE_STACK</code> is explained under <a href="patching-transpiler-codes.html#stack-depth">stack depth</a>.</p>
 

@@ -14,13 +14,13 @@ references:
   fullName: HarmonyLib.AccessTools
   nameWithType: AccessTools
 - uid: HarmonyLib.AccessTools.ActualParameters(System.Reflection.MethodBase,System.Object[])
-  name: ActualParameters(MethodBase, object[])
+  name: ActualParameters(MethodBase, object?[])
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_ActualParameters_System_Reflection_MethodBase_System_Object___
   commentId: M:HarmonyLib.AccessTools.ActualParameters(System.Reflection.MethodBase,System.Object[])
   name.vb: ActualParameters(MethodBase, Object())
-  fullName: HarmonyLib.AccessTools.ActualParameters(System.Reflection.MethodBase, object[])
+  fullName: HarmonyLib.AccessTools.ActualParameters(System.Reflection.MethodBase, object?[])
   fullName.vb: HarmonyLib.AccessTools.ActualParameters(System.Reflection.MethodBase, Object())
-  nameWithType: AccessTools.ActualParameters(MethodBase, object[])
+  nameWithType: AccessTools.ActualParameters(MethodBase, object?[])
   nameWithType.vb: AccessTools.ActualParameters(MethodBase, Object())
 - uid: HarmonyLib.AccessTools.ActualParameters*
   name: ActualParameters
@@ -53,11 +53,14 @@ references:
   fullName: HarmonyLib.AccessTools.AllTypes
   nameWithType: AccessTools.AllTypes
 - uid: HarmonyLib.AccessTools.AsyncMoveNext(System.Reflection.MethodBase)
-  name: AsyncMoveNext(MethodBase)
+  name: AsyncMoveNext(MethodBase?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_AsyncMoveNext_System_Reflection_MethodBase_
   commentId: M:HarmonyLib.AccessTools.AsyncMoveNext(System.Reflection.MethodBase)
-  fullName: HarmonyLib.AccessTools.AsyncMoveNext(System.Reflection.MethodBase)
-  nameWithType: AccessTools.AsyncMoveNext(MethodBase)
+  name.vb: AsyncMoveNext(MethodBase)
+  fullName: HarmonyLib.AccessTools.AsyncMoveNext(System.Reflection.MethodBase?)
+  fullName.vb: HarmonyLib.AccessTools.AsyncMoveNext(System.Reflection.MethodBase)
+  nameWithType: AccessTools.AsyncMoveNext(MethodBase?)
+  nameWithType.vb: AccessTools.AsyncMoveNext(MethodBase)
 - uid: HarmonyLib.AccessTools.AsyncMoveNext*
   name: AsyncMoveNext
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_AsyncMoveNext_
@@ -92,13 +95,13 @@ references:
   fullName: HarmonyLib.AccessTools.CombinedHashCode
   nameWithType: AccessTools.CombinedHashCode
 - uid: HarmonyLib.AccessTools.Constructor(System.Type,System.Type[],System.Boolean)
-  name: Constructor(Type, Type[], bool)
+  name: Constructor(Type?, Type[]?, bool)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_Constructor_System_Type_System_Type___System_Boolean_
   commentId: M:HarmonyLib.AccessTools.Constructor(System.Type,System.Type[],System.Boolean)
   name.vb: Constructor(Type, Type(), Boolean)
-  fullName: HarmonyLib.AccessTools.Constructor(System.Type, System.Type[], bool)
+  fullName: HarmonyLib.AccessTools.Constructor(System.Type?, System.Type[]?, bool)
   fullName.vb: HarmonyLib.AccessTools.Constructor(System.Type, System.Type(), Boolean)
-  nameWithType: AccessTools.Constructor(Type, Type[], bool)
+  nameWithType: AccessTools.Constructor(Type?, Type[]?, bool)
   nameWithType.vb: AccessTools.Constructor(Type, Type(), Boolean)
 - uid: HarmonyLib.AccessTools.Constructor*
   name: Constructor
@@ -122,13 +125,13 @@ references:
   nameWithType: AccessTools.ConstructorDelegate<DelegateType>(ConstructorInfo)
   nameWithType.vb: AccessTools.ConstructorDelegate(Of DelegateType)(ConstructorInfo)
 - uid: HarmonyLib.AccessTools.ConstructorDelegate``1(System.Type,System.Type[])
-  name: ConstructorDelegate<DelegateType>(Type, Type[])
+  name: ConstructorDelegate<DelegateType>(Type, Type[]?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_ConstructorDelegate__1_System_Type_System_Type___
   commentId: M:HarmonyLib.AccessTools.ConstructorDelegate``1(System.Type,System.Type[])
   name.vb: ConstructorDelegate(Of DelegateType)(Type, Type())
-  fullName: HarmonyLib.AccessTools.ConstructorDelegate<DelegateType>(System.Type, System.Type[])
+  fullName: HarmonyLib.AccessTools.ConstructorDelegate<DelegateType>(System.Type, System.Type[]?)
   fullName.vb: HarmonyLib.AccessTools.ConstructorDelegate(Of DelegateType)(System.Type, System.Type())
-  nameWithType: AccessTools.ConstructorDelegate<DelegateType>(Type, Type[])
+  nameWithType: AccessTools.ConstructorDelegate<DelegateType>(Type, Type[]?)
   nameWithType.vb: AccessTools.ConstructorDelegate(Of DelegateType)(Type, Type())
 - uid: HarmonyLib.AccessTools.CreateInstance(System.Type)
   name: CreateInstance(Type)
@@ -152,13 +155,13 @@ references:
   nameWithType: AccessTools.CreateInstance<T>()
   nameWithType.vb: AccessTools.CreateInstance(Of T)()
 - uid: HarmonyLib.AccessTools.DeclaredConstructor(System.Type,System.Type[],System.Boolean)
-  name: DeclaredConstructor(Type, Type[], bool)
+  name: DeclaredConstructor(Type?, Type[]?, bool)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredConstructor_System_Type_System_Type___System_Boolean_
   commentId: M:HarmonyLib.AccessTools.DeclaredConstructor(System.Type,System.Type[],System.Boolean)
   name.vb: DeclaredConstructor(Type, Type(), Boolean)
-  fullName: HarmonyLib.AccessTools.DeclaredConstructor(System.Type, System.Type[], bool)
+  fullName: HarmonyLib.AccessTools.DeclaredConstructor(System.Type?, System.Type[]?, bool)
   fullName.vb: HarmonyLib.AccessTools.DeclaredConstructor(System.Type, System.Type(), Boolean)
-  nameWithType: AccessTools.DeclaredConstructor(Type, Type[], bool)
+  nameWithType: AccessTools.DeclaredConstructor(Type?, Type[]?, bool)
   nameWithType.vb: AccessTools.DeclaredConstructor(Type, Type(), Boolean)
 - uid: HarmonyLib.AccessTools.DeclaredConstructor*
   name: DeclaredConstructor
@@ -176,13 +179,13 @@ references:
   nameWithType: AccessTools.DeclaredEvent(string)
   nameWithType.vb: AccessTools.DeclaredEvent(String)
 - uid: HarmonyLib.AccessTools.DeclaredEvent(System.Type,System.String)
-  name: DeclaredEvent(Type, string)
+  name: DeclaredEvent(Type?, string?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredEvent_System_Type_System_String_
   commentId: M:HarmonyLib.AccessTools.DeclaredEvent(System.Type,System.String)
   name.vb: DeclaredEvent(Type, String)
-  fullName: HarmonyLib.AccessTools.DeclaredEvent(System.Type, string)
+  fullName: HarmonyLib.AccessTools.DeclaredEvent(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessTools.DeclaredEvent(System.Type, String)
-  nameWithType: AccessTools.DeclaredEvent(Type, string)
+  nameWithType: AccessTools.DeclaredEvent(Type?, string?)
   nameWithType.vb: AccessTools.DeclaredEvent(Type, String)
 - uid: HarmonyLib.AccessTools.DeclaredEvent*
   name: DeclaredEvent
@@ -200,13 +203,13 @@ references:
   nameWithType: AccessTools.DeclaredEventAdder(string)
   nameWithType.vb: AccessTools.DeclaredEventAdder(String)
 - uid: HarmonyLib.AccessTools.DeclaredEventAdder(System.Type,System.String)
-  name: DeclaredEventAdder(Type, string)
+  name: DeclaredEventAdder(Type?, string?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredEventAdder_System_Type_System_String_
   commentId: M:HarmonyLib.AccessTools.DeclaredEventAdder(System.Type,System.String)
   name.vb: DeclaredEventAdder(Type, String)
-  fullName: HarmonyLib.AccessTools.DeclaredEventAdder(System.Type, string)
+  fullName: HarmonyLib.AccessTools.DeclaredEventAdder(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessTools.DeclaredEventAdder(System.Type, String)
-  nameWithType: AccessTools.DeclaredEventAdder(Type, string)
+  nameWithType: AccessTools.DeclaredEventAdder(Type?, string?)
   nameWithType.vb: AccessTools.DeclaredEventAdder(Type, String)
 - uid: HarmonyLib.AccessTools.DeclaredEventAdder*
   name: DeclaredEventAdder
@@ -224,13 +227,13 @@ references:
   nameWithType: AccessTools.DeclaredEventRemover(string)
   nameWithType.vb: AccessTools.DeclaredEventRemover(String)
 - uid: HarmonyLib.AccessTools.DeclaredEventRemover(System.Type,System.String)
-  name: DeclaredEventRemover(Type, string)
+  name: DeclaredEventRemover(Type?, string?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredEventRemover_System_Type_System_String_
   commentId: M:HarmonyLib.AccessTools.DeclaredEventRemover(System.Type,System.String)
   name.vb: DeclaredEventRemover(Type, String)
-  fullName: HarmonyLib.AccessTools.DeclaredEventRemover(System.Type, string)
+  fullName: HarmonyLib.AccessTools.DeclaredEventRemover(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessTools.DeclaredEventRemover(System.Type, String)
-  nameWithType: AccessTools.DeclaredEventRemover(Type, string)
+  nameWithType: AccessTools.DeclaredEventRemover(Type?, string?)
   nameWithType.vb: AccessTools.DeclaredEventRemover(Type, String)
 - uid: HarmonyLib.AccessTools.DeclaredEventRemover*
   name: DeclaredEventRemover
@@ -248,22 +251,22 @@ references:
   nameWithType: AccessTools.DeclaredField(string)
   nameWithType.vb: AccessTools.DeclaredField(String)
 - uid: HarmonyLib.AccessTools.DeclaredField(System.Type,System.Int32)
-  name: DeclaredField(Type, int)
+  name: DeclaredField(Type?, int)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredField_System_Type_System_Int32_
   commentId: M:HarmonyLib.AccessTools.DeclaredField(System.Type,System.Int32)
   name.vb: DeclaredField(Type, Integer)
-  fullName: HarmonyLib.AccessTools.DeclaredField(System.Type, int)
+  fullName: HarmonyLib.AccessTools.DeclaredField(System.Type?, int)
   fullName.vb: HarmonyLib.AccessTools.DeclaredField(System.Type, Integer)
-  nameWithType: AccessTools.DeclaredField(Type, int)
+  nameWithType: AccessTools.DeclaredField(Type?, int)
   nameWithType.vb: AccessTools.DeclaredField(Type, Integer)
 - uid: HarmonyLib.AccessTools.DeclaredField(System.Type,System.String)
-  name: DeclaredField(Type, string)
+  name: DeclaredField(Type?, string?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredField_System_Type_System_String_
   commentId: M:HarmonyLib.AccessTools.DeclaredField(System.Type,System.String)
   name.vb: DeclaredField(Type, String)
-  fullName: HarmonyLib.AccessTools.DeclaredField(System.Type, string)
+  fullName: HarmonyLib.AccessTools.DeclaredField(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessTools.DeclaredField(System.Type, String)
-  nameWithType: AccessTools.DeclaredField(Type, string)
+  nameWithType: AccessTools.DeclaredField(Type?, string?)
   nameWithType.vb: AccessTools.DeclaredField(Type, String)
 - uid: HarmonyLib.AccessTools.DeclaredField*
   name: DeclaredField
@@ -272,11 +275,14 @@ references:
   fullName: HarmonyLib.AccessTools.DeclaredField
   nameWithType: AccessTools.DeclaredField
 - uid: HarmonyLib.AccessTools.DeclaredFinalizer(System.Type)
-  name: DeclaredFinalizer(Type)
+  name: DeclaredFinalizer(Type?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredFinalizer_System_Type_
   commentId: M:HarmonyLib.AccessTools.DeclaredFinalizer(System.Type)
-  fullName: HarmonyLib.AccessTools.DeclaredFinalizer(System.Type)
-  nameWithType: AccessTools.DeclaredFinalizer(Type)
+  name.vb: DeclaredFinalizer(Type)
+  fullName: HarmonyLib.AccessTools.DeclaredFinalizer(System.Type?)
+  fullName.vb: HarmonyLib.AccessTools.DeclaredFinalizer(System.Type)
+  nameWithType: AccessTools.DeclaredFinalizer(Type?)
+  nameWithType.vb: AccessTools.DeclaredFinalizer(Type)
 - uid: HarmonyLib.AccessTools.DeclaredFinalizer*
   name: DeclaredFinalizer
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredFinalizer_
@@ -284,13 +290,13 @@ references:
   fullName: HarmonyLib.AccessTools.DeclaredFinalizer
   nameWithType: AccessTools.DeclaredFinalizer
 - uid: HarmonyLib.AccessTools.DeclaredIndexer(System.Type,System.Type[])
-  name: DeclaredIndexer(Type, Type[])
+  name: DeclaredIndexer(Type?, Type[]?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredIndexer_System_Type_System_Type___
   commentId: M:HarmonyLib.AccessTools.DeclaredIndexer(System.Type,System.Type[])
   name.vb: DeclaredIndexer(Type, Type())
-  fullName: HarmonyLib.AccessTools.DeclaredIndexer(System.Type, System.Type[])
+  fullName: HarmonyLib.AccessTools.DeclaredIndexer(System.Type?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessTools.DeclaredIndexer(System.Type, System.Type())
-  nameWithType: AccessTools.DeclaredIndexer(Type, Type[])
+  nameWithType: AccessTools.DeclaredIndexer(Type?, Type[]?)
   nameWithType.vb: AccessTools.DeclaredIndexer(Type, Type())
 - uid: HarmonyLib.AccessTools.DeclaredIndexer*
   name: DeclaredIndexer
@@ -299,13 +305,13 @@ references:
   fullName: HarmonyLib.AccessTools.DeclaredIndexer
   nameWithType: AccessTools.DeclaredIndexer
 - uid: HarmonyLib.AccessTools.DeclaredIndexerGetter(System.Type,System.Type[])
-  name: DeclaredIndexerGetter(Type, Type[])
+  name: DeclaredIndexerGetter(Type?, Type[]?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredIndexerGetter_System_Type_System_Type___
   commentId: M:HarmonyLib.AccessTools.DeclaredIndexerGetter(System.Type,System.Type[])
   name.vb: DeclaredIndexerGetter(Type, Type())
-  fullName: HarmonyLib.AccessTools.DeclaredIndexerGetter(System.Type, System.Type[])
+  fullName: HarmonyLib.AccessTools.DeclaredIndexerGetter(System.Type?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessTools.DeclaredIndexerGetter(System.Type, System.Type())
-  nameWithType: AccessTools.DeclaredIndexerGetter(Type, Type[])
+  nameWithType: AccessTools.DeclaredIndexerGetter(Type?, Type[]?)
   nameWithType.vb: AccessTools.DeclaredIndexerGetter(Type, Type())
 - uid: HarmonyLib.AccessTools.DeclaredIndexerGetter*
   name: DeclaredIndexerGetter
@@ -314,13 +320,13 @@ references:
   fullName: HarmonyLib.AccessTools.DeclaredIndexerGetter
   nameWithType: AccessTools.DeclaredIndexerGetter
 - uid: HarmonyLib.AccessTools.DeclaredIndexerSetter(System.Type,System.Type[])
-  name: DeclaredIndexerSetter(Type, Type[])
+  name: DeclaredIndexerSetter(Type?, Type[]?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredIndexerSetter_System_Type_System_Type___
   commentId: M:HarmonyLib.AccessTools.DeclaredIndexerSetter(System.Type,System.Type[])
   name.vb: DeclaredIndexerSetter(Type, Type())
-  fullName: HarmonyLib.AccessTools.DeclaredIndexerSetter(System.Type, System.Type[])
+  fullName: HarmonyLib.AccessTools.DeclaredIndexerSetter(System.Type?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessTools.DeclaredIndexerSetter(System.Type, System.Type())
-  nameWithType: AccessTools.DeclaredIndexerSetter(Type, Type[])
+  nameWithType: AccessTools.DeclaredIndexerSetter(Type?, Type[]?)
   nameWithType.vb: AccessTools.DeclaredIndexerSetter(Type, Type())
 - uid: HarmonyLib.AccessTools.DeclaredIndexerSetter*
   name: DeclaredIndexerSetter
@@ -329,22 +335,22 @@ references:
   fullName: HarmonyLib.AccessTools.DeclaredIndexerSetter
   nameWithType: AccessTools.DeclaredIndexerSetter
 - uid: HarmonyLib.AccessTools.DeclaredMethod(System.String,System.Type[],System.Type[])
-  name: DeclaredMethod(string, Type[], Type[])
+  name: DeclaredMethod(string, Type[]?, Type[]?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredMethod_System_String_System_Type___System_Type___
   commentId: M:HarmonyLib.AccessTools.DeclaredMethod(System.String,System.Type[],System.Type[])
   name.vb: DeclaredMethod(String, Type(), Type())
-  fullName: HarmonyLib.AccessTools.DeclaredMethod(string, System.Type[], System.Type[])
+  fullName: HarmonyLib.AccessTools.DeclaredMethod(string, System.Type[]?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessTools.DeclaredMethod(String, System.Type(), System.Type())
-  nameWithType: AccessTools.DeclaredMethod(string, Type[], Type[])
+  nameWithType: AccessTools.DeclaredMethod(string, Type[]?, Type[]?)
   nameWithType.vb: AccessTools.DeclaredMethod(String, Type(), Type())
 - uid: HarmonyLib.AccessTools.DeclaredMethod(System.Type,System.String,System.Type[],System.Type[])
-  name: DeclaredMethod(Type, string, Type[], Type[])
+  name: DeclaredMethod(Type?, string?, Type[]?, Type[]?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredMethod_System_Type_System_String_System_Type___System_Type___
   commentId: M:HarmonyLib.AccessTools.DeclaredMethod(System.Type,System.String,System.Type[],System.Type[])
   name.vb: DeclaredMethod(Type, String, Type(), Type())
-  fullName: HarmonyLib.AccessTools.DeclaredMethod(System.Type, string, System.Type[], System.Type[])
+  fullName: HarmonyLib.AccessTools.DeclaredMethod(System.Type?, string?, System.Type[]?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessTools.DeclaredMethod(System.Type, String, System.Type(), System.Type())
-  nameWithType: AccessTools.DeclaredMethod(Type, string, Type[], Type[])
+  nameWithType: AccessTools.DeclaredMethod(Type?, string?, Type[]?, Type[]?)
   nameWithType.vb: AccessTools.DeclaredMethod(Type, String, Type(), Type())
 - uid: HarmonyLib.AccessTools.DeclaredMethod*
   name: DeclaredMethod
@@ -362,13 +368,13 @@ references:
   nameWithType: AccessTools.DeclaredProperty(string)
   nameWithType.vb: AccessTools.DeclaredProperty(String)
 - uid: HarmonyLib.AccessTools.DeclaredProperty(System.Type,System.String)
-  name: DeclaredProperty(Type, string)
+  name: DeclaredProperty(Type?, string?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredProperty_System_Type_System_String_
   commentId: M:HarmonyLib.AccessTools.DeclaredProperty(System.Type,System.String)
   name.vb: DeclaredProperty(Type, String)
-  fullName: HarmonyLib.AccessTools.DeclaredProperty(System.Type, string)
+  fullName: HarmonyLib.AccessTools.DeclaredProperty(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessTools.DeclaredProperty(System.Type, String)
-  nameWithType: AccessTools.DeclaredProperty(Type, string)
+  nameWithType: AccessTools.DeclaredProperty(Type?, string?)
   nameWithType.vb: AccessTools.DeclaredProperty(Type, String)
 - uid: HarmonyLib.AccessTools.DeclaredProperty*
   name: DeclaredProperty
@@ -386,13 +392,13 @@ references:
   nameWithType: AccessTools.DeclaredPropertyGetter(string)
   nameWithType.vb: AccessTools.DeclaredPropertyGetter(String)
 - uid: HarmonyLib.AccessTools.DeclaredPropertyGetter(System.Type,System.String)
-  name: DeclaredPropertyGetter(Type, string)
+  name: DeclaredPropertyGetter(Type?, string?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredPropertyGetter_System_Type_System_String_
   commentId: M:HarmonyLib.AccessTools.DeclaredPropertyGetter(System.Type,System.String)
   name.vb: DeclaredPropertyGetter(Type, String)
-  fullName: HarmonyLib.AccessTools.DeclaredPropertyGetter(System.Type, string)
+  fullName: HarmonyLib.AccessTools.DeclaredPropertyGetter(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessTools.DeclaredPropertyGetter(System.Type, String)
-  nameWithType: AccessTools.DeclaredPropertyGetter(Type, string)
+  nameWithType: AccessTools.DeclaredPropertyGetter(Type?, string?)
   nameWithType.vb: AccessTools.DeclaredPropertyGetter(Type, String)
 - uid: HarmonyLib.AccessTools.DeclaredPropertyGetter*
   name: DeclaredPropertyGetter
@@ -410,13 +416,13 @@ references:
   nameWithType: AccessTools.DeclaredPropertySetter(string)
   nameWithType.vb: AccessTools.DeclaredPropertySetter(String)
 - uid: HarmonyLib.AccessTools.DeclaredPropertySetter(System.Type,System.String)
-  name: DeclaredPropertySetter(Type, string)
+  name: DeclaredPropertySetter(Type?, string?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredPropertySetter_System_Type_System_String_
   commentId: M:HarmonyLib.AccessTools.DeclaredPropertySetter(System.Type,System.String)
   name.vb: DeclaredPropertySetter(Type, String)
-  fullName: HarmonyLib.AccessTools.DeclaredPropertySetter(System.Type, string)
+  fullName: HarmonyLib.AccessTools.DeclaredPropertySetter(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessTools.DeclaredPropertySetter(System.Type, String)
-  nameWithType: AccessTools.DeclaredPropertySetter(Type, string)
+  nameWithType: AccessTools.DeclaredPropertySetter(Type?, string?)
   nameWithType.vb: AccessTools.DeclaredPropertySetter(Type, String)
 - uid: HarmonyLib.AccessTools.DeclaredPropertySetter*
   name: DeclaredPropertySetter
@@ -425,11 +431,14 @@ references:
   fullName: HarmonyLib.AccessTools.DeclaredPropertySetter
   nameWithType: AccessTools.DeclaredPropertySetter
 - uid: HarmonyLib.AccessTools.EnumeratorMoveNext(System.Reflection.MethodBase)
-  name: EnumeratorMoveNext(MethodBase)
+  name: EnumeratorMoveNext(MethodBase?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_EnumeratorMoveNext_System_Reflection_MethodBase_
   commentId: M:HarmonyLib.AccessTools.EnumeratorMoveNext(System.Reflection.MethodBase)
-  fullName: HarmonyLib.AccessTools.EnumeratorMoveNext(System.Reflection.MethodBase)
-  nameWithType: AccessTools.EnumeratorMoveNext(MethodBase)
+  name.vb: EnumeratorMoveNext(MethodBase)
+  fullName: HarmonyLib.AccessTools.EnumeratorMoveNext(System.Reflection.MethodBase?)
+  fullName.vb: HarmonyLib.AccessTools.EnumeratorMoveNext(System.Reflection.MethodBase)
+  nameWithType: AccessTools.EnumeratorMoveNext(MethodBase?)
+  nameWithType.vb: AccessTools.EnumeratorMoveNext(MethodBase)
 - uid: HarmonyLib.AccessTools.EnumeratorMoveNext*
   name: EnumeratorMoveNext
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_EnumeratorMoveNext_
@@ -446,13 +455,13 @@ references:
   nameWithType: AccessTools.Event(string)
   nameWithType.vb: AccessTools.Event(String)
 - uid: HarmonyLib.AccessTools.Event(System.Type,System.String)
-  name: Event(Type, string)
+  name: Event(Type?, string?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_Event_System_Type_System_String_
   commentId: M:HarmonyLib.AccessTools.Event(System.Type,System.String)
   name.vb: Event(Type, String)
-  fullName: HarmonyLib.AccessTools.Event(System.Type, string)
+  fullName: HarmonyLib.AccessTools.Event(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessTools.Event(System.Type, String)
-  nameWithType: AccessTools.Event(Type, string)
+  nameWithType: AccessTools.Event(Type?, string?)
   nameWithType.vb: AccessTools.Event(Type, String)
 - uid: HarmonyLib.AccessTools.Event*
   name: Event
@@ -470,13 +479,13 @@ references:
   nameWithType: AccessTools.EventAdder(string)
   nameWithType.vb: AccessTools.EventAdder(String)
 - uid: HarmonyLib.AccessTools.EventAdder(System.Type,System.String)
-  name: EventAdder(Type, string)
+  name: EventAdder(Type?, string?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_EventAdder_System_Type_System_String_
   commentId: M:HarmonyLib.AccessTools.EventAdder(System.Type,System.String)
   name.vb: EventAdder(Type, String)
-  fullName: HarmonyLib.AccessTools.EventAdder(System.Type, string)
+  fullName: HarmonyLib.AccessTools.EventAdder(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessTools.EventAdder(System.Type, String)
-  nameWithType: AccessTools.EventAdder(Type, string)
+  nameWithType: AccessTools.EventAdder(Type?, string?)
   nameWithType.vb: AccessTools.EventAdder(Type, String)
 - uid: HarmonyLib.AccessTools.EventAdder*
   name: EventAdder
@@ -494,13 +503,13 @@ references:
   nameWithType: AccessTools.EventRemover(string)
   nameWithType.vb: AccessTools.EventRemover(String)
 - uid: HarmonyLib.AccessTools.EventRemover(System.Type,System.String)
-  name: EventRemover(Type, string)
+  name: EventRemover(Type?, string?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_EventRemover_System_Type_System_String_
   commentId: M:HarmonyLib.AccessTools.EventRemover(System.Type,System.String)
   name.vb: EventRemover(Type, String)
-  fullName: HarmonyLib.AccessTools.EventRemover(System.Type, string)
+  fullName: HarmonyLib.AccessTools.EventRemover(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessTools.EventRemover(System.Type, String)
-  nameWithType: AccessTools.EventRemover(Type, string)
+  nameWithType: AccessTools.EventRemover(Type?, string?)
   nameWithType.vb: AccessTools.EventRemover(Type, String)
 - uid: HarmonyLib.AccessTools.EventRemover*
   name: EventRemover
@@ -518,13 +527,13 @@ references:
   nameWithType: AccessTools.Field(string)
   nameWithType.vb: AccessTools.Field(String)
 - uid: HarmonyLib.AccessTools.Field(System.Type,System.String)
-  name: Field(Type, string)
+  name: Field(Type?, string?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_Field_System_Type_System_String_
   commentId: M:HarmonyLib.AccessTools.Field(System.Type,System.String)
   name.vb: Field(Type, String)
-  fullName: HarmonyLib.AccessTools.Field(System.Type, string)
+  fullName: HarmonyLib.AccessTools.Field(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessTools.Field(System.Type, String)
-  nameWithType: AccessTools.Field(Type, string)
+  nameWithType: AccessTools.Field(Type?, string?)
   nameWithType.vb: AccessTools.Field(Type, String)
 - uid: HarmonyLib.AccessTools.Field*
   name: Field
@@ -745,11 +754,14 @@ references:
   nameWithType: AccessTools.FieldRef<T, F>.Invoke
   nameWithType.vb: AccessTools.FieldRef(Of T, F).Invoke
 - uid: HarmonyLib.AccessTools.Finalizer(System.Type)
-  name: Finalizer(Type)
+  name: Finalizer(Type?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_Finalizer_System_Type_
   commentId: M:HarmonyLib.AccessTools.Finalizer(System.Type)
-  fullName: HarmonyLib.AccessTools.Finalizer(System.Type)
-  nameWithType: AccessTools.Finalizer(Type)
+  name.vb: Finalizer(Type)
+  fullName: HarmonyLib.AccessTools.Finalizer(System.Type?)
+  fullName.vb: HarmonyLib.AccessTools.Finalizer(System.Type)
+  nameWithType: AccessTools.Finalizer(Type?)
+  nameWithType.vb: AccessTools.Finalizer(Type)
 - uid: HarmonyLib.AccessTools.Finalizer*
   name: Finalizer
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_Finalizer_
@@ -763,13 +775,13 @@ references:
   fullName: HarmonyLib.AccessTools.FindIncludingBaseTypes
   nameWithType: AccessTools.FindIncludingBaseTypes
 - uid: HarmonyLib.AccessTools.FindIncludingBaseTypes``1(System.Type,System.Func{System.Type,``0})
-  name: FindIncludingBaseTypes<T>(Type, Func<Type, T>)
+  name: FindIncludingBaseTypes<T>(Type, Func<Type, T?>)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_FindIncludingBaseTypes__1_System_Type_System_Func_System_Type___0__
   commentId: M:HarmonyLib.AccessTools.FindIncludingBaseTypes``1(System.Type,System.Func{System.Type,``0})
   name.vb: FindIncludingBaseTypes(Of T)(Type, Func(Of Type, T))
-  fullName: HarmonyLib.AccessTools.FindIncludingBaseTypes<T>(System.Type, System.Func<System.Type, T>)
+  fullName: HarmonyLib.AccessTools.FindIncludingBaseTypes<T>(System.Type, System.Func<System.Type, T?>)
   fullName.vb: HarmonyLib.AccessTools.FindIncludingBaseTypes(Of T)(System.Type, System.Func(Of System.Type, T))
-  nameWithType: AccessTools.FindIncludingBaseTypes<T>(Type, Func<Type, T>)
+  nameWithType: AccessTools.FindIncludingBaseTypes<T>(Type, Func<Type, T?>)
   nameWithType.vb: AccessTools.FindIncludingBaseTypes(Of T)(Type, Func(Of Type, T))
 - uid: HarmonyLib.AccessTools.FindIncludingInnerTypes*
   name: FindIncludingInnerTypes
@@ -778,22 +790,22 @@ references:
   fullName: HarmonyLib.AccessTools.FindIncludingInnerTypes
   nameWithType: AccessTools.FindIncludingInnerTypes
 - uid: HarmonyLib.AccessTools.FindIncludingInnerTypes``1(System.Type,System.Func{System.Type,``0})
-  name: FindIncludingInnerTypes<T>(Type, Func<Type, T>)
+  name: FindIncludingInnerTypes<T>(Type, Func<Type, T?>)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_FindIncludingInnerTypes__1_System_Type_System_Func_System_Type___0__
   commentId: M:HarmonyLib.AccessTools.FindIncludingInnerTypes``1(System.Type,System.Func{System.Type,``0})
   name.vb: FindIncludingInnerTypes(Of T)(Type, Func(Of Type, T))
-  fullName: HarmonyLib.AccessTools.FindIncludingInnerTypes<T>(System.Type, System.Func<System.Type, T>)
+  fullName: HarmonyLib.AccessTools.FindIncludingInnerTypes<T>(System.Type, System.Func<System.Type, T?>)
   fullName.vb: HarmonyLib.AccessTools.FindIncludingInnerTypes(Of T)(System.Type, System.Func(Of System.Type, T))
-  nameWithType: AccessTools.FindIncludingInnerTypes<T>(Type, Func<Type, T>)
+  nameWithType: AccessTools.FindIncludingInnerTypes<T>(Type, Func<Type, T?>)
   nameWithType.vb: AccessTools.FindIncludingInnerTypes(Of T)(Type, Func(Of Type, T))
 - uid: HarmonyLib.AccessTools.FirstConstructor(System.Type,System.Func{System.Reflection.ConstructorInfo,System.Boolean})
-  name: FirstConstructor(Type, Func<ConstructorInfo, bool>)
+  name: FirstConstructor(Type?, Func<ConstructorInfo, bool>?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_FirstConstructor_System_Type_System_Func_System_Reflection_ConstructorInfo_System_Boolean__
   commentId: M:HarmonyLib.AccessTools.FirstConstructor(System.Type,System.Func{System.Reflection.ConstructorInfo,System.Boolean})
   name.vb: FirstConstructor(Type, Func(Of ConstructorInfo, Boolean))
-  fullName: HarmonyLib.AccessTools.FirstConstructor(System.Type, System.Func<System.Reflection.ConstructorInfo, bool>)
+  fullName: HarmonyLib.AccessTools.FirstConstructor(System.Type?, System.Func<System.Reflection.ConstructorInfo, bool>?)
   fullName.vb: HarmonyLib.AccessTools.FirstConstructor(System.Type, System.Func(Of System.Reflection.ConstructorInfo, Boolean))
-  nameWithType: AccessTools.FirstConstructor(Type, Func<ConstructorInfo, bool>)
+  nameWithType: AccessTools.FirstConstructor(Type?, Func<ConstructorInfo, bool>?)
   nameWithType.vb: AccessTools.FirstConstructor(Type, Func(Of ConstructorInfo, Boolean))
 - uid: HarmonyLib.AccessTools.FirstConstructor*
   name: FirstConstructor
@@ -802,13 +814,13 @@ references:
   fullName: HarmonyLib.AccessTools.FirstConstructor
   nameWithType: AccessTools.FirstConstructor
 - uid: HarmonyLib.AccessTools.FirstInner(System.Type,System.Func{System.Type,System.Boolean})
-  name: FirstInner(Type, Func<Type, bool>)
+  name: FirstInner(Type?, Func<Type, bool>?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_FirstInner_System_Type_System_Func_System_Type_System_Boolean__
   commentId: M:HarmonyLib.AccessTools.FirstInner(System.Type,System.Func{System.Type,System.Boolean})
   name.vb: FirstInner(Type, Func(Of Type, Boolean))
-  fullName: HarmonyLib.AccessTools.FirstInner(System.Type, System.Func<System.Type, bool>)
+  fullName: HarmonyLib.AccessTools.FirstInner(System.Type?, System.Func<System.Type, bool>?)
   fullName.vb: HarmonyLib.AccessTools.FirstInner(System.Type, System.Func(Of System.Type, Boolean))
-  nameWithType: AccessTools.FirstInner(Type, Func<Type, bool>)
+  nameWithType: AccessTools.FirstInner(Type?, Func<Type, bool>?)
   nameWithType.vb: AccessTools.FirstInner(Type, Func(Of Type, Boolean))
 - uid: HarmonyLib.AccessTools.FirstInner*
   name: FirstInner
@@ -817,13 +829,13 @@ references:
   fullName: HarmonyLib.AccessTools.FirstInner
   nameWithType: AccessTools.FirstInner
 - uid: HarmonyLib.AccessTools.FirstMethod(System.Type,System.Func{System.Reflection.MethodInfo,System.Boolean})
-  name: FirstMethod(Type, Func<MethodInfo, bool>)
+  name: FirstMethod(Type?, Func<MethodInfo, bool>?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_FirstMethod_System_Type_System_Func_System_Reflection_MethodInfo_System_Boolean__
   commentId: M:HarmonyLib.AccessTools.FirstMethod(System.Type,System.Func{System.Reflection.MethodInfo,System.Boolean})
   name.vb: FirstMethod(Type, Func(Of MethodInfo, Boolean))
-  fullName: HarmonyLib.AccessTools.FirstMethod(System.Type, System.Func<System.Reflection.MethodInfo, bool>)
+  fullName: HarmonyLib.AccessTools.FirstMethod(System.Type?, System.Func<System.Reflection.MethodInfo, bool>?)
   fullName.vb: HarmonyLib.AccessTools.FirstMethod(System.Type, System.Func(Of System.Reflection.MethodInfo, Boolean))
-  nameWithType: AccessTools.FirstMethod(Type, Func<MethodInfo, bool>)
+  nameWithType: AccessTools.FirstMethod(Type?, Func<MethodInfo, bool>?)
   nameWithType.vb: AccessTools.FirstMethod(Type, Func(Of MethodInfo, Boolean))
 - uid: HarmonyLib.AccessTools.FirstMethod*
   name: FirstMethod
@@ -832,13 +844,13 @@ references:
   fullName: HarmonyLib.AccessTools.FirstMethod
   nameWithType: AccessTools.FirstMethod
 - uid: HarmonyLib.AccessTools.FirstProperty(System.Type,System.Func{System.Reflection.PropertyInfo,System.Boolean})
-  name: FirstProperty(Type, Func<PropertyInfo, bool>)
+  name: FirstProperty(Type?, Func<PropertyInfo, bool>?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_FirstProperty_System_Type_System_Func_System_Reflection_PropertyInfo_System_Boolean__
   commentId: M:HarmonyLib.AccessTools.FirstProperty(System.Type,System.Func{System.Reflection.PropertyInfo,System.Boolean})
   name.vb: FirstProperty(Type, Func(Of PropertyInfo, Boolean))
-  fullName: HarmonyLib.AccessTools.FirstProperty(System.Type, System.Func<System.Reflection.PropertyInfo, bool>)
+  fullName: HarmonyLib.AccessTools.FirstProperty(System.Type?, System.Func<System.Reflection.PropertyInfo, bool>?)
   fullName.vb: HarmonyLib.AccessTools.FirstProperty(System.Type, System.Func(Of System.Reflection.PropertyInfo, Boolean))
-  nameWithType: AccessTools.FirstProperty(Type, Func<PropertyInfo, bool>)
+  nameWithType: AccessTools.FirstProperty(Type?, Func<PropertyInfo, bool>?)
   nameWithType.vb: AccessTools.FirstProperty(Type, Func(Of PropertyInfo, Boolean))
 - uid: HarmonyLib.AccessTools.FirstProperty*
   name: FirstProperty
@@ -847,13 +859,13 @@ references:
   fullName: HarmonyLib.AccessTools.FirstProperty
   nameWithType: AccessTools.FirstProperty
 - uid: HarmonyLib.AccessTools.GetDeclaredConstructors(System.Type,System.Nullable{System.Boolean})
-  name: GetDeclaredConstructors(Type, bool?)
+  name: GetDeclaredConstructors(Type?, bool?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetDeclaredConstructors_System_Type_System_Nullable_System_Boolean__
   commentId: M:HarmonyLib.AccessTools.GetDeclaredConstructors(System.Type,System.Nullable{System.Boolean})
   name.vb: GetDeclaredConstructors(Type, Boolean?)
-  fullName: HarmonyLib.AccessTools.GetDeclaredConstructors(System.Type, bool?)
+  fullName: HarmonyLib.AccessTools.GetDeclaredConstructors(System.Type?, bool?)
   fullName.vb: HarmonyLib.AccessTools.GetDeclaredConstructors(System.Type, Boolean?)
-  nameWithType: AccessTools.GetDeclaredConstructors(Type, bool?)
+  nameWithType: AccessTools.GetDeclaredConstructors(Type?, bool?)
   nameWithType.vb: AccessTools.GetDeclaredConstructors(Type, Boolean?)
 - uid: HarmonyLib.AccessTools.GetDeclaredConstructors*
   name: GetDeclaredConstructors
@@ -862,11 +874,14 @@ references:
   fullName: HarmonyLib.AccessTools.GetDeclaredConstructors
   nameWithType: AccessTools.GetDeclaredConstructors
 - uid: HarmonyLib.AccessTools.GetDeclaredFields(System.Type)
-  name: GetDeclaredFields(Type)
+  name: GetDeclaredFields(Type?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetDeclaredFields_System_Type_
   commentId: M:HarmonyLib.AccessTools.GetDeclaredFields(System.Type)
-  fullName: HarmonyLib.AccessTools.GetDeclaredFields(System.Type)
-  nameWithType: AccessTools.GetDeclaredFields(Type)
+  name.vb: GetDeclaredFields(Type)
+  fullName: HarmonyLib.AccessTools.GetDeclaredFields(System.Type?)
+  fullName.vb: HarmonyLib.AccessTools.GetDeclaredFields(System.Type)
+  nameWithType: AccessTools.GetDeclaredFields(Type?)
+  nameWithType.vb: AccessTools.GetDeclaredFields(Type)
 - uid: HarmonyLib.AccessTools.GetDeclaredFields*
   name: GetDeclaredFields
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetDeclaredFields_
@@ -889,11 +904,14 @@ references:
   nameWithType: AccessTools.GetDeclaredMember<T>(T)
   nameWithType.vb: AccessTools.GetDeclaredMember(Of T)(T)
 - uid: HarmonyLib.AccessTools.GetDeclaredMethods(System.Type)
-  name: GetDeclaredMethods(Type)
+  name: GetDeclaredMethods(Type?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetDeclaredMethods_System_Type_
   commentId: M:HarmonyLib.AccessTools.GetDeclaredMethods(System.Type)
-  fullName: HarmonyLib.AccessTools.GetDeclaredMethods(System.Type)
-  nameWithType: AccessTools.GetDeclaredMethods(Type)
+  name.vb: GetDeclaredMethods(Type)
+  fullName: HarmonyLib.AccessTools.GetDeclaredMethods(System.Type?)
+  fullName.vb: HarmonyLib.AccessTools.GetDeclaredMethods(System.Type)
+  nameWithType: AccessTools.GetDeclaredMethods(Type?)
+  nameWithType.vb: AccessTools.GetDeclaredMethods(Type)
 - uid: HarmonyLib.AccessTools.GetDeclaredMethods*
   name: GetDeclaredMethods
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetDeclaredMethods_
@@ -901,11 +919,14 @@ references:
   fullName: HarmonyLib.AccessTools.GetDeclaredMethods
   nameWithType: AccessTools.GetDeclaredMethods
 - uid: HarmonyLib.AccessTools.GetDeclaredProperties(System.Type)
-  name: GetDeclaredProperties(Type)
+  name: GetDeclaredProperties(Type?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetDeclaredProperties_System_Type_
   commentId: M:HarmonyLib.AccessTools.GetDeclaredProperties(System.Type)
-  fullName: HarmonyLib.AccessTools.GetDeclaredProperties(System.Type)
-  nameWithType: AccessTools.GetDeclaredProperties(Type)
+  name.vb: GetDeclaredProperties(Type)
+  fullName: HarmonyLib.AccessTools.GetDeclaredProperties(System.Type?)
+  fullName.vb: HarmonyLib.AccessTools.GetDeclaredProperties(System.Type)
+  nameWithType: AccessTools.GetDeclaredProperties(Type?)
+  nameWithType.vb: AccessTools.GetDeclaredProperties(Type)
 - uid: HarmonyLib.AccessTools.GetDeclaredProperties*
   name: GetDeclaredProperties
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetDeclaredProperties_
@@ -913,11 +934,14 @@ references:
   fullName: HarmonyLib.AccessTools.GetDeclaredProperties
   nameWithType: AccessTools.GetDeclaredProperties
 - uid: HarmonyLib.AccessTools.GetDefaultValue(System.Type)
-  name: GetDefaultValue(Type)
+  name: GetDefaultValue(Type?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetDefaultValue_System_Type_
   commentId: M:HarmonyLib.AccessTools.GetDefaultValue(System.Type)
-  fullName: HarmonyLib.AccessTools.GetDefaultValue(System.Type)
-  nameWithType: AccessTools.GetDefaultValue(Type)
+  name.vb: GetDefaultValue(Type)
+  fullName: HarmonyLib.AccessTools.GetDefaultValue(System.Type?)
+  fullName.vb: HarmonyLib.AccessTools.GetDefaultValue(System.Type)
+  nameWithType: AccessTools.GetDefaultValue(Type?)
+  nameWithType.vb: AccessTools.GetDefaultValue(Type)
 - uid: HarmonyLib.AccessTools.GetDefaultValue*
   name: GetDefaultValue
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetDefaultValue_
@@ -925,20 +949,23 @@ references:
   fullName: HarmonyLib.AccessTools.GetDefaultValue
   nameWithType: AccessTools.GetDefaultValue
 - uid: HarmonyLib.AccessTools.GetFieldNames(System.Object)
-  name: GetFieldNames(object)
+  name: GetFieldNames(object?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetFieldNames_System_Object_
   commentId: M:HarmonyLib.AccessTools.GetFieldNames(System.Object)
   name.vb: GetFieldNames(Object)
-  fullName: HarmonyLib.AccessTools.GetFieldNames(object)
+  fullName: HarmonyLib.AccessTools.GetFieldNames(object?)
   fullName.vb: HarmonyLib.AccessTools.GetFieldNames(Object)
-  nameWithType: AccessTools.GetFieldNames(object)
+  nameWithType: AccessTools.GetFieldNames(object?)
   nameWithType.vb: AccessTools.GetFieldNames(Object)
 - uid: HarmonyLib.AccessTools.GetFieldNames(System.Type)
-  name: GetFieldNames(Type)
+  name: GetFieldNames(Type?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetFieldNames_System_Type_
   commentId: M:HarmonyLib.AccessTools.GetFieldNames(System.Type)
-  fullName: HarmonyLib.AccessTools.GetFieldNames(System.Type)
-  nameWithType: AccessTools.GetFieldNames(Type)
+  name.vb: GetFieldNames(Type)
+  fullName: HarmonyLib.AccessTools.GetFieldNames(System.Type?)
+  fullName.vb: HarmonyLib.AccessTools.GetFieldNames(System.Type)
+  nameWithType: AccessTools.GetFieldNames(Type?)
+  nameWithType.vb: AccessTools.GetFieldNames(Type)
 - uid: HarmonyLib.AccessTools.GetFieldNames*
   name: GetFieldNames
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetFieldNames_
@@ -961,20 +988,23 @@ references:
   fullName: HarmonyLib.AccessTools.GetMethodByModuleAndToken
   nameWithType: AccessTools.GetMethodByModuleAndToken
 - uid: HarmonyLib.AccessTools.GetMethodNames(System.Object)
-  name: GetMethodNames(object)
+  name: GetMethodNames(object?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetMethodNames_System_Object_
   commentId: M:HarmonyLib.AccessTools.GetMethodNames(System.Object)
   name.vb: GetMethodNames(Object)
-  fullName: HarmonyLib.AccessTools.GetMethodNames(object)
+  fullName: HarmonyLib.AccessTools.GetMethodNames(object?)
   fullName.vb: HarmonyLib.AccessTools.GetMethodNames(Object)
-  nameWithType: AccessTools.GetMethodNames(object)
+  nameWithType: AccessTools.GetMethodNames(object?)
   nameWithType.vb: AccessTools.GetMethodNames(Object)
 - uid: HarmonyLib.AccessTools.GetMethodNames(System.Type)
-  name: GetMethodNames(Type)
+  name: GetMethodNames(Type?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetMethodNames_System_Type_
   commentId: M:HarmonyLib.AccessTools.GetMethodNames(System.Type)
-  fullName: HarmonyLib.AccessTools.GetMethodNames(System.Type)
-  nameWithType: AccessTools.GetMethodNames(Type)
+  name.vb: GetMethodNames(Type)
+  fullName: HarmonyLib.AccessTools.GetMethodNames(System.Type?)
+  fullName.vb: HarmonyLib.AccessTools.GetMethodNames(System.Type)
+  nameWithType: AccessTools.GetMethodNames(Type?)
+  nameWithType.vb: AccessTools.GetMethodNames(Type)
 - uid: HarmonyLib.AccessTools.GetMethodNames*
   name: GetMethodNames
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetMethodNames_
@@ -994,20 +1024,23 @@ references:
   fullName: HarmonyLib.AccessTools.GetOutsideCaller
   nameWithType: AccessTools.GetOutsideCaller
 - uid: HarmonyLib.AccessTools.GetPropertyNames(System.Object)
-  name: GetPropertyNames(object)
+  name: GetPropertyNames(object?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetPropertyNames_System_Object_
   commentId: M:HarmonyLib.AccessTools.GetPropertyNames(System.Object)
   name.vb: GetPropertyNames(Object)
-  fullName: HarmonyLib.AccessTools.GetPropertyNames(object)
+  fullName: HarmonyLib.AccessTools.GetPropertyNames(object?)
   fullName.vb: HarmonyLib.AccessTools.GetPropertyNames(Object)
-  nameWithType: AccessTools.GetPropertyNames(object)
+  nameWithType: AccessTools.GetPropertyNames(object?)
   nameWithType.vb: AccessTools.GetPropertyNames(Object)
 - uid: HarmonyLib.AccessTools.GetPropertyNames(System.Type)
-  name: GetPropertyNames(Type)
+  name: GetPropertyNames(Type?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetPropertyNames_System_Type_
   commentId: M:HarmonyLib.AccessTools.GetPropertyNames(System.Type)
-  fullName: HarmonyLib.AccessTools.GetPropertyNames(System.Type)
-  nameWithType: AccessTools.GetPropertyNames(Type)
+  name.vb: GetPropertyNames(Type)
+  fullName: HarmonyLib.AccessTools.GetPropertyNames(System.Type?)
+  fullName.vb: HarmonyLib.AccessTools.GetPropertyNames(System.Type)
+  nameWithType: AccessTools.GetPropertyNames(Type?)
+  nameWithType.vb: AccessTools.GetPropertyNames(Type)
 - uid: HarmonyLib.AccessTools.GetPropertyNames*
   name: GetPropertyNames
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetPropertyNames_
@@ -1015,11 +1048,14 @@ references:
   fullName: HarmonyLib.AccessTools.GetPropertyNames
   nameWithType: AccessTools.GetPropertyNames
 - uid: HarmonyLib.AccessTools.GetReturnedType(System.Reflection.MethodBase)
-  name: GetReturnedType(MethodBase)
+  name: GetReturnedType(MethodBase?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetReturnedType_System_Reflection_MethodBase_
   commentId: M:HarmonyLib.AccessTools.GetReturnedType(System.Reflection.MethodBase)
-  fullName: HarmonyLib.AccessTools.GetReturnedType(System.Reflection.MethodBase)
-  nameWithType: AccessTools.GetReturnedType(MethodBase)
+  name.vb: GetReturnedType(MethodBase)
+  fullName: HarmonyLib.AccessTools.GetReturnedType(System.Reflection.MethodBase?)
+  fullName.vb: HarmonyLib.AccessTools.GetReturnedType(System.Reflection.MethodBase)
+  nameWithType: AccessTools.GetReturnedType(MethodBase?)
+  nameWithType.vb: AccessTools.GetReturnedType(MethodBase)
 - uid: HarmonyLib.AccessTools.GetReturnedType*
   name: GetReturnedType
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetReturnedType_
@@ -1027,13 +1063,13 @@ references:
   fullName: HarmonyLib.AccessTools.GetReturnedType
   nameWithType: AccessTools.GetReturnedType
 - uid: HarmonyLib.AccessTools.GetTypes(System.Object[])
-  name: GetTypes(object[])
+  name: GetTypes(object?[]?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_GetTypes_System_Object___
   commentId: M:HarmonyLib.AccessTools.GetTypes(System.Object[])
   name.vb: GetTypes(Object())
-  fullName: HarmonyLib.AccessTools.GetTypes(object[])
+  fullName: HarmonyLib.AccessTools.GetTypes(object?[]?)
   fullName.vb: HarmonyLib.AccessTools.GetTypes(Object())
-  nameWithType: AccessTools.GetTypes(object[])
+  nameWithType: AccessTools.GetTypes(object?[]?)
   nameWithType.vb: AccessTools.GetTypes(Object())
 - uid: HarmonyLib.AccessTools.GetTypes*
   name: GetTypes
@@ -1072,13 +1108,13 @@ references:
   fullName: HarmonyLib.AccessTools.HarmonyDelegate
   nameWithType: AccessTools.HarmonyDelegate
 - uid: HarmonyLib.AccessTools.HarmonyDelegate``1(System.Object)
-  name: HarmonyDelegate<DelegateType>(object)
+  name: HarmonyDelegate<DelegateType>(object?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_HarmonyDelegate__1_System_Object_
   commentId: M:HarmonyLib.AccessTools.HarmonyDelegate``1(System.Object)
   name.vb: HarmonyDelegate(Of DelegateType)(Object)
-  fullName: HarmonyLib.AccessTools.HarmonyDelegate<DelegateType>(object)
+  fullName: HarmonyLib.AccessTools.HarmonyDelegate<DelegateType>(object?)
   fullName.vb: HarmonyLib.AccessTools.HarmonyDelegate(Of DelegateType)(Object)
-  nameWithType: AccessTools.HarmonyDelegate<DelegateType>(object)
+  nameWithType: AccessTools.HarmonyDelegate<DelegateType>(object?)
   nameWithType.vb: AccessTools.HarmonyDelegate(Of DelegateType)(Object)
 - uid: HarmonyLib.AccessTools.Identifiable(System.Reflection.MethodInfo)
   name: Identifiable(MethodInfo)
@@ -1093,13 +1129,13 @@ references:
   fullName: HarmonyLib.AccessTools.Identifiable
   nameWithType: AccessTools.Identifiable
 - uid: HarmonyLib.AccessTools.Indexer(System.Type,System.Type[])
-  name: Indexer(Type, Type[])
+  name: Indexer(Type?, Type[]?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_Indexer_System_Type_System_Type___
   commentId: M:HarmonyLib.AccessTools.Indexer(System.Type,System.Type[])
   name.vb: Indexer(Type, Type())
-  fullName: HarmonyLib.AccessTools.Indexer(System.Type, System.Type[])
+  fullName: HarmonyLib.AccessTools.Indexer(System.Type?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessTools.Indexer(System.Type, System.Type())
-  nameWithType: AccessTools.Indexer(Type, Type[])
+  nameWithType: AccessTools.Indexer(Type?, Type[]?)
   nameWithType.vb: AccessTools.Indexer(Type, Type())
 - uid: HarmonyLib.AccessTools.Indexer*
   name: Indexer
@@ -1108,13 +1144,13 @@ references:
   fullName: HarmonyLib.AccessTools.Indexer
   nameWithType: AccessTools.Indexer
 - uid: HarmonyLib.AccessTools.IndexerGetter(System.Type,System.Type[])
-  name: IndexerGetter(Type, Type[])
+  name: IndexerGetter(Type?, Type[]?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_IndexerGetter_System_Type_System_Type___
   commentId: M:HarmonyLib.AccessTools.IndexerGetter(System.Type,System.Type[])
   name.vb: IndexerGetter(Type, Type())
-  fullName: HarmonyLib.AccessTools.IndexerGetter(System.Type, System.Type[])
+  fullName: HarmonyLib.AccessTools.IndexerGetter(System.Type?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessTools.IndexerGetter(System.Type, System.Type())
-  nameWithType: AccessTools.IndexerGetter(Type, Type[])
+  nameWithType: AccessTools.IndexerGetter(Type?, Type[]?)
   nameWithType.vb: AccessTools.IndexerGetter(Type, Type())
 - uid: HarmonyLib.AccessTools.IndexerGetter*
   name: IndexerGetter
@@ -1123,13 +1159,13 @@ references:
   fullName: HarmonyLib.AccessTools.IndexerGetter
   nameWithType: AccessTools.IndexerGetter
 - uid: HarmonyLib.AccessTools.IndexerSetter(System.Type,System.Type[])
-  name: IndexerSetter(Type, Type[])
+  name: IndexerSetter(Type?, Type[]?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_IndexerSetter_System_Type_System_Type___
   commentId: M:HarmonyLib.AccessTools.IndexerSetter(System.Type,System.Type[])
   name.vb: IndexerSetter(Type, Type())
-  fullName: HarmonyLib.AccessTools.IndexerSetter(System.Type, System.Type[])
+  fullName: HarmonyLib.AccessTools.IndexerSetter(System.Type?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessTools.IndexerSetter(System.Type, System.Type())
-  nameWithType: AccessTools.IndexerSetter(Type, Type[])
+  nameWithType: AccessTools.IndexerSetter(Type?, Type[]?)
   nameWithType.vb: AccessTools.IndexerSetter(Type, Type())
 - uid: HarmonyLib.AccessTools.IndexerSetter*
   name: IndexerSetter
@@ -1138,13 +1174,13 @@ references:
   fullName: HarmonyLib.AccessTools.IndexerSetter
   nameWithType: AccessTools.IndexerSetter
 - uid: HarmonyLib.AccessTools.Inner(System.Type,System.String)
-  name: Inner(Type, string)
+  name: Inner(Type?, string?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_Inner_System_Type_System_String_
   commentId: M:HarmonyLib.AccessTools.Inner(System.Type,System.String)
   name.vb: Inner(Type, String)
-  fullName: HarmonyLib.AccessTools.Inner(System.Type, string)
+  fullName: HarmonyLib.AccessTools.Inner(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessTools.Inner(System.Type, String)
-  nameWithType: AccessTools.Inner(Type, string)
+  nameWithType: AccessTools.Inner(Type?, string?)
   nameWithType.vb: AccessTools.Inner(Type, String)
 - uid: HarmonyLib.AccessTools.Inner*
   name: Inner
@@ -1339,13 +1375,13 @@ references:
   fullName: HarmonyLib.AccessTools.Lambdas
   nameWithType: AccessTools.Lambdas
 - uid: HarmonyLib.AccessTools.LocalFunction(System.Reflection.MethodBase,System.String,System.Type[])
-  name: LocalFunction(MethodBase, string, Type[])
+  name: LocalFunction(MethodBase, string, Type[]?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_LocalFunction_System_Reflection_MethodBase_System_String_System_Type___
   commentId: M:HarmonyLib.AccessTools.LocalFunction(System.Reflection.MethodBase,System.String,System.Type[])
   name.vb: LocalFunction(MethodBase, String, Type())
-  fullName: HarmonyLib.AccessTools.LocalFunction(System.Reflection.MethodBase, string, System.Type[])
+  fullName: HarmonyLib.AccessTools.LocalFunction(System.Reflection.MethodBase, string, System.Type[]?)
   fullName.vb: HarmonyLib.AccessTools.LocalFunction(System.Reflection.MethodBase, String, System.Type())
-  nameWithType: AccessTools.LocalFunction(MethodBase, string, Type[])
+  nameWithType: AccessTools.LocalFunction(MethodBase, string, Type[]?)
   nameWithType.vb: AccessTools.LocalFunction(MethodBase, String, Type())
 - uid: HarmonyLib.AccessTools.LocalFunction*
   name: LocalFunction
@@ -1387,22 +1423,22 @@ references:
   nameWithType: AccessTools.MakeDeepCopy<T>(object, out T, Func<string, Traverse, Traverse, object>, string)
   nameWithType.vb: AccessTools.MakeDeepCopy(Of T)(Object, T, Func(Of String, Traverse, Traverse, Object), String)
 - uid: HarmonyLib.AccessTools.Method(System.String,System.Type[],System.Type[])
-  name: Method(string, Type[], Type[])
+  name: Method(string, Type[]?, Type[]?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_Method_System_String_System_Type___System_Type___
   commentId: M:HarmonyLib.AccessTools.Method(System.String,System.Type[],System.Type[])
   name.vb: Method(String, Type(), Type())
-  fullName: HarmonyLib.AccessTools.Method(string, System.Type[], System.Type[])
+  fullName: HarmonyLib.AccessTools.Method(string, System.Type[]?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessTools.Method(String, System.Type(), System.Type())
-  nameWithType: AccessTools.Method(string, Type[], Type[])
+  nameWithType: AccessTools.Method(string, Type[]?, Type[]?)
   nameWithType.vb: AccessTools.Method(String, Type(), Type())
 - uid: HarmonyLib.AccessTools.Method(System.Type,System.String,System.Type[],System.Type[])
-  name: Method(Type, string, Type[], Type[])
+  name: Method(Type?, string?, Type[]?, Type[]?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_Method_System_Type_System_String_System_Type___System_Type___
   commentId: M:HarmonyLib.AccessTools.Method(System.Type,System.String,System.Type[],System.Type[])
   name.vb: Method(Type, String, Type(), Type())
-  fullName: HarmonyLib.AccessTools.Method(System.Type, string, System.Type[], System.Type[])
+  fullName: HarmonyLib.AccessTools.Method(System.Type?, string?, System.Type[]?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessTools.Method(System.Type, String, System.Type(), System.Type())
-  nameWithType: AccessTools.Method(Type, string, Type[], Type[])
+  nameWithType: AccessTools.Method(Type?, string?, Type[]?, Type[]?)
   nameWithType.vb: AccessTools.Method(Type, String, Type(), Type())
 - uid: HarmonyLib.AccessTools.Method*
   name: Method
@@ -1417,22 +1453,22 @@ references:
   fullName: HarmonyLib.AccessTools.MethodDelegate
   nameWithType: AccessTools.MethodDelegate
 - uid: HarmonyLib.AccessTools.MethodDelegate``1(System.Reflection.MethodInfo,System.Object,System.Boolean,System.Type[])
-  name: MethodDelegate<DelegateType>(MethodInfo, object, bool, Type[])
+  name: MethodDelegate<DelegateType>(MethodInfo, object?, bool, Type[]?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_MethodDelegate__1_System_Reflection_MethodInfo_System_Object_System_Boolean_System_Type___
   commentId: M:HarmonyLib.AccessTools.MethodDelegate``1(System.Reflection.MethodInfo,System.Object,System.Boolean,System.Type[])
   name.vb: MethodDelegate(Of DelegateType)(MethodInfo, Object, Boolean, Type())
-  fullName: HarmonyLib.AccessTools.MethodDelegate<DelegateType>(System.Reflection.MethodInfo, object, bool, System.Type[])
+  fullName: HarmonyLib.AccessTools.MethodDelegate<DelegateType>(System.Reflection.MethodInfo, object?, bool, System.Type[]?)
   fullName.vb: HarmonyLib.AccessTools.MethodDelegate(Of DelegateType)(System.Reflection.MethodInfo, Object, Boolean, System.Type())
-  nameWithType: AccessTools.MethodDelegate<DelegateType>(MethodInfo, object, bool, Type[])
+  nameWithType: AccessTools.MethodDelegate<DelegateType>(MethodInfo, object?, bool, Type[]?)
   nameWithType.vb: AccessTools.MethodDelegate(Of DelegateType)(MethodInfo, Object, Boolean, Type())
 - uid: HarmonyLib.AccessTools.MethodDelegate``1(System.String,System.Object,System.Boolean,System.Type[])
-  name: MethodDelegate<DelegateType>(string, object, bool, Type[])
+  name: MethodDelegate<DelegateType>(string, object?, bool, Type[]?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_MethodDelegate__1_System_String_System_Object_System_Boolean_System_Type___
   commentId: M:HarmonyLib.AccessTools.MethodDelegate``1(System.String,System.Object,System.Boolean,System.Type[])
   name.vb: MethodDelegate(Of DelegateType)(String, Object, Boolean, Type())
-  fullName: HarmonyLib.AccessTools.MethodDelegate<DelegateType>(string, object, bool, System.Type[])
+  fullName: HarmonyLib.AccessTools.MethodDelegate<DelegateType>(string, object?, bool, System.Type[]?)
   fullName.vb: HarmonyLib.AccessTools.MethodDelegate(Of DelegateType)(String, Object, Boolean, System.Type())
-  nameWithType: AccessTools.MethodDelegate<DelegateType>(string, object, bool, Type[])
+  nameWithType: AccessTools.MethodDelegate<DelegateType>(string, object?, bool, Type[]?)
   nameWithType.vb: AccessTools.MethodDelegate(Of DelegateType)(String, Object, Boolean, Type())
 - uid: HarmonyLib.AccessTools.Property(System.String)
   name: Property(string)
@@ -1444,13 +1480,13 @@ references:
   nameWithType: AccessTools.Property(string)
   nameWithType.vb: AccessTools.Property(String)
 - uid: HarmonyLib.AccessTools.Property(System.Type,System.String)
-  name: Property(Type, string)
+  name: Property(Type?, string?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_Property_System_Type_System_String_
   commentId: M:HarmonyLib.AccessTools.Property(System.Type,System.String)
   name.vb: Property(Type, String)
-  fullName: HarmonyLib.AccessTools.Property(System.Type, string)
+  fullName: HarmonyLib.AccessTools.Property(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessTools.Property(System.Type, String)
-  nameWithType: AccessTools.Property(Type, string)
+  nameWithType: AccessTools.Property(Type?, string?)
   nameWithType.vb: AccessTools.Property(Type, String)
 - uid: HarmonyLib.AccessTools.Property*
   name: Property
@@ -1468,13 +1504,13 @@ references:
   nameWithType: AccessTools.PropertyGetter(string)
   nameWithType.vb: AccessTools.PropertyGetter(String)
 - uid: HarmonyLib.AccessTools.PropertyGetter(System.Type,System.String)
-  name: PropertyGetter(Type, string)
+  name: PropertyGetter(Type?, string?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_PropertyGetter_System_Type_System_String_
   commentId: M:HarmonyLib.AccessTools.PropertyGetter(System.Type,System.String)
   name.vb: PropertyGetter(Type, String)
-  fullName: HarmonyLib.AccessTools.PropertyGetter(System.Type, string)
+  fullName: HarmonyLib.AccessTools.PropertyGetter(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessTools.PropertyGetter(System.Type, String)
-  nameWithType: AccessTools.PropertyGetter(Type, string)
+  nameWithType: AccessTools.PropertyGetter(Type?, string?)
   nameWithType.vb: AccessTools.PropertyGetter(Type, String)
 - uid: HarmonyLib.AccessTools.PropertyGetter*
   name: PropertyGetter
@@ -1492,13 +1528,13 @@ references:
   nameWithType: AccessTools.PropertySetter(string)
   nameWithType.vb: AccessTools.PropertySetter(String)
 - uid: HarmonyLib.AccessTools.PropertySetter(System.Type,System.String)
-  name: PropertySetter(Type, string)
+  name: PropertySetter(Type?, string?)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_PropertySetter_System_Type_System_String_
   commentId: M:HarmonyLib.AccessTools.PropertySetter(System.Type,System.String)
   name.vb: PropertySetter(Type, String)
-  fullName: HarmonyLib.AccessTools.PropertySetter(System.Type, string)
+  fullName: HarmonyLib.AccessTools.PropertySetter(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessTools.PropertySetter(System.Type, String)
-  nameWithType: AccessTools.PropertySetter(Type, string)
+  nameWithType: AccessTools.PropertySetter(Type?, string?)
   nameWithType.vb: AccessTools.PropertySetter(Type, String)
 - uid: HarmonyLib.AccessTools.PropertySetter*
   name: PropertySetter
@@ -1765,13 +1801,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions
   nameWithType: AccessToolsExtensions
 - uid: HarmonyLib.AccessToolsExtensions.Constructor(System.Type,System.Type[],System.Boolean)
-  name: Constructor(Type, Type[], bool)
+  name: Constructor(Type?, Type[]?, bool)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_Constructor_System_Type_System_Type___System_Boolean_
   commentId: M:HarmonyLib.AccessToolsExtensions.Constructor(System.Type,System.Type[],System.Boolean)
   name.vb: Constructor(Type, Type(), Boolean)
-  fullName: HarmonyLib.AccessToolsExtensions.Constructor(System.Type, System.Type[], bool)
+  fullName: HarmonyLib.AccessToolsExtensions.Constructor(System.Type?, System.Type[]?, bool)
   fullName.vb: HarmonyLib.AccessToolsExtensions.Constructor(System.Type, System.Type(), Boolean)
-  nameWithType: AccessToolsExtensions.Constructor(Type, Type[], bool)
+  nameWithType: AccessToolsExtensions.Constructor(Type?, Type[]?, bool)
   nameWithType.vb: AccessToolsExtensions.Constructor(Type, Type(), Boolean)
 - uid: HarmonyLib.AccessToolsExtensions.Constructor*
   name: Constructor
@@ -1792,13 +1828,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.CreateInstance
   nameWithType: AccessToolsExtensions.CreateInstance
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredConstructor(System.Type,System.Type[],System.Boolean)
-  name: DeclaredConstructor(Type, Type[], bool)
+  name: DeclaredConstructor(Type?, Type[]?, bool)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_DeclaredConstructor_System_Type_System_Type___System_Boolean_
   commentId: M:HarmonyLib.AccessToolsExtensions.DeclaredConstructor(System.Type,System.Type[],System.Boolean)
   name.vb: DeclaredConstructor(Type, Type(), Boolean)
-  fullName: HarmonyLib.AccessToolsExtensions.DeclaredConstructor(System.Type, System.Type[], bool)
+  fullName: HarmonyLib.AccessToolsExtensions.DeclaredConstructor(System.Type?, System.Type[]?, bool)
   fullName.vb: HarmonyLib.AccessToolsExtensions.DeclaredConstructor(System.Type, System.Type(), Boolean)
-  nameWithType: AccessToolsExtensions.DeclaredConstructor(Type, Type[], bool)
+  nameWithType: AccessToolsExtensions.DeclaredConstructor(Type?, Type[]?, bool)
   nameWithType.vb: AccessToolsExtensions.DeclaredConstructor(Type, Type(), Boolean)
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredConstructor*
   name: DeclaredConstructor
@@ -1807,13 +1843,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.DeclaredConstructor
   nameWithType: AccessToolsExtensions.DeclaredConstructor
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredEvent(System.Type,System.String)
-  name: DeclaredEvent(Type, string)
+  name: DeclaredEvent(Type?, string?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_DeclaredEvent_System_Type_System_String_
   commentId: M:HarmonyLib.AccessToolsExtensions.DeclaredEvent(System.Type,System.String)
   name.vb: DeclaredEvent(Type, String)
-  fullName: HarmonyLib.AccessToolsExtensions.DeclaredEvent(System.Type, string)
+  fullName: HarmonyLib.AccessToolsExtensions.DeclaredEvent(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.DeclaredEvent(System.Type, String)
-  nameWithType: AccessToolsExtensions.DeclaredEvent(Type, string)
+  nameWithType: AccessToolsExtensions.DeclaredEvent(Type?, string?)
   nameWithType.vb: AccessToolsExtensions.DeclaredEvent(Type, String)
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredEvent*
   name: DeclaredEvent
@@ -1822,13 +1858,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.DeclaredEvent
   nameWithType: AccessToolsExtensions.DeclaredEvent
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredEventAdder(System.Type,System.String)
-  name: DeclaredEventAdder(Type, string)
+  name: DeclaredEventAdder(Type?, string?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_DeclaredEventAdder_System_Type_System_String_
   commentId: M:HarmonyLib.AccessToolsExtensions.DeclaredEventAdder(System.Type,System.String)
   name.vb: DeclaredEventAdder(Type, String)
-  fullName: HarmonyLib.AccessToolsExtensions.DeclaredEventAdder(System.Type, string)
+  fullName: HarmonyLib.AccessToolsExtensions.DeclaredEventAdder(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.DeclaredEventAdder(System.Type, String)
-  nameWithType: AccessToolsExtensions.DeclaredEventAdder(Type, string)
+  nameWithType: AccessToolsExtensions.DeclaredEventAdder(Type?, string?)
   nameWithType.vb: AccessToolsExtensions.DeclaredEventAdder(Type, String)
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredEventAdder*
   name: DeclaredEventAdder
@@ -1837,13 +1873,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.DeclaredEventAdder
   nameWithType: AccessToolsExtensions.DeclaredEventAdder
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredEventRemover(System.Type,System.String)
-  name: DeclaredEventRemover(Type, string)
+  name: DeclaredEventRemover(Type?, string?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_DeclaredEventRemover_System_Type_System_String_
   commentId: M:HarmonyLib.AccessToolsExtensions.DeclaredEventRemover(System.Type,System.String)
   name.vb: DeclaredEventRemover(Type, String)
-  fullName: HarmonyLib.AccessToolsExtensions.DeclaredEventRemover(System.Type, string)
+  fullName: HarmonyLib.AccessToolsExtensions.DeclaredEventRemover(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.DeclaredEventRemover(System.Type, String)
-  nameWithType: AccessToolsExtensions.DeclaredEventRemover(Type, string)
+  nameWithType: AccessToolsExtensions.DeclaredEventRemover(Type?, string?)
   nameWithType.vb: AccessToolsExtensions.DeclaredEventRemover(Type, String)
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredEventRemover*
   name: DeclaredEventRemover
@@ -1852,22 +1888,22 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.DeclaredEventRemover
   nameWithType: AccessToolsExtensions.DeclaredEventRemover
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredField(System.Type,System.Int32)
-  name: DeclaredField(Type, int)
+  name: DeclaredField(Type?, int)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_DeclaredField_System_Type_System_Int32_
   commentId: M:HarmonyLib.AccessToolsExtensions.DeclaredField(System.Type,System.Int32)
   name.vb: DeclaredField(Type, Integer)
-  fullName: HarmonyLib.AccessToolsExtensions.DeclaredField(System.Type, int)
+  fullName: HarmonyLib.AccessToolsExtensions.DeclaredField(System.Type?, int)
   fullName.vb: HarmonyLib.AccessToolsExtensions.DeclaredField(System.Type, Integer)
-  nameWithType: AccessToolsExtensions.DeclaredField(Type, int)
+  nameWithType: AccessToolsExtensions.DeclaredField(Type?, int)
   nameWithType.vb: AccessToolsExtensions.DeclaredField(Type, Integer)
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredField(System.Type,System.String)
-  name: DeclaredField(Type, string)
+  name: DeclaredField(Type?, string?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_DeclaredField_System_Type_System_String_
   commentId: M:HarmonyLib.AccessToolsExtensions.DeclaredField(System.Type,System.String)
   name.vb: DeclaredField(Type, String)
-  fullName: HarmonyLib.AccessToolsExtensions.DeclaredField(System.Type, string)
+  fullName: HarmonyLib.AccessToolsExtensions.DeclaredField(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.DeclaredField(System.Type, String)
-  nameWithType: AccessToolsExtensions.DeclaredField(Type, string)
+  nameWithType: AccessToolsExtensions.DeclaredField(Type?, string?)
   nameWithType.vb: AccessToolsExtensions.DeclaredField(Type, String)
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredField*
   name: DeclaredField
@@ -1876,11 +1912,14 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.DeclaredField
   nameWithType: AccessToolsExtensions.DeclaredField
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredFinalizer(System.Type)
-  name: DeclaredFinalizer(Type)
+  name: DeclaredFinalizer(Type?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_DeclaredFinalizer_System_Type_
   commentId: M:HarmonyLib.AccessToolsExtensions.DeclaredFinalizer(System.Type)
-  fullName: HarmonyLib.AccessToolsExtensions.DeclaredFinalizer(System.Type)
-  nameWithType: AccessToolsExtensions.DeclaredFinalizer(Type)
+  name.vb: DeclaredFinalizer(Type)
+  fullName: HarmonyLib.AccessToolsExtensions.DeclaredFinalizer(System.Type?)
+  fullName.vb: HarmonyLib.AccessToolsExtensions.DeclaredFinalizer(System.Type)
+  nameWithType: AccessToolsExtensions.DeclaredFinalizer(Type?)
+  nameWithType.vb: AccessToolsExtensions.DeclaredFinalizer(Type)
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredFinalizer*
   name: DeclaredFinalizer
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_DeclaredFinalizer_
@@ -1888,13 +1927,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.DeclaredFinalizer
   nameWithType: AccessToolsExtensions.DeclaredFinalizer
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredIndexer(System.Type,System.Type[])
-  name: DeclaredIndexer(Type, Type[])
+  name: DeclaredIndexer(Type?, Type[]?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_DeclaredIndexer_System_Type_System_Type___
   commentId: M:HarmonyLib.AccessToolsExtensions.DeclaredIndexer(System.Type,System.Type[])
   name.vb: DeclaredIndexer(Type, Type())
-  fullName: HarmonyLib.AccessToolsExtensions.DeclaredIndexer(System.Type, System.Type[])
+  fullName: HarmonyLib.AccessToolsExtensions.DeclaredIndexer(System.Type?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.DeclaredIndexer(System.Type, System.Type())
-  nameWithType: AccessToolsExtensions.DeclaredIndexer(Type, Type[])
+  nameWithType: AccessToolsExtensions.DeclaredIndexer(Type?, Type[]?)
   nameWithType.vb: AccessToolsExtensions.DeclaredIndexer(Type, Type())
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredIndexer*
   name: DeclaredIndexer
@@ -1903,13 +1942,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.DeclaredIndexer
   nameWithType: AccessToolsExtensions.DeclaredIndexer
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredIndexerGetter(System.Type,System.Type[])
-  name: DeclaredIndexerGetter(Type, Type[])
+  name: DeclaredIndexerGetter(Type?, Type[]?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_DeclaredIndexerGetter_System_Type_System_Type___
   commentId: M:HarmonyLib.AccessToolsExtensions.DeclaredIndexerGetter(System.Type,System.Type[])
   name.vb: DeclaredIndexerGetter(Type, Type())
-  fullName: HarmonyLib.AccessToolsExtensions.DeclaredIndexerGetter(System.Type, System.Type[])
+  fullName: HarmonyLib.AccessToolsExtensions.DeclaredIndexerGetter(System.Type?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.DeclaredIndexerGetter(System.Type, System.Type())
-  nameWithType: AccessToolsExtensions.DeclaredIndexerGetter(Type, Type[])
+  nameWithType: AccessToolsExtensions.DeclaredIndexerGetter(Type?, Type[]?)
   nameWithType.vb: AccessToolsExtensions.DeclaredIndexerGetter(Type, Type())
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredIndexerGetter*
   name: DeclaredIndexerGetter
@@ -1918,13 +1957,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.DeclaredIndexerGetter
   nameWithType: AccessToolsExtensions.DeclaredIndexerGetter
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredIndexerSetter(System.Type,System.Type[])
-  name: DeclaredIndexerSetter(Type, Type[])
+  name: DeclaredIndexerSetter(Type?, Type[]?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_DeclaredIndexerSetter_System_Type_System_Type___
   commentId: M:HarmonyLib.AccessToolsExtensions.DeclaredIndexerSetter(System.Type,System.Type[])
   name.vb: DeclaredIndexerSetter(Type, Type())
-  fullName: HarmonyLib.AccessToolsExtensions.DeclaredIndexerSetter(System.Type, System.Type[])
+  fullName: HarmonyLib.AccessToolsExtensions.DeclaredIndexerSetter(System.Type?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.DeclaredIndexerSetter(System.Type, System.Type())
-  nameWithType: AccessToolsExtensions.DeclaredIndexerSetter(Type, Type[])
+  nameWithType: AccessToolsExtensions.DeclaredIndexerSetter(Type?, Type[]?)
   nameWithType.vb: AccessToolsExtensions.DeclaredIndexerSetter(Type, Type())
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredIndexerSetter*
   name: DeclaredIndexerSetter
@@ -1933,13 +1972,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.DeclaredIndexerSetter
   nameWithType: AccessToolsExtensions.DeclaredIndexerSetter
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredMethod(System.Type,System.String,System.Type[],System.Type[])
-  name: DeclaredMethod(Type, string, Type[], Type[])
+  name: DeclaredMethod(Type?, string?, Type[]?, Type[]?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_DeclaredMethod_System_Type_System_String_System_Type___System_Type___
   commentId: M:HarmonyLib.AccessToolsExtensions.DeclaredMethod(System.Type,System.String,System.Type[],System.Type[])
   name.vb: DeclaredMethod(Type, String, Type(), Type())
-  fullName: HarmonyLib.AccessToolsExtensions.DeclaredMethod(System.Type, string, System.Type[], System.Type[])
+  fullName: HarmonyLib.AccessToolsExtensions.DeclaredMethod(System.Type?, string?, System.Type[]?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.DeclaredMethod(System.Type, String, System.Type(), System.Type())
-  nameWithType: AccessToolsExtensions.DeclaredMethod(Type, string, Type[], Type[])
+  nameWithType: AccessToolsExtensions.DeclaredMethod(Type?, string?, Type[]?, Type[]?)
   nameWithType.vb: AccessToolsExtensions.DeclaredMethod(Type, String, Type(), Type())
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredMethod*
   name: DeclaredMethod
@@ -1948,13 +1987,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.DeclaredMethod
   nameWithType: AccessToolsExtensions.DeclaredMethod
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredProperty(System.Type,System.String)
-  name: DeclaredProperty(Type, string)
+  name: DeclaredProperty(Type?, string?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_DeclaredProperty_System_Type_System_String_
   commentId: M:HarmonyLib.AccessToolsExtensions.DeclaredProperty(System.Type,System.String)
   name.vb: DeclaredProperty(Type, String)
-  fullName: HarmonyLib.AccessToolsExtensions.DeclaredProperty(System.Type, string)
+  fullName: HarmonyLib.AccessToolsExtensions.DeclaredProperty(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.DeclaredProperty(System.Type, String)
-  nameWithType: AccessToolsExtensions.DeclaredProperty(Type, string)
+  nameWithType: AccessToolsExtensions.DeclaredProperty(Type?, string?)
   nameWithType.vb: AccessToolsExtensions.DeclaredProperty(Type, String)
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredProperty*
   name: DeclaredProperty
@@ -1963,13 +2002,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.DeclaredProperty
   nameWithType: AccessToolsExtensions.DeclaredProperty
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredPropertyGetter(System.Type,System.String)
-  name: DeclaredPropertyGetter(Type, string)
+  name: DeclaredPropertyGetter(Type?, string?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_DeclaredPropertyGetter_System_Type_System_String_
   commentId: M:HarmonyLib.AccessToolsExtensions.DeclaredPropertyGetter(System.Type,System.String)
   name.vb: DeclaredPropertyGetter(Type, String)
-  fullName: HarmonyLib.AccessToolsExtensions.DeclaredPropertyGetter(System.Type, string)
+  fullName: HarmonyLib.AccessToolsExtensions.DeclaredPropertyGetter(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.DeclaredPropertyGetter(System.Type, String)
-  nameWithType: AccessToolsExtensions.DeclaredPropertyGetter(Type, string)
+  nameWithType: AccessToolsExtensions.DeclaredPropertyGetter(Type?, string?)
   nameWithType.vb: AccessToolsExtensions.DeclaredPropertyGetter(Type, String)
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredPropertyGetter*
   name: DeclaredPropertyGetter
@@ -1978,13 +2017,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.DeclaredPropertyGetter
   nameWithType: AccessToolsExtensions.DeclaredPropertyGetter
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredPropertySetter(System.Type,System.String)
-  name: DeclaredPropertySetter(Type, string)
+  name: DeclaredPropertySetter(Type?, string?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_DeclaredPropertySetter_System_Type_System_String_
   commentId: M:HarmonyLib.AccessToolsExtensions.DeclaredPropertySetter(System.Type,System.String)
   name.vb: DeclaredPropertySetter(Type, String)
-  fullName: HarmonyLib.AccessToolsExtensions.DeclaredPropertySetter(System.Type, string)
+  fullName: HarmonyLib.AccessToolsExtensions.DeclaredPropertySetter(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.DeclaredPropertySetter(System.Type, String)
-  nameWithType: AccessToolsExtensions.DeclaredPropertySetter(Type, string)
+  nameWithType: AccessToolsExtensions.DeclaredPropertySetter(Type?, string?)
   nameWithType.vb: AccessToolsExtensions.DeclaredPropertySetter(Type, String)
 - uid: HarmonyLib.AccessToolsExtensions.DeclaredPropertySetter*
   name: DeclaredPropertySetter
@@ -1993,13 +2032,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.DeclaredPropertySetter
   nameWithType: AccessToolsExtensions.DeclaredPropertySetter
 - uid: HarmonyLib.AccessToolsExtensions.Event(System.Type,System.String)
-  name: Event(Type, string)
+  name: Event(Type?, string?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_Event_System_Type_System_String_
   commentId: M:HarmonyLib.AccessToolsExtensions.Event(System.Type,System.String)
   name.vb: Event(Type, String)
-  fullName: HarmonyLib.AccessToolsExtensions.Event(System.Type, string)
+  fullName: HarmonyLib.AccessToolsExtensions.Event(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.Event(System.Type, String)
-  nameWithType: AccessToolsExtensions.Event(Type, string)
+  nameWithType: AccessToolsExtensions.Event(Type?, string?)
   nameWithType.vb: AccessToolsExtensions.Event(Type, String)
 - uid: HarmonyLib.AccessToolsExtensions.Event*
   name: Event
@@ -2008,13 +2047,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.Event
   nameWithType: AccessToolsExtensions.Event
 - uid: HarmonyLib.AccessToolsExtensions.EventAdder(System.Type,System.String)
-  name: EventAdder(Type, string)
+  name: EventAdder(Type?, string?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_EventAdder_System_Type_System_String_
   commentId: M:HarmonyLib.AccessToolsExtensions.EventAdder(System.Type,System.String)
   name.vb: EventAdder(Type, String)
-  fullName: HarmonyLib.AccessToolsExtensions.EventAdder(System.Type, string)
+  fullName: HarmonyLib.AccessToolsExtensions.EventAdder(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.EventAdder(System.Type, String)
-  nameWithType: AccessToolsExtensions.EventAdder(Type, string)
+  nameWithType: AccessToolsExtensions.EventAdder(Type?, string?)
   nameWithType.vb: AccessToolsExtensions.EventAdder(Type, String)
 - uid: HarmonyLib.AccessToolsExtensions.EventAdder*
   name: EventAdder
@@ -2023,13 +2062,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.EventAdder
   nameWithType: AccessToolsExtensions.EventAdder
 - uid: HarmonyLib.AccessToolsExtensions.EventRemover(System.Type,System.String)
-  name: EventRemover(Type, string)
+  name: EventRemover(Type?, string?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_EventRemover_System_Type_System_String_
   commentId: M:HarmonyLib.AccessToolsExtensions.EventRemover(System.Type,System.String)
   name.vb: EventRemover(Type, String)
-  fullName: HarmonyLib.AccessToolsExtensions.EventRemover(System.Type, string)
+  fullName: HarmonyLib.AccessToolsExtensions.EventRemover(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.EventRemover(System.Type, String)
-  nameWithType: AccessToolsExtensions.EventRemover(Type, string)
+  nameWithType: AccessToolsExtensions.EventRemover(Type?, string?)
   nameWithType.vb: AccessToolsExtensions.EventRemover(Type, String)
 - uid: HarmonyLib.AccessToolsExtensions.EventRemover*
   name: EventRemover
@@ -2038,13 +2077,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.EventRemover
   nameWithType: AccessToolsExtensions.EventRemover
 - uid: HarmonyLib.AccessToolsExtensions.Field(System.Type,System.String)
-  name: Field(Type, string)
+  name: Field(Type?, string?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_Field_System_Type_System_String_
   commentId: M:HarmonyLib.AccessToolsExtensions.Field(System.Type,System.String)
   name.vb: Field(Type, String)
-  fullName: HarmonyLib.AccessToolsExtensions.Field(System.Type, string)
+  fullName: HarmonyLib.AccessToolsExtensions.Field(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.Field(System.Type, String)
-  nameWithType: AccessToolsExtensions.Field(Type, string)
+  nameWithType: AccessToolsExtensions.Field(Type?, string?)
   nameWithType.vb: AccessToolsExtensions.Field(Type, String)
 - uid: HarmonyLib.AccessToolsExtensions.Field*
   name: Field
@@ -2068,11 +2107,14 @@ references:
   nameWithType: AccessToolsExtensions.FieldRefAccess<F>(Type, string)
   nameWithType.vb: AccessToolsExtensions.FieldRefAccess(Of F)(Type, String)
 - uid: HarmonyLib.AccessToolsExtensions.Finalizer(System.Type)
-  name: Finalizer(Type)
+  name: Finalizer(Type?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_Finalizer_System_Type_
   commentId: M:HarmonyLib.AccessToolsExtensions.Finalizer(System.Type)
-  fullName: HarmonyLib.AccessToolsExtensions.Finalizer(System.Type)
-  nameWithType: AccessToolsExtensions.Finalizer(Type)
+  name.vb: Finalizer(Type)
+  fullName: HarmonyLib.AccessToolsExtensions.Finalizer(System.Type?)
+  fullName.vb: HarmonyLib.AccessToolsExtensions.Finalizer(System.Type)
+  nameWithType: AccessToolsExtensions.Finalizer(Type?)
+  nameWithType.vb: AccessToolsExtensions.Finalizer(Type)
 - uid: HarmonyLib.AccessToolsExtensions.Finalizer*
   name: Finalizer
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_Finalizer_
@@ -2086,13 +2128,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.FindIncludingBaseTypes
   nameWithType: AccessToolsExtensions.FindIncludingBaseTypes
 - uid: HarmonyLib.AccessToolsExtensions.FindIncludingBaseTypes``1(System.Type,System.Func{System.Type,``0})
-  name: FindIncludingBaseTypes<T>(Type, Func<Type, T>)
+  name: FindIncludingBaseTypes<T>(Type, Func<Type, T?>)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_FindIncludingBaseTypes__1_System_Type_System_Func_System_Type___0__
   commentId: M:HarmonyLib.AccessToolsExtensions.FindIncludingBaseTypes``1(System.Type,System.Func{System.Type,``0})
   name.vb: FindIncludingBaseTypes(Of T)(Type, Func(Of Type, T))
-  fullName: HarmonyLib.AccessToolsExtensions.FindIncludingBaseTypes<T>(System.Type, System.Func<System.Type, T>)
+  fullName: HarmonyLib.AccessToolsExtensions.FindIncludingBaseTypes<T>(System.Type, System.Func<System.Type, T?>)
   fullName.vb: HarmonyLib.AccessToolsExtensions.FindIncludingBaseTypes(Of T)(System.Type, System.Func(Of System.Type, T))
-  nameWithType: AccessToolsExtensions.FindIncludingBaseTypes<T>(Type, Func<Type, T>)
+  nameWithType: AccessToolsExtensions.FindIncludingBaseTypes<T>(Type, Func<Type, T?>)
   nameWithType.vb: AccessToolsExtensions.FindIncludingBaseTypes(Of T)(Type, Func(Of Type, T))
 - uid: HarmonyLib.AccessToolsExtensions.FindIncludingInnerTypes*
   name: FindIncludingInnerTypes
@@ -2101,22 +2143,22 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.FindIncludingInnerTypes
   nameWithType: AccessToolsExtensions.FindIncludingInnerTypes
 - uid: HarmonyLib.AccessToolsExtensions.FindIncludingInnerTypes``1(System.Type,System.Func{System.Type,``0})
-  name: FindIncludingInnerTypes<T>(Type, Func<Type, T>)
+  name: FindIncludingInnerTypes<T>(Type, Func<Type, T?>)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_FindIncludingInnerTypes__1_System_Type_System_Func_System_Type___0__
   commentId: M:HarmonyLib.AccessToolsExtensions.FindIncludingInnerTypes``1(System.Type,System.Func{System.Type,``0})
   name.vb: FindIncludingInnerTypes(Of T)(Type, Func(Of Type, T))
-  fullName: HarmonyLib.AccessToolsExtensions.FindIncludingInnerTypes<T>(System.Type, System.Func<System.Type, T>)
+  fullName: HarmonyLib.AccessToolsExtensions.FindIncludingInnerTypes<T>(System.Type, System.Func<System.Type, T?>)
   fullName.vb: HarmonyLib.AccessToolsExtensions.FindIncludingInnerTypes(Of T)(System.Type, System.Func(Of System.Type, T))
-  nameWithType: AccessToolsExtensions.FindIncludingInnerTypes<T>(Type, Func<Type, T>)
+  nameWithType: AccessToolsExtensions.FindIncludingInnerTypes<T>(Type, Func<Type, T?>)
   nameWithType.vb: AccessToolsExtensions.FindIncludingInnerTypes(Of T)(Type, Func(Of Type, T))
 - uid: HarmonyLib.AccessToolsExtensions.FirstConstructor(System.Type,System.Func{System.Reflection.ConstructorInfo,System.Boolean})
-  name: FirstConstructor(Type, Func<ConstructorInfo, bool>)
+  name: FirstConstructor(Type?, Func<ConstructorInfo, bool>?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_FirstConstructor_System_Type_System_Func_System_Reflection_ConstructorInfo_System_Boolean__
   commentId: M:HarmonyLib.AccessToolsExtensions.FirstConstructor(System.Type,System.Func{System.Reflection.ConstructorInfo,System.Boolean})
   name.vb: FirstConstructor(Type, Func(Of ConstructorInfo, Boolean))
-  fullName: HarmonyLib.AccessToolsExtensions.FirstConstructor(System.Type, System.Func<System.Reflection.ConstructorInfo, bool>)
+  fullName: HarmonyLib.AccessToolsExtensions.FirstConstructor(System.Type?, System.Func<System.Reflection.ConstructorInfo, bool>?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.FirstConstructor(System.Type, System.Func(Of System.Reflection.ConstructorInfo, Boolean))
-  nameWithType: AccessToolsExtensions.FirstConstructor(Type, Func<ConstructorInfo, bool>)
+  nameWithType: AccessToolsExtensions.FirstConstructor(Type?, Func<ConstructorInfo, bool>?)
   nameWithType.vb: AccessToolsExtensions.FirstConstructor(Type, Func(Of ConstructorInfo, Boolean))
 - uid: HarmonyLib.AccessToolsExtensions.FirstConstructor*
   name: FirstConstructor
@@ -2125,13 +2167,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.FirstConstructor
   nameWithType: AccessToolsExtensions.FirstConstructor
 - uid: HarmonyLib.AccessToolsExtensions.FirstInner(System.Type,System.Func{System.Type,System.Boolean})
-  name: FirstInner(Type, Func<Type, bool>)
+  name: FirstInner(Type?, Func<Type, bool>?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_FirstInner_System_Type_System_Func_System_Type_System_Boolean__
   commentId: M:HarmonyLib.AccessToolsExtensions.FirstInner(System.Type,System.Func{System.Type,System.Boolean})
   name.vb: FirstInner(Type, Func(Of Type, Boolean))
-  fullName: HarmonyLib.AccessToolsExtensions.FirstInner(System.Type, System.Func<System.Type, bool>)
+  fullName: HarmonyLib.AccessToolsExtensions.FirstInner(System.Type?, System.Func<System.Type, bool>?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.FirstInner(System.Type, System.Func(Of System.Type, Boolean))
-  nameWithType: AccessToolsExtensions.FirstInner(Type, Func<Type, bool>)
+  nameWithType: AccessToolsExtensions.FirstInner(Type?, Func<Type, bool>?)
   nameWithType.vb: AccessToolsExtensions.FirstInner(Type, Func(Of Type, Boolean))
 - uid: HarmonyLib.AccessToolsExtensions.FirstInner*
   name: FirstInner
@@ -2140,13 +2182,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.FirstInner
   nameWithType: AccessToolsExtensions.FirstInner
 - uid: HarmonyLib.AccessToolsExtensions.FirstMethod(System.Type,System.Func{System.Reflection.MethodInfo,System.Boolean})
-  name: FirstMethod(Type, Func<MethodInfo, bool>)
+  name: FirstMethod(Type?, Func<MethodInfo, bool>?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_FirstMethod_System_Type_System_Func_System_Reflection_MethodInfo_System_Boolean__
   commentId: M:HarmonyLib.AccessToolsExtensions.FirstMethod(System.Type,System.Func{System.Reflection.MethodInfo,System.Boolean})
   name.vb: FirstMethod(Type, Func(Of MethodInfo, Boolean))
-  fullName: HarmonyLib.AccessToolsExtensions.FirstMethod(System.Type, System.Func<System.Reflection.MethodInfo, bool>)
+  fullName: HarmonyLib.AccessToolsExtensions.FirstMethod(System.Type?, System.Func<System.Reflection.MethodInfo, bool>?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.FirstMethod(System.Type, System.Func(Of System.Reflection.MethodInfo, Boolean))
-  nameWithType: AccessToolsExtensions.FirstMethod(Type, Func<MethodInfo, bool>)
+  nameWithType: AccessToolsExtensions.FirstMethod(Type?, Func<MethodInfo, bool>?)
   nameWithType.vb: AccessToolsExtensions.FirstMethod(Type, Func(Of MethodInfo, Boolean))
 - uid: HarmonyLib.AccessToolsExtensions.FirstMethod*
   name: FirstMethod
@@ -2155,13 +2197,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.FirstMethod
   nameWithType: AccessToolsExtensions.FirstMethod
 - uid: HarmonyLib.AccessToolsExtensions.FirstProperty(System.Type,System.Func{System.Reflection.PropertyInfo,System.Boolean})
-  name: FirstProperty(Type, Func<PropertyInfo, bool>)
+  name: FirstProperty(Type?, Func<PropertyInfo, bool>?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_FirstProperty_System_Type_System_Func_System_Reflection_PropertyInfo_System_Boolean__
   commentId: M:HarmonyLib.AccessToolsExtensions.FirstProperty(System.Type,System.Func{System.Reflection.PropertyInfo,System.Boolean})
   name.vb: FirstProperty(Type, Func(Of PropertyInfo, Boolean))
-  fullName: HarmonyLib.AccessToolsExtensions.FirstProperty(System.Type, System.Func<System.Reflection.PropertyInfo, bool>)
+  fullName: HarmonyLib.AccessToolsExtensions.FirstProperty(System.Type?, System.Func<System.Reflection.PropertyInfo, bool>?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.FirstProperty(System.Type, System.Func(Of System.Reflection.PropertyInfo, Boolean))
-  nameWithType: AccessToolsExtensions.FirstProperty(Type, Func<PropertyInfo, bool>)
+  nameWithType: AccessToolsExtensions.FirstProperty(Type?, Func<PropertyInfo, bool>?)
   nameWithType.vb: AccessToolsExtensions.FirstProperty(Type, Func(Of PropertyInfo, Boolean))
 - uid: HarmonyLib.AccessToolsExtensions.FirstProperty*
   name: FirstProperty
@@ -2170,13 +2212,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.FirstProperty
   nameWithType: AccessToolsExtensions.FirstProperty
 - uid: HarmonyLib.AccessToolsExtensions.GetDeclaredConstructors(System.Type,System.Nullable{System.Boolean})
-  name: GetDeclaredConstructors(Type, bool?)
+  name: GetDeclaredConstructors(Type?, bool?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_GetDeclaredConstructors_System_Type_System_Nullable_System_Boolean__
   commentId: M:HarmonyLib.AccessToolsExtensions.GetDeclaredConstructors(System.Type,System.Nullable{System.Boolean})
   name.vb: GetDeclaredConstructors(Type, Boolean?)
-  fullName: HarmonyLib.AccessToolsExtensions.GetDeclaredConstructors(System.Type, bool?)
+  fullName: HarmonyLib.AccessToolsExtensions.GetDeclaredConstructors(System.Type?, bool?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.GetDeclaredConstructors(System.Type, Boolean?)
-  nameWithType: AccessToolsExtensions.GetDeclaredConstructors(Type, bool?)
+  nameWithType: AccessToolsExtensions.GetDeclaredConstructors(Type?, bool?)
   nameWithType.vb: AccessToolsExtensions.GetDeclaredConstructors(Type, Boolean?)
 - uid: HarmonyLib.AccessToolsExtensions.GetDeclaredConstructors*
   name: GetDeclaredConstructors
@@ -2185,11 +2227,14 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.GetDeclaredConstructors
   nameWithType: AccessToolsExtensions.GetDeclaredConstructors
 - uid: HarmonyLib.AccessToolsExtensions.GetDeclaredFields(System.Type)
-  name: GetDeclaredFields(Type)
+  name: GetDeclaredFields(Type?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_GetDeclaredFields_System_Type_
   commentId: M:HarmonyLib.AccessToolsExtensions.GetDeclaredFields(System.Type)
-  fullName: HarmonyLib.AccessToolsExtensions.GetDeclaredFields(System.Type)
-  nameWithType: AccessToolsExtensions.GetDeclaredFields(Type)
+  name.vb: GetDeclaredFields(Type)
+  fullName: HarmonyLib.AccessToolsExtensions.GetDeclaredFields(System.Type?)
+  fullName.vb: HarmonyLib.AccessToolsExtensions.GetDeclaredFields(System.Type)
+  nameWithType: AccessToolsExtensions.GetDeclaredFields(Type?)
+  nameWithType.vb: AccessToolsExtensions.GetDeclaredFields(Type)
 - uid: HarmonyLib.AccessToolsExtensions.GetDeclaredFields*
   name: GetDeclaredFields
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_GetDeclaredFields_
@@ -2197,11 +2242,14 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.GetDeclaredFields
   nameWithType: AccessToolsExtensions.GetDeclaredFields
 - uid: HarmonyLib.AccessToolsExtensions.GetDeclaredMethods(System.Type)
-  name: GetDeclaredMethods(Type)
+  name: GetDeclaredMethods(Type?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_GetDeclaredMethods_System_Type_
   commentId: M:HarmonyLib.AccessToolsExtensions.GetDeclaredMethods(System.Type)
-  fullName: HarmonyLib.AccessToolsExtensions.GetDeclaredMethods(System.Type)
-  nameWithType: AccessToolsExtensions.GetDeclaredMethods(Type)
+  name.vb: GetDeclaredMethods(Type)
+  fullName: HarmonyLib.AccessToolsExtensions.GetDeclaredMethods(System.Type?)
+  fullName.vb: HarmonyLib.AccessToolsExtensions.GetDeclaredMethods(System.Type)
+  nameWithType: AccessToolsExtensions.GetDeclaredMethods(Type?)
+  nameWithType.vb: AccessToolsExtensions.GetDeclaredMethods(Type)
 - uid: HarmonyLib.AccessToolsExtensions.GetDeclaredMethods*
   name: GetDeclaredMethods
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_GetDeclaredMethods_
@@ -2209,11 +2257,14 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.GetDeclaredMethods
   nameWithType: AccessToolsExtensions.GetDeclaredMethods
 - uid: HarmonyLib.AccessToolsExtensions.GetDeclaredProperties(System.Type)
-  name: GetDeclaredProperties(Type)
+  name: GetDeclaredProperties(Type?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_GetDeclaredProperties_System_Type_
   commentId: M:HarmonyLib.AccessToolsExtensions.GetDeclaredProperties(System.Type)
-  fullName: HarmonyLib.AccessToolsExtensions.GetDeclaredProperties(System.Type)
-  nameWithType: AccessToolsExtensions.GetDeclaredProperties(Type)
+  name.vb: GetDeclaredProperties(Type)
+  fullName: HarmonyLib.AccessToolsExtensions.GetDeclaredProperties(System.Type?)
+  fullName.vb: HarmonyLib.AccessToolsExtensions.GetDeclaredProperties(System.Type)
+  nameWithType: AccessToolsExtensions.GetDeclaredProperties(Type?)
+  nameWithType.vb: AccessToolsExtensions.GetDeclaredProperties(Type)
 - uid: HarmonyLib.AccessToolsExtensions.GetDeclaredProperties*
   name: GetDeclaredProperties
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_GetDeclaredProperties_
@@ -2221,11 +2272,14 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.GetDeclaredProperties
   nameWithType: AccessToolsExtensions.GetDeclaredProperties
 - uid: HarmonyLib.AccessToolsExtensions.GetDefaultValue(System.Type)
-  name: GetDefaultValue(Type)
+  name: GetDefaultValue(Type?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_GetDefaultValue_System_Type_
   commentId: M:HarmonyLib.AccessToolsExtensions.GetDefaultValue(System.Type)
-  fullName: HarmonyLib.AccessToolsExtensions.GetDefaultValue(System.Type)
-  nameWithType: AccessToolsExtensions.GetDefaultValue(Type)
+  name.vb: GetDefaultValue(Type)
+  fullName: HarmonyLib.AccessToolsExtensions.GetDefaultValue(System.Type?)
+  fullName.vb: HarmonyLib.AccessToolsExtensions.GetDefaultValue(System.Type)
+  nameWithType: AccessToolsExtensions.GetDefaultValue(Type?)
+  nameWithType.vb: AccessToolsExtensions.GetDefaultValue(Type)
 - uid: HarmonyLib.AccessToolsExtensions.GetDefaultValue*
   name: GetDefaultValue
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_GetDefaultValue_
@@ -2233,11 +2287,14 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.GetDefaultValue
   nameWithType: AccessToolsExtensions.GetDefaultValue
 - uid: HarmonyLib.AccessToolsExtensions.GetFieldNames(System.Type)
-  name: GetFieldNames(Type)
+  name: GetFieldNames(Type?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_GetFieldNames_System_Type_
   commentId: M:HarmonyLib.AccessToolsExtensions.GetFieldNames(System.Type)
-  fullName: HarmonyLib.AccessToolsExtensions.GetFieldNames(System.Type)
-  nameWithType: AccessToolsExtensions.GetFieldNames(Type)
+  name.vb: GetFieldNames(Type)
+  fullName: HarmonyLib.AccessToolsExtensions.GetFieldNames(System.Type?)
+  fullName.vb: HarmonyLib.AccessToolsExtensions.GetFieldNames(System.Type)
+  nameWithType: AccessToolsExtensions.GetFieldNames(Type?)
+  nameWithType.vb: AccessToolsExtensions.GetFieldNames(Type)
 - uid: HarmonyLib.AccessToolsExtensions.GetFieldNames*
   name: GetFieldNames
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_GetFieldNames_
@@ -2245,11 +2302,14 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.GetFieldNames
   nameWithType: AccessToolsExtensions.GetFieldNames
 - uid: HarmonyLib.AccessToolsExtensions.GetMethodNames(System.Type)
-  name: GetMethodNames(Type)
+  name: GetMethodNames(Type?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_GetMethodNames_System_Type_
   commentId: M:HarmonyLib.AccessToolsExtensions.GetMethodNames(System.Type)
-  fullName: HarmonyLib.AccessToolsExtensions.GetMethodNames(System.Type)
-  nameWithType: AccessToolsExtensions.GetMethodNames(Type)
+  name.vb: GetMethodNames(Type)
+  fullName: HarmonyLib.AccessToolsExtensions.GetMethodNames(System.Type?)
+  fullName.vb: HarmonyLib.AccessToolsExtensions.GetMethodNames(System.Type)
+  nameWithType: AccessToolsExtensions.GetMethodNames(Type?)
+  nameWithType.vb: AccessToolsExtensions.GetMethodNames(Type)
 - uid: HarmonyLib.AccessToolsExtensions.GetMethodNames*
   name: GetMethodNames
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_GetMethodNames_
@@ -2257,11 +2317,14 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.GetMethodNames
   nameWithType: AccessToolsExtensions.GetMethodNames
 - uid: HarmonyLib.AccessToolsExtensions.GetPropertyNames(System.Type)
-  name: GetPropertyNames(Type)
+  name: GetPropertyNames(Type?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_GetPropertyNames_System_Type_
   commentId: M:HarmonyLib.AccessToolsExtensions.GetPropertyNames(System.Type)
-  fullName: HarmonyLib.AccessToolsExtensions.GetPropertyNames(System.Type)
-  nameWithType: AccessToolsExtensions.GetPropertyNames(Type)
+  name.vb: GetPropertyNames(Type)
+  fullName: HarmonyLib.AccessToolsExtensions.GetPropertyNames(System.Type?)
+  fullName.vb: HarmonyLib.AccessToolsExtensions.GetPropertyNames(System.Type)
+  nameWithType: AccessToolsExtensions.GetPropertyNames(Type?)
+  nameWithType.vb: AccessToolsExtensions.GetPropertyNames(Type)
 - uid: HarmonyLib.AccessToolsExtensions.GetPropertyNames*
   name: GetPropertyNames
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_GetPropertyNames_
@@ -2269,13 +2332,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.GetPropertyNames
   nameWithType: AccessToolsExtensions.GetPropertyNames
 - uid: HarmonyLib.AccessToolsExtensions.Indexer(System.Type,System.Type[])
-  name: Indexer(Type, Type[])
+  name: Indexer(Type?, Type[]?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_Indexer_System_Type_System_Type___
   commentId: M:HarmonyLib.AccessToolsExtensions.Indexer(System.Type,System.Type[])
   name.vb: Indexer(Type, Type())
-  fullName: HarmonyLib.AccessToolsExtensions.Indexer(System.Type, System.Type[])
+  fullName: HarmonyLib.AccessToolsExtensions.Indexer(System.Type?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.Indexer(System.Type, System.Type())
-  nameWithType: AccessToolsExtensions.Indexer(Type, Type[])
+  nameWithType: AccessToolsExtensions.Indexer(Type?, Type[]?)
   nameWithType.vb: AccessToolsExtensions.Indexer(Type, Type())
 - uid: HarmonyLib.AccessToolsExtensions.Indexer*
   name: Indexer
@@ -2284,13 +2347,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.Indexer
   nameWithType: AccessToolsExtensions.Indexer
 - uid: HarmonyLib.AccessToolsExtensions.IndexerGetter(System.Type,System.Type[])
-  name: IndexerGetter(Type, Type[])
+  name: IndexerGetter(Type?, Type[]?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_IndexerGetter_System_Type_System_Type___
   commentId: M:HarmonyLib.AccessToolsExtensions.IndexerGetter(System.Type,System.Type[])
   name.vb: IndexerGetter(Type, Type())
-  fullName: HarmonyLib.AccessToolsExtensions.IndexerGetter(System.Type, System.Type[])
+  fullName: HarmonyLib.AccessToolsExtensions.IndexerGetter(System.Type?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.IndexerGetter(System.Type, System.Type())
-  nameWithType: AccessToolsExtensions.IndexerGetter(Type, Type[])
+  nameWithType: AccessToolsExtensions.IndexerGetter(Type?, Type[]?)
   nameWithType.vb: AccessToolsExtensions.IndexerGetter(Type, Type())
 - uid: HarmonyLib.AccessToolsExtensions.IndexerGetter*
   name: IndexerGetter
@@ -2299,13 +2362,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.IndexerGetter
   nameWithType: AccessToolsExtensions.IndexerGetter
 - uid: HarmonyLib.AccessToolsExtensions.IndexerSetter(System.Type,System.Type[])
-  name: IndexerSetter(Type, Type[])
+  name: IndexerSetter(Type?, Type[]?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_IndexerSetter_System_Type_System_Type___
   commentId: M:HarmonyLib.AccessToolsExtensions.IndexerSetter(System.Type,System.Type[])
   name.vb: IndexerSetter(Type, Type())
-  fullName: HarmonyLib.AccessToolsExtensions.IndexerSetter(System.Type, System.Type[])
+  fullName: HarmonyLib.AccessToolsExtensions.IndexerSetter(System.Type?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.IndexerSetter(System.Type, System.Type())
-  nameWithType: AccessToolsExtensions.IndexerSetter(Type, Type[])
+  nameWithType: AccessToolsExtensions.IndexerSetter(Type?, Type[]?)
   nameWithType.vb: AccessToolsExtensions.IndexerSetter(Type, Type())
 - uid: HarmonyLib.AccessToolsExtensions.IndexerSetter*
   name: IndexerSetter
@@ -2314,13 +2377,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.IndexerSetter
   nameWithType: AccessToolsExtensions.IndexerSetter
 - uid: HarmonyLib.AccessToolsExtensions.Inner(System.Type,System.String)
-  name: Inner(Type, string)
+  name: Inner(Type?, string?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_Inner_System_Type_System_String_
   commentId: M:HarmonyLib.AccessToolsExtensions.Inner(System.Type,System.String)
   name.vb: Inner(Type, String)
-  fullName: HarmonyLib.AccessToolsExtensions.Inner(System.Type, string)
+  fullName: HarmonyLib.AccessToolsExtensions.Inner(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.Inner(System.Type, String)
-  nameWithType: AccessToolsExtensions.Inner(Type, string)
+  nameWithType: AccessToolsExtensions.Inner(Type?, string?)
   nameWithType.vb: AccessToolsExtensions.Inner(Type, String)
 - uid: HarmonyLib.AccessToolsExtensions.Inner*
   name: Inner
@@ -2425,13 +2488,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.IsVoid
   nameWithType: AccessToolsExtensions.IsVoid
 - uid: HarmonyLib.AccessToolsExtensions.Method(System.Type,System.String,System.Type[],System.Type[])
-  name: Method(Type, string, Type[], Type[])
+  name: Method(Type?, string?, Type[]?, Type[]?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_Method_System_Type_System_String_System_Type___System_Type___
   commentId: M:HarmonyLib.AccessToolsExtensions.Method(System.Type,System.String,System.Type[],System.Type[])
   name.vb: Method(Type, String, Type(), Type())
-  fullName: HarmonyLib.AccessToolsExtensions.Method(System.Type, string, System.Type[], System.Type[])
+  fullName: HarmonyLib.AccessToolsExtensions.Method(System.Type?, string?, System.Type[]?, System.Type[]?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.Method(System.Type, String, System.Type(), System.Type())
-  nameWithType: AccessToolsExtensions.Method(Type, string, Type[], Type[])
+  nameWithType: AccessToolsExtensions.Method(Type?, string?, Type[]?, Type[]?)
   nameWithType.vb: AccessToolsExtensions.Method(Type, String, Type(), Type())
 - uid: HarmonyLib.AccessToolsExtensions.Method*
   name: Method
@@ -2440,13 +2503,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.Method
   nameWithType: AccessToolsExtensions.Method
 - uid: HarmonyLib.AccessToolsExtensions.Property(System.Type,System.String)
-  name: Property(Type, string)
+  name: Property(Type?, string?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_Property_System_Type_System_String_
   commentId: M:HarmonyLib.AccessToolsExtensions.Property(System.Type,System.String)
   name.vb: Property(Type, String)
-  fullName: HarmonyLib.AccessToolsExtensions.Property(System.Type, string)
+  fullName: HarmonyLib.AccessToolsExtensions.Property(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.Property(System.Type, String)
-  nameWithType: AccessToolsExtensions.Property(Type, string)
+  nameWithType: AccessToolsExtensions.Property(Type?, string?)
   nameWithType.vb: AccessToolsExtensions.Property(Type, String)
 - uid: HarmonyLib.AccessToolsExtensions.Property*
   name: Property
@@ -2455,13 +2518,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.Property
   nameWithType: AccessToolsExtensions.Property
 - uid: HarmonyLib.AccessToolsExtensions.PropertyGetter(System.Type,System.String)
-  name: PropertyGetter(Type, string)
+  name: PropertyGetter(Type?, string?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_PropertyGetter_System_Type_System_String_
   commentId: M:HarmonyLib.AccessToolsExtensions.PropertyGetter(System.Type,System.String)
   name.vb: PropertyGetter(Type, String)
-  fullName: HarmonyLib.AccessToolsExtensions.PropertyGetter(System.Type, string)
+  fullName: HarmonyLib.AccessToolsExtensions.PropertyGetter(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.PropertyGetter(System.Type, String)
-  nameWithType: AccessToolsExtensions.PropertyGetter(Type, string)
+  nameWithType: AccessToolsExtensions.PropertyGetter(Type?, string?)
   nameWithType.vb: AccessToolsExtensions.PropertyGetter(Type, String)
 - uid: HarmonyLib.AccessToolsExtensions.PropertyGetter*
   name: PropertyGetter
@@ -2470,13 +2533,13 @@ references:
   fullName: HarmonyLib.AccessToolsExtensions.PropertyGetter
   nameWithType: AccessToolsExtensions.PropertyGetter
 - uid: HarmonyLib.AccessToolsExtensions.PropertySetter(System.Type,System.String)
-  name: PropertySetter(Type, string)
+  name: PropertySetter(Type?, string?)
   href: api/HarmonyLib.AccessToolsExtensions.html#HarmonyLib_AccessToolsExtensions_PropertySetter_System_Type_System_String_
   commentId: M:HarmonyLib.AccessToolsExtensions.PropertySetter(System.Type,System.String)
   name.vb: PropertySetter(Type, String)
-  fullName: HarmonyLib.AccessToolsExtensions.PropertySetter(System.Type, string)
+  fullName: HarmonyLib.AccessToolsExtensions.PropertySetter(System.Type?, string?)
   fullName.vb: HarmonyLib.AccessToolsExtensions.PropertySetter(System.Type, String)
-  nameWithType: AccessToolsExtensions.PropertySetter(Type, string)
+  nameWithType: AccessToolsExtensions.PropertySetter(Type?, string?)
   nameWithType.vb: AccessToolsExtensions.PropertySetter(Type, String)
 - uid: HarmonyLib.AccessToolsExtensions.PropertySetter*
   name: PropertySetter
@@ -8073,6 +8136,21 @@ references:
   commentId: Overload:HarmonyLib.FileLog.SetBuffer
   fullName: HarmonyLib.FileLog.SetBuffer
   nameWithType: FileLog.SetBuffer
+- uid: HarmonyLib.FileLog.Subscribe(System.Action{HarmonyLib.HarmonyDiagnostic},HarmonyLib.HarmonyLogLevel)
+  name: Subscribe(Action<HarmonyDiagnostic>, HarmonyLogLevel)
+  href: api/HarmonyLib.FileLog.html#HarmonyLib_FileLog_Subscribe_System_Action_HarmonyLib_HarmonyDiagnostic__HarmonyLib_HarmonyLogLevel_
+  commentId: M:HarmonyLib.FileLog.Subscribe(System.Action{HarmonyLib.HarmonyDiagnostic},HarmonyLib.HarmonyLogLevel)
+  name.vb: Subscribe(Action(Of HarmonyDiagnostic), HarmonyLogLevel)
+  fullName: HarmonyLib.FileLog.Subscribe(System.Action<HarmonyLib.HarmonyDiagnostic>, HarmonyLib.HarmonyLogLevel)
+  fullName.vb: HarmonyLib.FileLog.Subscribe(System.Action(Of HarmonyLib.HarmonyDiagnostic), HarmonyLib.HarmonyLogLevel)
+  nameWithType: FileLog.Subscribe(Action<HarmonyDiagnostic>, HarmonyLogLevel)
+  nameWithType.vb: FileLog.Subscribe(Action(Of HarmonyDiagnostic), HarmonyLogLevel)
+- uid: HarmonyLib.FileLog.Subscribe*
+  name: Subscribe
+  href: api/HarmonyLib.FileLog.html#HarmonyLib_FileLog_Subscribe_
+  commentId: Overload:HarmonyLib.FileLog.Subscribe
+  fullName: HarmonyLib.FileLog.Subscribe
+  nameWithType: FileLog.Subscribe
 - uid: HarmonyLib.FileLog.indentChar
   name: indentChar
   href: api/HarmonyLib.FileLog.html#HarmonyLib_FileLog_indentChar
@@ -8392,11 +8470,14 @@ references:
   fullName: HarmonyLib.Harmony.Id
   nameWithType: Harmony.Id
 - uid: HarmonyLib.Harmony.Patch(System.Reflection.MethodBase,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod)
-  name: Patch(MethodBase, HarmonyMethod, HarmonyMethod, HarmonyMethod, HarmonyMethod)
+  name: Patch(MethodBase, HarmonyMethod?, HarmonyMethod?, HarmonyMethod?, HarmonyMethod?)
   href: api/HarmonyLib.Harmony.html#HarmonyLib_Harmony_Patch_System_Reflection_MethodBase_HarmonyLib_HarmonyMethod_HarmonyLib_HarmonyMethod_HarmonyLib_HarmonyMethod_HarmonyLib_HarmonyMethod_
   commentId: M:HarmonyLib.Harmony.Patch(System.Reflection.MethodBase,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod)
-  fullName: HarmonyLib.Harmony.Patch(System.Reflection.MethodBase, HarmonyLib.HarmonyMethod, HarmonyLib.HarmonyMethod, HarmonyLib.HarmonyMethod, HarmonyLib.HarmonyMethod)
-  nameWithType: Harmony.Patch(MethodBase, HarmonyMethod, HarmonyMethod, HarmonyMethod, HarmonyMethod)
+  name.vb: Patch(MethodBase, HarmonyMethod, HarmonyMethod, HarmonyMethod, HarmonyMethod)
+  fullName: HarmonyLib.Harmony.Patch(System.Reflection.MethodBase, HarmonyLib.HarmonyMethod?, HarmonyLib.HarmonyMethod?, HarmonyLib.HarmonyMethod?, HarmonyLib.HarmonyMethod?)
+  fullName.vb: HarmonyLib.Harmony.Patch(System.Reflection.MethodBase, HarmonyLib.HarmonyMethod, HarmonyLib.HarmonyMethod, HarmonyLib.HarmonyMethod, HarmonyLib.HarmonyMethod)
+  nameWithType: Harmony.Patch(MethodBase, HarmonyMethod?, HarmonyMethod?, HarmonyMethod?, HarmonyMethod?)
+  nameWithType.vb: Harmony.Patch(MethodBase, HarmonyMethod, HarmonyMethod, HarmonyMethod, HarmonyMethod)
 - uid: HarmonyLib.Harmony.Patch*
   name: Patch
   href: api/HarmonyLib.Harmony.html#HarmonyLib_Harmony_Patch_
@@ -8464,11 +8545,14 @@ references:
   fullName: HarmonyLib.Harmony.PatchCategory
   nameWithType: Harmony.PatchCategory
 - uid: HarmonyLib.Harmony.ReversePatch(System.Reflection.MethodBase,HarmonyLib.HarmonyMethod,System.Reflection.MethodInfo)
-  name: ReversePatch(MethodBase, HarmonyMethod, MethodInfo)
+  name: ReversePatch(MethodBase, HarmonyMethod, MethodInfo?)
   href: api/HarmonyLib.Harmony.html#HarmonyLib_Harmony_ReversePatch_System_Reflection_MethodBase_HarmonyLib_HarmonyMethod_System_Reflection_MethodInfo_
   commentId: M:HarmonyLib.Harmony.ReversePatch(System.Reflection.MethodBase,HarmonyLib.HarmonyMethod,System.Reflection.MethodInfo)
-  fullName: HarmonyLib.Harmony.ReversePatch(System.Reflection.MethodBase, HarmonyLib.HarmonyMethod, System.Reflection.MethodInfo)
-  nameWithType: Harmony.ReversePatch(MethodBase, HarmonyMethod, MethodInfo)
+  name.vb: ReversePatch(MethodBase, HarmonyMethod, MethodInfo)
+  fullName: HarmonyLib.Harmony.ReversePatch(System.Reflection.MethodBase, HarmonyLib.HarmonyMethod, System.Reflection.MethodInfo?)
+  fullName.vb: HarmonyLib.Harmony.ReversePatch(System.Reflection.MethodBase, HarmonyLib.HarmonyMethod, System.Reflection.MethodInfo)
+  nameWithType: Harmony.ReversePatch(MethodBase, HarmonyMethod, MethodInfo?)
+  nameWithType.vb: Harmony.ReversePatch(MethodBase, HarmonyMethod, MethodInfo)
 - uid: HarmonyLib.Harmony.ReversePatch*
   name: ReversePatch
   href: api/HarmonyLib.Harmony.html#HarmonyLib_Harmony_ReversePatch_
@@ -8542,13 +8626,13 @@ references:
   fullName: HarmonyLib.Harmony.Unpatch
   nameWithType: Harmony.Unpatch
 - uid: HarmonyLib.Harmony.UnpatchAll(System.String)
-  name: UnpatchAll(string)
+  name: UnpatchAll(string?)
   href: api/HarmonyLib.Harmony.html#HarmonyLib_Harmony_UnpatchAll_System_String_
   commentId: M:HarmonyLib.Harmony.UnpatchAll(System.String)
   name.vb: UnpatchAll(String)
-  fullName: HarmonyLib.Harmony.UnpatchAll(string)
+  fullName: HarmonyLib.Harmony.UnpatchAll(string?)
   fullName.vb: HarmonyLib.Harmony.UnpatchAll(String)
-  nameWithType: Harmony.UnpatchAll(string)
+  nameWithType: Harmony.UnpatchAll(string?)
   nameWithType.vb: Harmony.UnpatchAll(String)
 - uid: HarmonyLib.Harmony.UnpatchAll*
   name: UnpatchAll
@@ -9006,6 +9090,72 @@ references:
   fullName.vb: HarmonyLib.HarmonyDelegate.New
   nameWithType: HarmonyDelegate.HarmonyDelegate
   nameWithType.vb: HarmonyDelegate.New
+- uid: HarmonyLib.HarmonyDiagnostic
+  name: HarmonyDiagnostic
+  href: api/HarmonyLib.HarmonyDiagnostic.html
+  commentId: T:HarmonyLib.HarmonyDiagnostic
+  fullName: HarmonyLib.HarmonyDiagnostic
+  nameWithType: HarmonyDiagnostic
+- uid: HarmonyLib.HarmonyDiagnostic.Exception
+  name: Exception
+  href: api/HarmonyLib.HarmonyDiagnostic.html#HarmonyLib_HarmonyDiagnostic_Exception
+  commentId: P:HarmonyLib.HarmonyDiagnostic.Exception
+  fullName: HarmonyLib.HarmonyDiagnostic.Exception
+  nameWithType: HarmonyDiagnostic.Exception
+- uid: HarmonyLib.HarmonyDiagnostic.Exception*
+  name: Exception
+  href: api/HarmonyLib.HarmonyDiagnostic.html#HarmonyLib_HarmonyDiagnostic_Exception_
+  commentId: Overload:HarmonyLib.HarmonyDiagnostic.Exception
+  fullName: HarmonyLib.HarmonyDiagnostic.Exception
+  nameWithType: HarmonyDiagnostic.Exception
+- uid: HarmonyLib.HarmonyDiagnostic.Level
+  name: Level
+  href: api/HarmonyLib.HarmonyDiagnostic.html#HarmonyLib_HarmonyDiagnostic_Level
+  commentId: P:HarmonyLib.HarmonyDiagnostic.Level
+  fullName: HarmonyLib.HarmonyDiagnostic.Level
+  nameWithType: HarmonyDiagnostic.Level
+- uid: HarmonyLib.HarmonyDiagnostic.Level*
+  name: Level
+  href: api/HarmonyLib.HarmonyDiagnostic.html#HarmonyLib_HarmonyDiagnostic_Level_
+  commentId: Overload:HarmonyLib.HarmonyDiagnostic.Level
+  fullName: HarmonyLib.HarmonyDiagnostic.Level
+  nameWithType: HarmonyDiagnostic.Level
+- uid: HarmonyLib.HarmonyDiagnostic.Message
+  name: Message
+  href: api/HarmonyLib.HarmonyDiagnostic.html#HarmonyLib_HarmonyDiagnostic_Message
+  commentId: P:HarmonyLib.HarmonyDiagnostic.Message
+  fullName: HarmonyLib.HarmonyDiagnostic.Message
+  nameWithType: HarmonyDiagnostic.Message
+- uid: HarmonyLib.HarmonyDiagnostic.Message*
+  name: Message
+  href: api/HarmonyLib.HarmonyDiagnostic.html#HarmonyLib_HarmonyDiagnostic_Message_
+  commentId: Overload:HarmonyLib.HarmonyDiagnostic.Message
+  fullName: HarmonyLib.HarmonyDiagnostic.Message
+  nameWithType: HarmonyDiagnostic.Message
+- uid: HarmonyLib.HarmonyDiagnostic.Original
+  name: Original
+  href: api/HarmonyLib.HarmonyDiagnostic.html#HarmonyLib_HarmonyDiagnostic_Original
+  commentId: P:HarmonyLib.HarmonyDiagnostic.Original
+  fullName: HarmonyLib.HarmonyDiagnostic.Original
+  nameWithType: HarmonyDiagnostic.Original
+- uid: HarmonyLib.HarmonyDiagnostic.Original*
+  name: Original
+  href: api/HarmonyLib.HarmonyDiagnostic.html#HarmonyLib_HarmonyDiagnostic_Original_
+  commentId: Overload:HarmonyLib.HarmonyDiagnostic.Original
+  fullName: HarmonyLib.HarmonyDiagnostic.Original
+  nameWithType: HarmonyDiagnostic.Original
+- uid: HarmonyLib.HarmonyDiagnostic.Owner
+  name: Owner
+  href: api/HarmonyLib.HarmonyDiagnostic.html#HarmonyLib_HarmonyDiagnostic_Owner
+  commentId: P:HarmonyLib.HarmonyDiagnostic.Owner
+  fullName: HarmonyLib.HarmonyDiagnostic.Owner
+  nameWithType: HarmonyDiagnostic.Owner
+- uid: HarmonyLib.HarmonyDiagnostic.Owner*
+  name: Owner
+  href: api/HarmonyLib.HarmonyDiagnostic.html#HarmonyLib_HarmonyDiagnostic_Owner_
+  commentId: Overload:HarmonyLib.HarmonyDiagnostic.Owner
+  fullName: HarmonyLib.HarmonyDiagnostic.Owner
+  nameWithType: HarmonyDiagnostic.Owner
 - uid: HarmonyLib.HarmonyException
   name: HarmonyException
   href: api/HarmonyLib.HarmonyException.html
@@ -9213,6 +9363,30 @@ references:
   commentId: Overload:HarmonyLib.HarmonyInline.Enabled
   fullName: HarmonyLib.HarmonyInline.Enabled
   nameWithType: HarmonyInline.Enabled
+- uid: HarmonyLib.HarmonyLogLevel
+  name: HarmonyLogLevel
+  href: api/HarmonyLib.HarmonyLogLevel.html
+  commentId: T:HarmonyLib.HarmonyLogLevel
+  fullName: HarmonyLib.HarmonyLogLevel
+  nameWithType: HarmonyLogLevel
+- uid: HarmonyLib.HarmonyLogLevel.Debug
+  name: Debug
+  href: api/HarmonyLib.HarmonyLogLevel.html#HarmonyLib_HarmonyLogLevel_Debug
+  commentId: F:HarmonyLib.HarmonyLogLevel.Debug
+  fullName: HarmonyLib.HarmonyLogLevel.Debug
+  nameWithType: HarmonyLogLevel.Debug
+- uid: HarmonyLib.HarmonyLogLevel.Error
+  name: Error
+  href: api/HarmonyLib.HarmonyLogLevel.html#HarmonyLib_HarmonyLogLevel_Error
+  commentId: F:HarmonyLib.HarmonyLogLevel.Error
+  fullName: HarmonyLib.HarmonyLogLevel.Error
+  nameWithType: HarmonyLogLevel.Error
+- uid: HarmonyLib.HarmonyLogLevel.Info
+  name: Info
+  href: api/HarmonyLib.HarmonyLogLevel.html#HarmonyLib_HarmonyLogLevel_Info
+  commentId: F:HarmonyLib.HarmonyLogLevel.Info
+  fullName: HarmonyLib.HarmonyLogLevel.Info
+  nameWithType: HarmonyLogLevel.Info
 - uid: HarmonyLib.HarmonyMethod
   name: HarmonyMethod
   href: api/HarmonyLib.HarmonyMethod.html
@@ -9238,13 +9412,13 @@ references:
   nameWithType: HarmonyMethod.HarmonyMethod(Delegate)
   nameWithType.vb: HarmonyMethod.New(Delegate)
 - uid: HarmonyLib.HarmonyMethod.#ctor(System.Delegate,System.Int32,System.String[],System.String[],System.Nullable{System.Boolean})
-  name: HarmonyMethod(Delegate, int, string[], string[], bool?)
+  name: HarmonyMethod(Delegate, int, string[]?, string[]?, bool?)
   href: api/HarmonyLib.HarmonyMethod.html#HarmonyLib_HarmonyMethod__ctor_System_Delegate_System_Int32_System_String___System_String___System_Nullable_System_Boolean__
   commentId: M:HarmonyLib.HarmonyMethod.#ctor(System.Delegate,System.Int32,System.String[],System.String[],System.Nullable{System.Boolean})
   name.vb: New(Delegate, Integer, String(), String(), Boolean?)
-  fullName: HarmonyLib.HarmonyMethod.HarmonyMethod(System.Delegate, int, string[], string[], bool?)
+  fullName: HarmonyLib.HarmonyMethod.HarmonyMethod(System.Delegate, int, string[]?, string[]?, bool?)
   fullName.vb: HarmonyLib.HarmonyMethod.New(System.Delegate, Integer, String(), String(), Boolean?)
-  nameWithType: HarmonyMethod.HarmonyMethod(Delegate, int, string[], string[], bool?)
+  nameWithType: HarmonyMethod.HarmonyMethod(Delegate, int, string[]?, string[]?, bool?)
   nameWithType.vb: HarmonyMethod.New(Delegate, Integer, String(), String(), Boolean?)
 - uid: HarmonyLib.HarmonyMethod.#ctor(System.Reflection.MethodInfo)
   name: HarmonyMethod(MethodInfo)
@@ -9256,22 +9430,22 @@ references:
   nameWithType: HarmonyMethod.HarmonyMethod(MethodInfo)
   nameWithType.vb: HarmonyMethod.New(MethodInfo)
 - uid: HarmonyLib.HarmonyMethod.#ctor(System.Reflection.MethodInfo,System.Int32,System.String[],System.String[],System.Nullable{System.Boolean})
-  name: HarmonyMethod(MethodInfo, int, string[], string[], bool?)
+  name: HarmonyMethod(MethodInfo, int, string[]?, string[]?, bool?)
   href: api/HarmonyLib.HarmonyMethod.html#HarmonyLib_HarmonyMethod__ctor_System_Reflection_MethodInfo_System_Int32_System_String___System_String___System_Nullable_System_Boolean__
   commentId: M:HarmonyLib.HarmonyMethod.#ctor(System.Reflection.MethodInfo,System.Int32,System.String[],System.String[],System.Nullable{System.Boolean})
   name.vb: New(MethodInfo, Integer, String(), String(), Boolean?)
-  fullName: HarmonyLib.HarmonyMethod.HarmonyMethod(System.Reflection.MethodInfo, int, string[], string[], bool?)
+  fullName: HarmonyLib.HarmonyMethod.HarmonyMethod(System.Reflection.MethodInfo, int, string[]?, string[]?, bool?)
   fullName.vb: HarmonyLib.HarmonyMethod.New(System.Reflection.MethodInfo, Integer, String(), String(), Boolean?)
-  nameWithType: HarmonyMethod.HarmonyMethod(MethodInfo, int, string[], string[], bool?)
+  nameWithType: HarmonyMethod.HarmonyMethod(MethodInfo, int, string[]?, string[]?, bool?)
   nameWithType.vb: HarmonyMethod.New(MethodInfo, Integer, String(), String(), Boolean?)
 - uid: HarmonyLib.HarmonyMethod.#ctor(System.Type,System.String,System.Type[])
-  name: HarmonyMethod(Type, string, Type[])
+  name: HarmonyMethod(Type, string, Type[]?)
   href: api/HarmonyLib.HarmonyMethod.html#HarmonyLib_HarmonyMethod__ctor_System_Type_System_String_System_Type___
   commentId: M:HarmonyLib.HarmonyMethod.#ctor(System.Type,System.String,System.Type[])
   name.vb: New(Type, String, Type())
-  fullName: HarmonyLib.HarmonyMethod.HarmonyMethod(System.Type, string, System.Type[])
+  fullName: HarmonyLib.HarmonyMethod.HarmonyMethod(System.Type, string, System.Type[]?)
   fullName.vb: HarmonyLib.HarmonyMethod.New(System.Type, String, System.Type())
-  nameWithType: HarmonyMethod.HarmonyMethod(Type, string, Type[])
+  nameWithType: HarmonyMethod.HarmonyMethod(Type, string, Type[]?)
   nameWithType.vb: HarmonyMethod.New(Type, String, Type())
 - uid: HarmonyLib.HarmonyMethod.#ctor*
   name: HarmonyMethod
@@ -9295,13 +9469,13 @@ references:
   fullName: HarmonyLib.HarmonyMethod.HarmonyFields
   nameWithType: HarmonyMethod.HarmonyFields
 - uid: HarmonyLib.HarmonyMethod.Merge(System.Collections.Generic.List{HarmonyLib.HarmonyMethod})
-  name: Merge(List<HarmonyMethod>)
+  name: Merge(List<HarmonyMethod>?)
   href: api/HarmonyLib.HarmonyMethod.html#HarmonyLib_HarmonyMethod_Merge_System_Collections_Generic_List_HarmonyLib_HarmonyMethod__
   commentId: M:HarmonyLib.HarmonyMethod.Merge(System.Collections.Generic.List{HarmonyLib.HarmonyMethod})
   name.vb: Merge(List(Of HarmonyMethod))
-  fullName: HarmonyLib.HarmonyMethod.Merge(System.Collections.Generic.List<HarmonyLib.HarmonyMethod>)
+  fullName: HarmonyLib.HarmonyMethod.Merge(System.Collections.Generic.List<HarmonyLib.HarmonyMethod>?)
   fullName.vb: HarmonyLib.HarmonyMethod.Merge(System.Collections.Generic.List(Of HarmonyLib.HarmonyMethod))
-  nameWithType: HarmonyMethod.Merge(List<HarmonyMethod>)
+  nameWithType: HarmonyMethod.Merge(List<HarmonyMethod>?)
   nameWithType.vb: HarmonyMethod.Merge(List(Of HarmonyMethod))
 - uid: HarmonyLib.HarmonyMethod.Merge*
   name: Merge
@@ -9524,11 +9698,14 @@ references:
   fullName: HarmonyLib.HarmonyMethodExtensions.GetMergedFromType
   nameWithType: HarmonyMethodExtensions.GetMergedFromType
 - uid: HarmonyLib.HarmonyMethodExtensions.Merge(HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod)
-  name: Merge(HarmonyMethod, HarmonyMethod)
+  name: Merge(HarmonyMethod, HarmonyMethod?)
   href: api/HarmonyLib.HarmonyMethodExtensions.html#HarmonyLib_HarmonyMethodExtensions_Merge_HarmonyLib_HarmonyMethod_HarmonyLib_HarmonyMethod_
   commentId: M:HarmonyLib.HarmonyMethodExtensions.Merge(HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod)
-  fullName: HarmonyLib.HarmonyMethodExtensions.Merge(HarmonyLib.HarmonyMethod, HarmonyLib.HarmonyMethod)
-  nameWithType: HarmonyMethodExtensions.Merge(HarmonyMethod, HarmonyMethod)
+  name.vb: Merge(HarmonyMethod, HarmonyMethod)
+  fullName: HarmonyLib.HarmonyMethodExtensions.Merge(HarmonyLib.HarmonyMethod, HarmonyLib.HarmonyMethod?)
+  fullName.vb: HarmonyLib.HarmonyMethodExtensions.Merge(HarmonyLib.HarmonyMethod, HarmonyLib.HarmonyMethod)
+  nameWithType: HarmonyMethodExtensions.Merge(HarmonyMethod, HarmonyMethod?)
+  nameWithType.vb: HarmonyMethodExtensions.Merge(HarmonyMethod, HarmonyMethod)
 - uid: HarmonyLib.HarmonyMethodExtensions.Merge*
   name: Merge
   href: api/HarmonyLib.HarmonyMethodExtensions.html#HarmonyLib_HarmonyMethodExtensions_Merge_
@@ -11583,11 +11760,14 @@ references:
   nameWithType: PatchProcessor.PatchProcessor
   nameWithType.vb: PatchProcessor.New
 - uid: HarmonyLib.PatchProcessor.AddFinalizer(HarmonyLib.HarmonyMethod)
-  name: AddFinalizer(HarmonyMethod)
+  name: AddFinalizer(HarmonyMethod?)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_AddFinalizer_HarmonyLib_HarmonyMethod_
   commentId: M:HarmonyLib.PatchProcessor.AddFinalizer(HarmonyLib.HarmonyMethod)
-  fullName: HarmonyLib.PatchProcessor.AddFinalizer(HarmonyLib.HarmonyMethod)
-  nameWithType: PatchProcessor.AddFinalizer(HarmonyMethod)
+  name.vb: AddFinalizer(HarmonyMethod)
+  fullName: HarmonyLib.PatchProcessor.AddFinalizer(HarmonyLib.HarmonyMethod?)
+  fullName.vb: HarmonyLib.PatchProcessor.AddFinalizer(HarmonyLib.HarmonyMethod)
+  nameWithType: PatchProcessor.AddFinalizer(HarmonyMethod?)
+  nameWithType.vb: PatchProcessor.AddFinalizer(HarmonyMethod)
 - uid: HarmonyLib.PatchProcessor.AddFinalizer(System.Reflection.MethodInfo)
   name: AddFinalizer(MethodInfo)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_AddFinalizer_System_Reflection_MethodInfo_
@@ -11601,11 +11781,14 @@ references:
   fullName: HarmonyLib.PatchProcessor.AddFinalizer
   nameWithType: PatchProcessor.AddFinalizer
 - uid: HarmonyLib.PatchProcessor.AddInnerFinalizer(HarmonyLib.HarmonyMethod)
-  name: AddInnerFinalizer(HarmonyMethod)
+  name: AddInnerFinalizer(HarmonyMethod?)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_AddInnerFinalizer_HarmonyLib_HarmonyMethod_
   commentId: M:HarmonyLib.PatchProcessor.AddInnerFinalizer(HarmonyLib.HarmonyMethod)
-  fullName: HarmonyLib.PatchProcessor.AddInnerFinalizer(HarmonyLib.HarmonyMethod)
-  nameWithType: PatchProcessor.AddInnerFinalizer(HarmonyMethod)
+  name.vb: AddInnerFinalizer(HarmonyMethod)
+  fullName: HarmonyLib.PatchProcessor.AddInnerFinalizer(HarmonyLib.HarmonyMethod?)
+  fullName.vb: HarmonyLib.PatchProcessor.AddInnerFinalizer(HarmonyLib.HarmonyMethod)
+  nameWithType: PatchProcessor.AddInnerFinalizer(HarmonyMethod?)
+  nameWithType.vb: PatchProcessor.AddInnerFinalizer(HarmonyMethod)
 - uid: HarmonyLib.PatchProcessor.AddInnerFinalizer(System.Reflection.MethodInfo)
   name: AddInnerFinalizer(MethodInfo)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_AddInnerFinalizer_System_Reflection_MethodInfo_
@@ -11619,11 +11802,14 @@ references:
   fullName: HarmonyLib.PatchProcessor.AddInnerFinalizer
   nameWithType: PatchProcessor.AddInnerFinalizer
 - uid: HarmonyLib.PatchProcessor.AddInnerPostfix(HarmonyLib.HarmonyMethod)
-  name: AddInnerPostfix(HarmonyMethod)
+  name: AddInnerPostfix(HarmonyMethod?)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_AddInnerPostfix_HarmonyLib_HarmonyMethod_
   commentId: M:HarmonyLib.PatchProcessor.AddInnerPostfix(HarmonyLib.HarmonyMethod)
-  fullName: HarmonyLib.PatchProcessor.AddInnerPostfix(HarmonyLib.HarmonyMethod)
-  nameWithType: PatchProcessor.AddInnerPostfix(HarmonyMethod)
+  name.vb: AddInnerPostfix(HarmonyMethod)
+  fullName: HarmonyLib.PatchProcessor.AddInnerPostfix(HarmonyLib.HarmonyMethod?)
+  fullName.vb: HarmonyLib.PatchProcessor.AddInnerPostfix(HarmonyLib.HarmonyMethod)
+  nameWithType: PatchProcessor.AddInnerPostfix(HarmonyMethod?)
+  nameWithType.vb: PatchProcessor.AddInnerPostfix(HarmonyMethod)
 - uid: HarmonyLib.PatchProcessor.AddInnerPostfix(System.Reflection.MethodInfo)
   name: AddInnerPostfix(MethodInfo)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_AddInnerPostfix_System_Reflection_MethodInfo_
@@ -11637,11 +11823,14 @@ references:
   fullName: HarmonyLib.PatchProcessor.AddInnerPostfix
   nameWithType: PatchProcessor.AddInnerPostfix
 - uid: HarmonyLib.PatchProcessor.AddInnerPrefix(HarmonyLib.HarmonyMethod)
-  name: AddInnerPrefix(HarmonyMethod)
+  name: AddInnerPrefix(HarmonyMethod?)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_AddInnerPrefix_HarmonyLib_HarmonyMethod_
   commentId: M:HarmonyLib.PatchProcessor.AddInnerPrefix(HarmonyLib.HarmonyMethod)
-  fullName: HarmonyLib.PatchProcessor.AddInnerPrefix(HarmonyLib.HarmonyMethod)
-  nameWithType: PatchProcessor.AddInnerPrefix(HarmonyMethod)
+  name.vb: AddInnerPrefix(HarmonyMethod)
+  fullName: HarmonyLib.PatchProcessor.AddInnerPrefix(HarmonyLib.HarmonyMethod?)
+  fullName.vb: HarmonyLib.PatchProcessor.AddInnerPrefix(HarmonyLib.HarmonyMethod)
+  nameWithType: PatchProcessor.AddInnerPrefix(HarmonyMethod?)
+  nameWithType.vb: PatchProcessor.AddInnerPrefix(HarmonyMethod)
 - uid: HarmonyLib.PatchProcessor.AddInnerPrefix(System.Reflection.MethodInfo)
   name: AddInnerPrefix(MethodInfo)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_AddInnerPrefix_System_Reflection_MethodInfo_
@@ -11655,11 +11844,14 @@ references:
   fullName: HarmonyLib.PatchProcessor.AddInnerPrefix
   nameWithType: PatchProcessor.AddInnerPrefix
 - uid: HarmonyLib.PatchProcessor.AddPostfix(HarmonyLib.HarmonyMethod)
-  name: AddPostfix(HarmonyMethod)
+  name: AddPostfix(HarmonyMethod?)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_AddPostfix_HarmonyLib_HarmonyMethod_
   commentId: M:HarmonyLib.PatchProcessor.AddPostfix(HarmonyLib.HarmonyMethod)
-  fullName: HarmonyLib.PatchProcessor.AddPostfix(HarmonyLib.HarmonyMethod)
-  nameWithType: PatchProcessor.AddPostfix(HarmonyMethod)
+  name.vb: AddPostfix(HarmonyMethod)
+  fullName: HarmonyLib.PatchProcessor.AddPostfix(HarmonyLib.HarmonyMethod?)
+  fullName.vb: HarmonyLib.PatchProcessor.AddPostfix(HarmonyLib.HarmonyMethod)
+  nameWithType: PatchProcessor.AddPostfix(HarmonyMethod?)
+  nameWithType.vb: PatchProcessor.AddPostfix(HarmonyMethod)
 - uid: HarmonyLib.PatchProcessor.AddPostfix(System.Reflection.MethodInfo)
   name: AddPostfix(MethodInfo)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_AddPostfix_System_Reflection_MethodInfo_
@@ -11673,11 +11865,14 @@ references:
   fullName: HarmonyLib.PatchProcessor.AddPostfix
   nameWithType: PatchProcessor.AddPostfix
 - uid: HarmonyLib.PatchProcessor.AddPrefix(HarmonyLib.HarmonyMethod)
-  name: AddPrefix(HarmonyMethod)
+  name: AddPrefix(HarmonyMethod?)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_AddPrefix_HarmonyLib_HarmonyMethod_
   commentId: M:HarmonyLib.PatchProcessor.AddPrefix(HarmonyLib.HarmonyMethod)
-  fullName: HarmonyLib.PatchProcessor.AddPrefix(HarmonyLib.HarmonyMethod)
-  nameWithType: PatchProcessor.AddPrefix(HarmonyMethod)
+  name.vb: AddPrefix(HarmonyMethod)
+  fullName: HarmonyLib.PatchProcessor.AddPrefix(HarmonyLib.HarmonyMethod?)
+  fullName.vb: HarmonyLib.PatchProcessor.AddPrefix(HarmonyLib.HarmonyMethod)
+  nameWithType: PatchProcessor.AddPrefix(HarmonyMethod?)
+  nameWithType.vb: PatchProcessor.AddPrefix(HarmonyMethod)
 - uid: HarmonyLib.PatchProcessor.AddPrefix(System.Reflection.MethodInfo)
   name: AddPrefix(MethodInfo)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_AddPrefix_System_Reflection_MethodInfo_
@@ -11691,11 +11886,14 @@ references:
   fullName: HarmonyLib.PatchProcessor.AddPrefix
   nameWithType: PatchProcessor.AddPrefix
 - uid: HarmonyLib.PatchProcessor.AddTranspiler(HarmonyLib.HarmonyMethod)
-  name: AddTranspiler(HarmonyMethod)
+  name: AddTranspiler(HarmonyMethod?)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_AddTranspiler_HarmonyLib_HarmonyMethod_
   commentId: M:HarmonyLib.PatchProcessor.AddTranspiler(HarmonyLib.HarmonyMethod)
-  fullName: HarmonyLib.PatchProcessor.AddTranspiler(HarmonyLib.HarmonyMethod)
-  nameWithType: PatchProcessor.AddTranspiler(HarmonyMethod)
+  name.vb: AddTranspiler(HarmonyMethod)
+  fullName: HarmonyLib.PatchProcessor.AddTranspiler(HarmonyLib.HarmonyMethod?)
+  fullName.vb: HarmonyLib.PatchProcessor.AddTranspiler(HarmonyLib.HarmonyMethod)
+  nameWithType: PatchProcessor.AddTranspiler(HarmonyMethod?)
+  nameWithType.vb: PatchProcessor.AddTranspiler(HarmonyMethod)
 - uid: HarmonyLib.PatchProcessor.AddTranspiler(System.Reflection.MethodInfo)
   name: AddTranspiler(MethodInfo)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_AddTranspiler_System_Reflection_MethodInfo_
@@ -11739,13 +11937,13 @@ references:
   fullName: HarmonyLib.PatchProcessor.GetAllPatchedMethods
   nameWithType: PatchProcessor.GetAllPatchedMethods
 - uid: HarmonyLib.PatchProcessor.GetCurrentInstructions(System.Reflection.MethodBase,System.Int32,System.Reflection.Emit.ILGenerator)
-  name: GetCurrentInstructions(MethodBase, int, ILGenerator)
+  name: GetCurrentInstructions(MethodBase, int, ILGenerator?)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_GetCurrentInstructions_System_Reflection_MethodBase_System_Int32_System_Reflection_Emit_ILGenerator_
   commentId: M:HarmonyLib.PatchProcessor.GetCurrentInstructions(System.Reflection.MethodBase,System.Int32,System.Reflection.Emit.ILGenerator)
   name.vb: GetCurrentInstructions(MethodBase, Integer, ILGenerator)
-  fullName: HarmonyLib.PatchProcessor.GetCurrentInstructions(System.Reflection.MethodBase, int, System.Reflection.Emit.ILGenerator)
+  fullName: HarmonyLib.PatchProcessor.GetCurrentInstructions(System.Reflection.MethodBase, int, System.Reflection.Emit.ILGenerator?)
   fullName.vb: HarmonyLib.PatchProcessor.GetCurrentInstructions(System.Reflection.MethodBase, Integer, System.Reflection.Emit.ILGenerator)
-  nameWithType: PatchProcessor.GetCurrentInstructions(MethodBase, int, ILGenerator)
+  nameWithType: PatchProcessor.GetCurrentInstructions(MethodBase, int, ILGenerator?)
   nameWithType.vb: PatchProcessor.GetCurrentInstructions(MethodBase, Integer, ILGenerator)
 - uid: HarmonyLib.PatchProcessor.GetCurrentInstructions(System.Reflection.MethodBase,System.Reflection.Emit.ILGenerator@,System.Int32)
   name: GetCurrentInstructions(MethodBase, out ILGenerator, int)
@@ -11763,11 +11961,14 @@ references:
   fullName: HarmonyLib.PatchProcessor.GetCurrentInstructions
   nameWithType: PatchProcessor.GetCurrentInstructions
 - uid: HarmonyLib.PatchProcessor.GetOriginalInstructions(System.Reflection.MethodBase,System.Reflection.Emit.ILGenerator)
-  name: GetOriginalInstructions(MethodBase, ILGenerator)
+  name: GetOriginalInstructions(MethodBase, ILGenerator?)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_GetOriginalInstructions_System_Reflection_MethodBase_System_Reflection_Emit_ILGenerator_
   commentId: M:HarmonyLib.PatchProcessor.GetOriginalInstructions(System.Reflection.MethodBase,System.Reflection.Emit.ILGenerator)
-  fullName: HarmonyLib.PatchProcessor.GetOriginalInstructions(System.Reflection.MethodBase, System.Reflection.Emit.ILGenerator)
-  nameWithType: PatchProcessor.GetOriginalInstructions(MethodBase, ILGenerator)
+  name.vb: GetOriginalInstructions(MethodBase, ILGenerator)
+  fullName: HarmonyLib.PatchProcessor.GetOriginalInstructions(System.Reflection.MethodBase, System.Reflection.Emit.ILGenerator?)
+  fullName.vb: HarmonyLib.PatchProcessor.GetOriginalInstructions(System.Reflection.MethodBase, System.Reflection.Emit.ILGenerator)
+  nameWithType: PatchProcessor.GetOriginalInstructions(MethodBase, ILGenerator?)
+  nameWithType.vb: PatchProcessor.GetOriginalInstructions(MethodBase, ILGenerator)
 - uid: HarmonyLib.PatchProcessor.GetOriginalInstructions(System.Reflection.MethodBase,System.Reflection.Emit.ILGenerator@)
   name: GetOriginalInstructions(MethodBase, out ILGenerator)
   href: api/HarmonyLib.PatchProcessor.html#HarmonyLib_PatchProcessor_GetOriginalInstructions_System_Reflection_MethodBase_System_Reflection_Emit_ILGenerator__
@@ -11883,22 +12084,22 @@ references:
   fullName: HarmonyLib.Patches
   nameWithType: Patches
 - uid: HarmonyLib.Patches.#ctor(HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[])
-  name: Patches(Patch[], Patch[], Patch[], Patch[], Patch[], Patch[])
+  name: Patches(Patch[]?, Patch[]?, Patch[]?, Patch[]?, Patch[]?, Patch[]?)
   href: api/HarmonyLib.Patches.html#HarmonyLib_Patches__ctor_HarmonyLib_Patch___HarmonyLib_Patch___HarmonyLib_Patch___HarmonyLib_Patch___HarmonyLib_Patch___HarmonyLib_Patch___
   commentId: M:HarmonyLib.Patches.#ctor(HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[])
   name.vb: New(Patch(), Patch(), Patch(), Patch(), Patch(), Patch())
-  fullName: HarmonyLib.Patches.Patches(HarmonyLib.Patch[], HarmonyLib.Patch[], HarmonyLib.Patch[], HarmonyLib.Patch[], HarmonyLib.Patch[], HarmonyLib.Patch[])
+  fullName: HarmonyLib.Patches.Patches(HarmonyLib.Patch[]?, HarmonyLib.Patch[]?, HarmonyLib.Patch[]?, HarmonyLib.Patch[]?, HarmonyLib.Patch[]?, HarmonyLib.Patch[]?)
   fullName.vb: HarmonyLib.Patches.New(HarmonyLib.Patch(), HarmonyLib.Patch(), HarmonyLib.Patch(), HarmonyLib.Patch(), HarmonyLib.Patch(), HarmonyLib.Patch())
-  nameWithType: Patches.Patches(Patch[], Patch[], Patch[], Patch[], Patch[], Patch[])
+  nameWithType: Patches.Patches(Patch[]?, Patch[]?, Patch[]?, Patch[]?, Patch[]?, Patch[]?)
   nameWithType.vb: Patches.New(Patch(), Patch(), Patch(), Patch(), Patch(), Patch())
 - uid: HarmonyLib.Patches.#ctor(HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[])
-  name: Patches(Patch[], Patch[], Patch[], Patch[], Patch[], Patch[], Patch[])
+  name: Patches(Patch[]?, Patch[]?, Patch[]?, Patch[]?, Patch[]?, Patch[]?, Patch[]?)
   href: api/HarmonyLib.Patches.html#HarmonyLib_Patches__ctor_HarmonyLib_Patch___HarmonyLib_Patch___HarmonyLib_Patch___HarmonyLib_Patch___HarmonyLib_Patch___HarmonyLib_Patch___HarmonyLib_Patch___
   commentId: M:HarmonyLib.Patches.#ctor(HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[],HarmonyLib.Patch[])
   name.vb: New(Patch(), Patch(), Patch(), Patch(), Patch(), Patch(), Patch())
-  fullName: HarmonyLib.Patches.Patches(HarmonyLib.Patch[], HarmonyLib.Patch[], HarmonyLib.Patch[], HarmonyLib.Patch[], HarmonyLib.Patch[], HarmonyLib.Patch[], HarmonyLib.Patch[])
+  fullName: HarmonyLib.Patches.Patches(HarmonyLib.Patch[]?, HarmonyLib.Patch[]?, HarmonyLib.Patch[]?, HarmonyLib.Patch[]?, HarmonyLib.Patch[]?, HarmonyLib.Patch[]?, HarmonyLib.Patch[]?)
   fullName.vb: HarmonyLib.Patches.New(HarmonyLib.Patch(), HarmonyLib.Patch(), HarmonyLib.Patch(), HarmonyLib.Patch(), HarmonyLib.Patch(), HarmonyLib.Patch(), HarmonyLib.Patch())
-  nameWithType: Patches.Patches(Patch[], Patch[], Patch[], Patch[], Patch[], Patch[], Patch[])
+  nameWithType: Patches.Patches(Patch[]?, Patch[]?, Patch[]?, Patch[]?, Patch[]?, Patch[]?, Patch[]?)
   nameWithType.vb: Patches.New(Patch(), Patch(), Patch(), Patch(), Patch(), Patch(), Patch())
 - uid: HarmonyLib.Patches.#ctor*
   name: Patches
@@ -12141,6 +12342,36 @@ references:
   commentId: T:HarmonyLib.SymbolExtensions
   fullName: HarmonyLib.SymbolExtensions
   nameWithType: SymbolExtensions
+- uid: HarmonyLib.SymbolExtensions.GetConstructorInfo(System.Linq.Expressions.LambdaExpression)
+  name: GetConstructorInfo(LambdaExpression)
+  href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetConstructorInfo_System_Linq_Expressions_LambdaExpression_
+  commentId: M:HarmonyLib.SymbolExtensions.GetConstructorInfo(System.Linq.Expressions.LambdaExpression)
+  fullName: HarmonyLib.SymbolExtensions.GetConstructorInfo(System.Linq.Expressions.LambdaExpression)
+  nameWithType: SymbolExtensions.GetConstructorInfo(LambdaExpression)
+- uid: HarmonyLib.SymbolExtensions.GetConstructorInfo*
+  name: GetConstructorInfo
+  href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetConstructorInfo_
+  commentId: Overload:HarmonyLib.SymbolExtensions.GetConstructorInfo
+  fullName: HarmonyLib.SymbolExtensions.GetConstructorInfo
+  nameWithType: SymbolExtensions.GetConstructorInfo
+- uid: HarmonyLib.SymbolExtensions.GetConstructorInfo``1(System.Linq.Expressions.Expression{System.Func{``0}})
+  name: GetConstructorInfo<T>(Expression<Func<T>>)
+  href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetConstructorInfo__1_System_Linq_Expressions_Expression_System_Func___0___
+  commentId: M:HarmonyLib.SymbolExtensions.GetConstructorInfo``1(System.Linq.Expressions.Expression{System.Func{``0}})
+  name.vb: GetConstructorInfo(Of T)(Expression(Of Func(Of T)))
+  fullName: HarmonyLib.SymbolExtensions.GetConstructorInfo<T>(System.Linq.Expressions.Expression<System.Func<T>>)
+  fullName.vb: HarmonyLib.SymbolExtensions.GetConstructorInfo(Of T)(System.Linq.Expressions.Expression(Of System.Func(Of T)))
+  nameWithType: SymbolExtensions.GetConstructorInfo<T>(Expression<Func<T>>)
+  nameWithType.vb: SymbolExtensions.GetConstructorInfo(Of T)(Expression(Of Func(Of T)))
+- uid: HarmonyLib.SymbolExtensions.GetConstructorInfo``2(System.Linq.Expressions.Expression{System.Func{``0,``1}})
+  name: GetConstructorInfo<T, TResult>(Expression<Func<T, TResult>>)
+  href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetConstructorInfo__2_System_Linq_Expressions_Expression_System_Func___0___1___
+  commentId: M:HarmonyLib.SymbolExtensions.GetConstructorInfo``2(System.Linq.Expressions.Expression{System.Func{``0,``1}})
+  name.vb: GetConstructorInfo(Of T, TResult)(Expression(Of Func(Of T, TResult)))
+  fullName: HarmonyLib.SymbolExtensions.GetConstructorInfo<T, TResult>(System.Linq.Expressions.Expression<System.Func<T, TResult>>)
+  fullName.vb: HarmonyLib.SymbolExtensions.GetConstructorInfo(Of T, TResult)(System.Linq.Expressions.Expression(Of System.Func(Of T, TResult)))
+  nameWithType: SymbolExtensions.GetConstructorInfo<T, TResult>(Expression<Func<T, TResult>>)
+  nameWithType.vb: SymbolExtensions.GetConstructorInfo(Of T, TResult)(Expression(Of Func(Of T, TResult)))
 - uid: HarmonyLib.SymbolExtensions.GetFieldInfo(System.Linq.Expressions.LambdaExpression)
   name: GetFieldInfo(LambdaExpression)
   href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetFieldInfo_System_Linq_Expressions_LambdaExpression_
@@ -12201,6 +12432,36 @@ references:
   fullName.vb: HarmonyLib.SymbolExtensions.GetMethodInfo(Of T, TResult)(System.Linq.Expressions.Expression(Of System.Func(Of T, TResult)))
   nameWithType: SymbolExtensions.GetMethodInfo<T, TResult>(Expression<Func<T, TResult>>)
   nameWithType.vb: SymbolExtensions.GetMethodInfo(Of T, TResult)(Expression(Of Func(Of T, TResult)))
+- uid: HarmonyLib.SymbolExtensions.GetPropertyGetter(System.Linq.Expressions.LambdaExpression)
+  name: GetPropertyGetter(LambdaExpression)
+  href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetPropertyGetter_System_Linq_Expressions_LambdaExpression_
+  commentId: M:HarmonyLib.SymbolExtensions.GetPropertyGetter(System.Linq.Expressions.LambdaExpression)
+  fullName: HarmonyLib.SymbolExtensions.GetPropertyGetter(System.Linq.Expressions.LambdaExpression)
+  nameWithType: SymbolExtensions.GetPropertyGetter(LambdaExpression)
+- uid: HarmonyLib.SymbolExtensions.GetPropertyGetter*
+  name: GetPropertyGetter
+  href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetPropertyGetter_
+  commentId: Overload:HarmonyLib.SymbolExtensions.GetPropertyGetter
+  fullName: HarmonyLib.SymbolExtensions.GetPropertyGetter
+  nameWithType: SymbolExtensions.GetPropertyGetter
+- uid: HarmonyLib.SymbolExtensions.GetPropertyGetter``1(System.Linq.Expressions.Expression{System.Func{``0}})
+  name: GetPropertyGetter<T>(Expression<Func<T>>)
+  href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetPropertyGetter__1_System_Linq_Expressions_Expression_System_Func___0___
+  commentId: M:HarmonyLib.SymbolExtensions.GetPropertyGetter``1(System.Linq.Expressions.Expression{System.Func{``0}})
+  name.vb: GetPropertyGetter(Of T)(Expression(Of Func(Of T)))
+  fullName: HarmonyLib.SymbolExtensions.GetPropertyGetter<T>(System.Linq.Expressions.Expression<System.Func<T>>)
+  fullName.vb: HarmonyLib.SymbolExtensions.GetPropertyGetter(Of T)(System.Linq.Expressions.Expression(Of System.Func(Of T)))
+  nameWithType: SymbolExtensions.GetPropertyGetter<T>(Expression<Func<T>>)
+  nameWithType.vb: SymbolExtensions.GetPropertyGetter(Of T)(Expression(Of Func(Of T)))
+- uid: HarmonyLib.SymbolExtensions.GetPropertyGetter``2(System.Linq.Expressions.Expression{System.Func{``0,``1}})
+  name: GetPropertyGetter<T, TResult>(Expression<Func<T, TResult>>)
+  href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetPropertyGetter__2_System_Linq_Expressions_Expression_System_Func___0___1___
+  commentId: M:HarmonyLib.SymbolExtensions.GetPropertyGetter``2(System.Linq.Expressions.Expression{System.Func{``0,``1}})
+  name.vb: GetPropertyGetter(Of T, TResult)(Expression(Of Func(Of T, TResult)))
+  fullName: HarmonyLib.SymbolExtensions.GetPropertyGetter<T, TResult>(System.Linq.Expressions.Expression<System.Func<T, TResult>>)
+  fullName.vb: HarmonyLib.SymbolExtensions.GetPropertyGetter(Of T, TResult)(System.Linq.Expressions.Expression(Of System.Func(Of T, TResult)))
+  nameWithType: SymbolExtensions.GetPropertyGetter<T, TResult>(Expression<Func<T, TResult>>)
+  nameWithType.vb: SymbolExtensions.GetPropertyGetter(Of T, TResult)(Expression(Of Func(Of T, TResult)))
 - uid: HarmonyLib.SymbolExtensions.GetPropertyInfo(System.Linq.Expressions.LambdaExpression)
   name: GetPropertyInfo(LambdaExpression)
   href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetPropertyInfo_System_Linq_Expressions_LambdaExpression_
@@ -12222,6 +12483,45 @@ references:
   fullName.vb: HarmonyLib.SymbolExtensions.GetPropertyInfo(Of T)(System.Linq.Expressions.Expression(Of System.Func(Of T)))
   nameWithType: SymbolExtensions.GetPropertyInfo<T>(Expression<Func<T>>)
   nameWithType.vb: SymbolExtensions.GetPropertyInfo(Of T)(Expression(Of Func(Of T)))
+- uid: HarmonyLib.SymbolExtensions.GetPropertyInfo``2(System.Linq.Expressions.Expression{System.Func{``0,``1}})
+  name: GetPropertyInfo<T, TResult>(Expression<Func<T, TResult>>)
+  href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetPropertyInfo__2_System_Linq_Expressions_Expression_System_Func___0___1___
+  commentId: M:HarmonyLib.SymbolExtensions.GetPropertyInfo``2(System.Linq.Expressions.Expression{System.Func{``0,``1}})
+  name.vb: GetPropertyInfo(Of T, TResult)(Expression(Of Func(Of T, TResult)))
+  fullName: HarmonyLib.SymbolExtensions.GetPropertyInfo<T, TResult>(System.Linq.Expressions.Expression<System.Func<T, TResult>>)
+  fullName.vb: HarmonyLib.SymbolExtensions.GetPropertyInfo(Of T, TResult)(System.Linq.Expressions.Expression(Of System.Func(Of T, TResult)))
+  nameWithType: SymbolExtensions.GetPropertyInfo<T, TResult>(Expression<Func<T, TResult>>)
+  nameWithType.vb: SymbolExtensions.GetPropertyInfo(Of T, TResult)(Expression(Of Func(Of T, TResult)))
+- uid: HarmonyLib.SymbolExtensions.GetPropertySetter(System.Linq.Expressions.LambdaExpression)
+  name: GetPropertySetter(LambdaExpression)
+  href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetPropertySetter_System_Linq_Expressions_LambdaExpression_
+  commentId: M:HarmonyLib.SymbolExtensions.GetPropertySetter(System.Linq.Expressions.LambdaExpression)
+  fullName: HarmonyLib.SymbolExtensions.GetPropertySetter(System.Linq.Expressions.LambdaExpression)
+  nameWithType: SymbolExtensions.GetPropertySetter(LambdaExpression)
+- uid: HarmonyLib.SymbolExtensions.GetPropertySetter*
+  name: GetPropertySetter
+  href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetPropertySetter_
+  commentId: Overload:HarmonyLib.SymbolExtensions.GetPropertySetter
+  fullName: HarmonyLib.SymbolExtensions.GetPropertySetter
+  nameWithType: SymbolExtensions.GetPropertySetter
+- uid: HarmonyLib.SymbolExtensions.GetPropertySetter``1(System.Linq.Expressions.Expression{System.Func{``0}})
+  name: GetPropertySetter<T>(Expression<Func<T>>)
+  href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetPropertySetter__1_System_Linq_Expressions_Expression_System_Func___0___
+  commentId: M:HarmonyLib.SymbolExtensions.GetPropertySetter``1(System.Linq.Expressions.Expression{System.Func{``0}})
+  name.vb: GetPropertySetter(Of T)(Expression(Of Func(Of T)))
+  fullName: HarmonyLib.SymbolExtensions.GetPropertySetter<T>(System.Linq.Expressions.Expression<System.Func<T>>)
+  fullName.vb: HarmonyLib.SymbolExtensions.GetPropertySetter(Of T)(System.Linq.Expressions.Expression(Of System.Func(Of T)))
+  nameWithType: SymbolExtensions.GetPropertySetter<T>(Expression<Func<T>>)
+  nameWithType.vb: SymbolExtensions.GetPropertySetter(Of T)(Expression(Of Func(Of T)))
+- uid: HarmonyLib.SymbolExtensions.GetPropertySetter``2(System.Linq.Expressions.Expression{System.Func{``0,``1}})
+  name: GetPropertySetter<T, TResult>(Expression<Func<T, TResult>>)
+  href: api/HarmonyLib.SymbolExtensions.html#HarmonyLib_SymbolExtensions_GetPropertySetter__2_System_Linq_Expressions_Expression_System_Func___0___1___
+  commentId: M:HarmonyLib.SymbolExtensions.GetPropertySetter``2(System.Linq.Expressions.Expression{System.Func{``0,``1}})
+  name.vb: GetPropertySetter(Of T, TResult)(Expression(Of Func(Of T, TResult)))
+  fullName: HarmonyLib.SymbolExtensions.GetPropertySetter<T, TResult>(System.Linq.Expressions.Expression<System.Func<T, TResult>>)
+  fullName.vb: HarmonyLib.SymbolExtensions.GetPropertySetter(Of T, TResult)(System.Linq.Expressions.Expression(Of System.Func(Of T, TResult)))
+  nameWithType: SymbolExtensions.GetPropertySetter<T, TResult>(Expression<Func<T, TResult>>)
+  nameWithType.vb: SymbolExtensions.GetPropertySetter(Of T, TResult)(Expression(Of Func(Of T, TResult)))
 - uid: HarmonyLib.Transpilers
   name: Transpilers
   href: api/HarmonyLib.Transpilers.html

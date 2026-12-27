@@ -432,6 +432,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/HarmonyLib.HarmonyDiagnostic.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/HarmonyLib.HarmonyDiagnostic.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "HarmonyLib.HarmonyDiagnostic",
+      "Summary": "<p sourcefile=\"api/HarmonyLib.HarmonyDiagnostic.yml\" sourcestartlinenumber=\"1\">A message from Harmony and the patch information available when it was written</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/HarmonyLib.HarmonyException.yml",
       "output": {
         ".html": {
@@ -485,6 +499,20 @@
       "IsMRef": true,
       "Title": "HarmonyLib.HarmonyInline",
       "Summary": "<p sourcefile=\"api/HarmonyLib.HarmonyInline.yml\" sourcestartlinenumber=\"1\">Annotation to allow Harmony to copy the body of an inner patch method into the patched method (a body that cannot be inlined keeps its normal call)</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/HarmonyLib.HarmonyLogLevel.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/HarmonyLib.HarmonyLogLevel.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "HarmonyLib.HarmonyLogLevel",
+      "Summary": "<p sourcefile=\"api/HarmonyLib.HarmonyLogLevel.yml\" sourcestartlinenumber=\"1\">The minimum detail for a log subscription</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -1016,7 +1044,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "HarmonyLib.SymbolExtensions",
-      "Summary": "<p sourcefile=\"api/HarmonyLib.SymbolExtensions.yml\" sourcestartlinenumber=\"1\">A helper class to retrieve reflection info for non-private methods, fields and properties</p>\n"
+      "Summary": "<p sourcefile=\"api/HarmonyLib.SymbolExtensions.yml\" sourcestartlinenumber=\"1\">A helper class to retrieve reflection info for methods, fields, properties and constructors</p>\n"
     },
     {
       "type": "ManagedReference",

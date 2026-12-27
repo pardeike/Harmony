@@ -484,7 +484,7 @@ If you set this to false, the runtime decides and Harmony sizes the stack for th
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodBase GetMethodFromStackframe(StackFrame frame)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodBase? GetMethodFromStackframe(StackFrame frame)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -562,7 +562,7 @@ If you set this to false, the runtime decides and Harmony sizes the stack for th
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodBase GetOriginalMethodFromStackframe(StackFrame frame)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodBase? GetOriginalMethodFromStackframe(StackFrame frame)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -601,7 +601,7 @@ If you set this to false, the runtime decides and Harmony sizes the stack for th
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Patches GetPatchInfo(MethodBase method)</code></pre>
+    <pre><code class="lang-csharp hljs">public static Patches? GetPatchInfo(MethodBase method)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -614,7 +614,7 @@ If you set this to false, the runtime decides and Harmony sizes the stack for th
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="HarmonyLib.Patches.html">Patches</a></dt>
-    <dd><p>The patch information as <a class="xref" href="HarmonyLib.Patches.html">Patches</a></p>
+    <dd><p>The patch information, or null if Harmony has no patch information for the method</p>
 </dd>
   </dl>
 
@@ -703,7 +703,7 @@ If you set this to false, the runtime decides and Harmony sizes the stack for th
   <a id="HarmonyLib_Harmony_Patch_" data-uid="HarmonyLib.Harmony.Patch*"></a>
 
   <h3 id="HarmonyLib_Harmony_Patch_System_Reflection_MethodBase_HarmonyLib_HarmonyMethod_HarmonyLib_HarmonyMethod_HarmonyLib_HarmonyMethod_HarmonyLib_HarmonyMethod_" data-uid="HarmonyLib.Harmony.Patch(System.Reflection.MethodBase,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod)">
-  Patch(MethodBase, HarmonyMethod, HarmonyMethod, HarmonyMethod, HarmonyMethod)
+  Patch(MethodBase, HarmonyMethod?, HarmonyMethod?, HarmonyMethod?, HarmonyMethod?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/Harmony.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -712,7 +712,7 @@ If you set this to false, the runtime decides and Harmony sizes the stack for th
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public MethodInfo Patch(MethodBase original, HarmonyMethod prefix = null, HarmonyMethod postfix = null, HarmonyMethod transpiler = null, HarmonyMethod finalizer = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public MethodInfo? Patch(MethodBase original, HarmonyMethod? prefix = null, HarmonyMethod? postfix = null, HarmonyMethod? transpiler = null, HarmonyMethod? finalizer = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -958,7 +958,7 @@ public void PatchCategory(string category)</code></pre>
   <a id="HarmonyLib_Harmony_ReversePatch_" data-uid="HarmonyLib.Harmony.ReversePatch*"></a>
 
   <h3 id="HarmonyLib_Harmony_ReversePatch_System_Reflection_MethodBase_HarmonyLib_HarmonyMethod_System_Reflection_MethodInfo_" data-uid="HarmonyLib.Harmony.ReversePatch(System.Reflection.MethodBase,HarmonyLib.HarmonyMethod,System.Reflection.MethodInfo)">
-  ReversePatch(MethodBase, HarmonyMethod, MethodInfo)
+  ReversePatch(MethodBase, HarmonyMethod, MethodInfo?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/Harmony.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -967,7 +967,7 @@ public void PatchCategory(string category)</code></pre>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static MethodInfo ReversePatch(MethodBase original, HarmonyMethod standin, MethodInfo transpiler = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo ReversePatch(MethodBase original, HarmonyMethod standin, MethodInfo? transpiler = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -1198,7 +1198,7 @@ public void PatchCategory(string category)</code></pre>
   <a id="HarmonyLib_Harmony_UnpatchAll_" data-uid="HarmonyLib.Harmony.UnpatchAll*"></a>
 
   <h3 id="HarmonyLib_Harmony_UnpatchAll_System_String_" data-uid="HarmonyLib.Harmony.UnpatchAll(System.String)">
-  UnpatchAll(string)
+  UnpatchAll(string?)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Public/Harmony.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -1207,7 +1207,7 @@ public void PatchCategory(string category)</code></pre>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public void UnpatchAll(string harmonyID = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public void UnpatchAll(string? harmonyID = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>

@@ -1,4 +1,10 @@
-- If the original passes a function pointer to another method, Harmony could fail to find that method when you patched it. Harmony now preserves the signature, including generic parameters, `in` modifiers and unmanaged calling conventions. This also fixes access to function pointer fields on generic types.
-- Harmony now uses [MonoMod.Core 1.4.0-prerelease.4](https://www.nuget.org/packages/MonoMod.Core/1.4.0-prerelease.4). It fixes [methods that return structs on 32-bit Mono](https://github.com/MonoMod/MonoMod/pull/368) and [ARM64 jump detection and a race in pattern matching](https://github.com/MonoMod/MonoMod/pull/371).
+- With `AccessTools.ConstructorDelegate`, you can create a delegate once and call it each time you need a new instance. Thanks to @JWJUN233233 for [#799](https://github.com/pardeike/Harmony/pull/799).
+- `SymbolExtensions` lets you select constructors, properties, indexers and their accessors with lambda expressions. Harmony reads the expression without running your code.
+- Use `FileLog.Subscribe` to send Harmony messages to your own logger. For patch errors, you also get the exception, the patch owner and the original method when available.
+- If you enable nullable reference types, the compiler can now warn you about unchecked reflection lookups and patch results that can be null.
+- `AccessTools.MethodDelegate` could mistake the return type of a delegate for an extra parameter. This broke some open delegates for struct methods. Harmony now reads the parameters from the delegate's `Invoke` method.
 
-On 32-bit Mono, patching a very short method can still crash the process. See [MonoMod #377](https://github.com/MonoMod/MonoMod/issues/377).
+### Known issues
+
+- In the Unity Editor, loading separate copies of the Fat DLL with `Assembly.Load(byte[])` can fail during initialization. The same test passed with Thin copies sharing MonoMod. See [#741](https://github.com/pardeike/Harmony/issues/741).
+- On 32-bit Mono, patching a very short method can still crash the process. See [MonoMod #377](https://github.com/MonoMod/MonoMod/issues/377).

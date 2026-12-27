@@ -838,6 +838,52 @@ similar constructs. It adjusts the indentation level and outputs relevant inform
 
 
 
+  <a id="HarmonyLib_FileLog_Subscribe_" data-uid="HarmonyLib.FileLog.Subscribe*"></a>
+
+  <h3 id="HarmonyLib_FileLog_Subscribe_System_Action_HarmonyLib_HarmonyDiagnostic__HarmonyLib_HarmonyLogLevel_" data-uid="HarmonyLib.FileLog.Subscribe(System.Action{HarmonyLib.HarmonyDiagnostic},HarmonyLib.HarmonyLogLevel)">
+  Subscribe(Action&lt;HarmonyDiagnostic&gt;, HarmonyLogLevel)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/FileLog.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Receives log messages and patch failures on the thread that reports them</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IDisposable Subscribe(Action&lt;HarmonyDiagnostic&gt; listener, HarmonyLogLevel minimum = HarmonyLogLevel.Debug)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>listener</code> <span class="xref">Action</span>&lt;<a class="xref" href="HarmonyLib.HarmonyDiagnostic.html">HarmonyDiagnostic</a>&gt;</dt>
+    <dd><p>The method to call for each message</p>
+</dd>
+    <dt><code>minimum</code> <a class="xref" href="HarmonyLib.HarmonyLogLevel.html">HarmonyLogLevel</a></dt>
+    <dd><p>The lowest severity to receive</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">IDisposable</span></dt>
+    <dd><p>A subscription that stops future deliveries when you dispose it</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="HarmonyLib_FileLog_Subscribe_System_Action_HarmonyLib_HarmonyDiagnostic__HarmonyLib_HarmonyLogLevel__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Harmony ignores exceptions from the listener and skips nested messages on the same thread.
+A delivery already in progress can finish after you dispose the subscription</p>
+</div>
+
+
+
+
 
 </article>
 

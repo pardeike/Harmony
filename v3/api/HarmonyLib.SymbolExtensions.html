@@ -6,7 +6,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="Class SymbolExtensions | Harmony 3 ">
       
-      <meta name="description" content="A helper class to retrieve reflection info for non-private methods, fields and properties">
+      <meta name="description" content="A helper class to retrieve reflection info for methods, fields, properties and constructors">
       <link rel="icon" href="../images/harmony-logo.png">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -103,7 +103,7 @@ Class SymbolExtensions  <a class="header-action link-secondary" title="View sour
   <dl><dt>Assembly</dt><dd>0Harmony.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>A helper class to retrieve reflection info for non-private methods, fields and properties</p>
+  <div class="markdown summary"><p>A helper class to retrieve reflection info for methods, fields, properties and constructors</p>
 </div>
   <div class="markdown conceptual"></div>
 
@@ -132,6 +132,165 @@ Class SymbolExtensions  <a class="header-action link-secondary" title="View sour
 
   <h2 class="section" id="methods">Methods
 </h2>
+
+
+  <a id="HarmonyLib_SymbolExtensions_GetConstructorInfo_" data-uid="HarmonyLib.SymbolExtensions.GetConstructorInfo*"></a>
+
+  <h3 id="HarmonyLib_SymbolExtensions_GetConstructorInfo_System_Linq_Expressions_LambdaExpression_" data-uid="HarmonyLib.SymbolExtensions.GetConstructorInfo(System.Linq.Expressions.LambdaExpression)">
+  GetConstructorInfo(LambdaExpression)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/SymbolExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the constructor called by a lambda</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static ConstructorInfo GetConstructorInfo(LambdaExpression expression)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>expression</code> <span class="xref">LambdaExpression</span></dt>
+    <dd><p>The lambda that selects the constructor</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">ConstructorInfo</span></dt>
+    <dd><p>The selected constructor</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><span class="xref">ArgumentNullException</span></dt>
+    <dd><p>The expression is null</p>
+</dd>
+    <dt><span class="xref">ArgumentException</span></dt>
+    <dd><p>The expression is not a direct call to a declared constructor.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="HarmonyLib_SymbolExtensions_GetConstructorInfo_" data-uid="HarmonyLib.SymbolExtensions.GetConstructorInfo*"></a>
+
+  <h3 id="HarmonyLib_SymbolExtensions_GetConstructorInfo__1_System_Linq_Expressions_Expression_System_Func___0___" data-uid="HarmonyLib.SymbolExtensions.GetConstructorInfo``1(System.Linq.Expressions.Expression{System.Func{``0}})">
+  GetConstructorInfo&lt;T&gt;(Expression&lt;Func&lt;T&gt;&gt;)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/SymbolExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the constructor called by a lambda</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static ConstructorInfo GetConstructorInfo&lt;T&gt;(Expression&lt;Func&lt;T&gt;&gt; expression)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>expression</code> <span class="xref">Expression</span>&lt;<span class="xref">Func</span>&lt;T&gt;&gt;</dt>
+    <dd><p>The lambda that selects the constructor</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">ConstructorInfo</span></dt>
+    <dd><p>The selected constructor</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>T</code></dt>
+    <dd><p>The result type</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><span class="xref">ArgumentNullException</span></dt>
+    <dd><p>The expression is null</p>
+</dd>
+    <dt><span class="xref">ArgumentException</span></dt>
+    <dd><p>The expression is not a direct call to a declared constructor.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="HarmonyLib_SymbolExtensions_GetConstructorInfo_" data-uid="HarmonyLib.SymbolExtensions.GetConstructorInfo*"></a>
+
+  <h3 id="HarmonyLib_SymbolExtensions_GetConstructorInfo__2_System_Linq_Expressions_Expression_System_Func___0___1___" data-uid="HarmonyLib.SymbolExtensions.GetConstructorInfo``2(System.Linq.Expressions.Expression{System.Func{``0,``1}})">
+  GetConstructorInfo&lt;T, TResult&gt;(Expression&lt;Func&lt;T, TResult&gt;&gt;)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/SymbolExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the constructor called by a lambda</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static ConstructorInfo GetConstructorInfo&lt;T, TResult&gt;(Expression&lt;Func&lt;T, TResult&gt;&gt; expression)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>expression</code> <span class="xref">Expression</span>&lt;<span class="xref">Func</span>&lt;T, TResult&gt;&gt;</dt>
+    <dd><p>The lambda that selects the constructor</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">ConstructorInfo</span></dt>
+    <dd><p>The selected constructor</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>T</code></dt>
+    <dd><p>The lambda parameter type</p>
+</dd>
+    <dt><code>TResult</code></dt>
+    <dd><p>The result type</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><span class="xref">ArgumentNullException</span></dt>
+    <dd><p>The expression is null</p>
+</dd>
+    <dt><span class="xref">ArgumentException</span></dt>
+    <dd><p>The expression is not a direct call to a declared constructor.</p>
+</dd>
+  </dl>
+
 
 
   <a id="HarmonyLib_SymbolExtensions_GetFieldInfo_" data-uid="HarmonyLib.SymbolExtensions.GetFieldInfo*"></a>
@@ -389,32 +548,32 @@ Class SymbolExtensions  <a class="header-action link-secondary" title="View sour
 
 
 
-  <a id="HarmonyLib_SymbolExtensions_GetPropertyInfo_" data-uid="HarmonyLib.SymbolExtensions.GetPropertyInfo*"></a>
+  <a id="HarmonyLib_SymbolExtensions_GetPropertyGetter_" data-uid="HarmonyLib.SymbolExtensions.GetPropertyGetter*"></a>
 
-  <h3 id="HarmonyLib_SymbolExtensions_GetPropertyInfo_System_Linq_Expressions_LambdaExpression_" data-uid="HarmonyLib.SymbolExtensions.GetPropertyInfo(System.Linq.Expressions.LambdaExpression)">
-  GetPropertyInfo(LambdaExpression)
+  <h3 id="HarmonyLib_SymbolExtensions_GetPropertyGetter_System_Linq_Expressions_LambdaExpression_" data-uid="HarmonyLib.SymbolExtensions.GetPropertyGetter(System.Linq.Expressions.LambdaExpression)">
+  GetPropertyGetter(LambdaExpression)
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/SymbolExtensions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Given a lambda expression that reads a property, returns the property info</p>
+  <div class="markdown level1 summary"><p>Returns the getter of a property or indexer</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static PropertyInfo GetPropertyInfo(LambdaExpression expression)</code></pre>
+    <pre><code class="lang-csharp hljs">public static MethodInfo GetPropertyGetter(LambdaExpression expression)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>expression</code> <span class="xref">LambdaExpression</span></dt>
-    <dd><p>The lambda expression reading the property</p>
+    <dd><p>The lambda that selects the property or indexer</p>
 </dd>
   </dl>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
-    <dt><span class="xref">PropertyInfo</span></dt>
-    <dd><p>The property in the lambda expression</p>
+    <dt><span class="xref">MethodInfo</span></dt>
+    <dd><p>The getter, including a non-public getter</p>
 </dd>
   </dl>
 
@@ -431,7 +590,166 @@ Class SymbolExtensions  <a class="header-action link-secondary" title="View sour
     <dd><p>The expression is null</p>
 </dd>
     <dt><span class="xref">ArgumentException</span></dt>
-    <dd><p>The expression does not read a property. Indexers are not supported.</p>
+    <dd><p>The expression does not select a property or indexer with a getter.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="HarmonyLib_SymbolExtensions_GetPropertyGetter_" data-uid="HarmonyLib.SymbolExtensions.GetPropertyGetter*"></a>
+
+  <h3 id="HarmonyLib_SymbolExtensions_GetPropertyGetter__1_System_Linq_Expressions_Expression_System_Func___0___" data-uid="HarmonyLib.SymbolExtensions.GetPropertyGetter``1(System.Linq.Expressions.Expression{System.Func{``0}})">
+  GetPropertyGetter&lt;T&gt;(Expression&lt;Func&lt;T&gt;&gt;)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/SymbolExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the getter of a property or indexer</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static MethodInfo GetPropertyGetter&lt;T&gt;(Expression&lt;Func&lt;T&gt;&gt; expression)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>expression</code> <span class="xref">Expression</span>&lt;<span class="xref">Func</span>&lt;T&gt;&gt;</dt>
+    <dd><p>The lambda that selects the property or indexer</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">MethodInfo</span></dt>
+    <dd><p>The getter, including a non-public getter</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>T</code></dt>
+    <dd><p>The result type</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><span class="xref">ArgumentNullException</span></dt>
+    <dd><p>The expression is null</p>
+</dd>
+    <dt><span class="xref">ArgumentException</span></dt>
+    <dd><p>The expression does not select a property or indexer with a getter.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="HarmonyLib_SymbolExtensions_GetPropertyGetter_" data-uid="HarmonyLib.SymbolExtensions.GetPropertyGetter*"></a>
+
+  <h3 id="HarmonyLib_SymbolExtensions_GetPropertyGetter__2_System_Linq_Expressions_Expression_System_Func___0___1___" data-uid="HarmonyLib.SymbolExtensions.GetPropertyGetter``2(System.Linq.Expressions.Expression{System.Func{``0,``1}})">
+  GetPropertyGetter&lt;T, TResult&gt;(Expression&lt;Func&lt;T, TResult&gt;&gt;)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/SymbolExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the getter of a property or indexer</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static MethodInfo GetPropertyGetter&lt;T, TResult&gt;(Expression&lt;Func&lt;T, TResult&gt;&gt; expression)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>expression</code> <span class="xref">Expression</span>&lt;<span class="xref">Func</span>&lt;T, TResult&gt;&gt;</dt>
+    <dd><p>The lambda that selects the property or indexer</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">MethodInfo</span></dt>
+    <dd><p>The getter, including a non-public getter</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>T</code></dt>
+    <dd><p>The lambda parameter type</p>
+</dd>
+    <dt><code>TResult</code></dt>
+    <dd><p>The result type</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><span class="xref">ArgumentNullException</span></dt>
+    <dd><p>The expression is null</p>
+</dd>
+    <dt><span class="xref">ArgumentException</span></dt>
+    <dd><p>The expression does not select a property or indexer with a getter.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="HarmonyLib_SymbolExtensions_GetPropertyInfo_" data-uid="HarmonyLib.SymbolExtensions.GetPropertyInfo*"></a>
+
+  <h3 id="HarmonyLib_SymbolExtensions_GetPropertyInfo_System_Linq_Expressions_LambdaExpression_" data-uid="HarmonyLib.SymbolExtensions.GetPropertyInfo(System.Linq.Expressions.LambdaExpression)">
+  GetPropertyInfo(LambdaExpression)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/SymbolExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the property or indexer read by a lambda</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static PropertyInfo GetPropertyInfo(LambdaExpression expression)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>expression</code> <span class="xref">LambdaExpression</span></dt>
+    <dd><p>The lambda that selects the property or indexer</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">PropertyInfo</span></dt>
+    <dd><p>The selected property</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><span class="xref">ArgumentNullException</span></dt>
+    <dd><p>The expression is null</p>
+</dd>
+    <dt><span class="xref">ArgumentException</span></dt>
+    <dd><p>The expression does not read a property or indexer.</p>
 </dd>
   </dl>
 
@@ -444,7 +762,7 @@ Class SymbolExtensions  <a class="header-action link-secondary" title="View sour
   <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/SymbolExtensions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Given a lambda expression that reads a property, returns the property info</p>
+  <div class="markdown level1 summary"><p>Returns the property or indexer read by a lambda</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -455,21 +773,21 @@ Class SymbolExtensions  <a class="header-action link-secondary" title="View sour
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>expression</code> <span class="xref">Expression</span>&lt;<span class="xref">Func</span>&lt;T&gt;&gt;</dt>
-    <dd><p>The lambda expression reading the property, for example <code>() =&gt; default(MyClass).MyProperty</code></p>
+    <dd><p>The lambda that selects the property or indexer</p>
 </dd>
   </dl>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><span class="xref">PropertyInfo</span></dt>
-    <dd><p>The property in the lambda expression</p>
+    <dd><p>The selected property</p>
 </dd>
   </dl>
 
   <h4 class="section">Type Parameters</h4>
   <dl class="parameters">
     <dt><code>T</code></dt>
-    <dd><p>The generic property type</p>
+    <dd><p>The result type</p>
 </dd>
   </dl>
 
@@ -485,7 +803,223 @@ Class SymbolExtensions  <a class="header-action link-secondary" title="View sour
     <dd><p>The expression is null</p>
 </dd>
     <dt><span class="xref">ArgumentException</span></dt>
-    <dd><p>The expression does not read a property. Indexers are not supported.</p>
+    <dd><p>The expression does not read a property or indexer.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="HarmonyLib_SymbolExtensions_GetPropertyInfo_" data-uid="HarmonyLib.SymbolExtensions.GetPropertyInfo*"></a>
+
+  <h3 id="HarmonyLib_SymbolExtensions_GetPropertyInfo__2_System_Linq_Expressions_Expression_System_Func___0___1___" data-uid="HarmonyLib.SymbolExtensions.GetPropertyInfo``2(System.Linq.Expressions.Expression{System.Func{``0,``1}})">
+  GetPropertyInfo&lt;T, TResult&gt;(Expression&lt;Func&lt;T, TResult&gt;&gt;)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/SymbolExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the property or indexer read by a lambda</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static PropertyInfo GetPropertyInfo&lt;T, TResult&gt;(Expression&lt;Func&lt;T, TResult&gt;&gt; expression)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>expression</code> <span class="xref">Expression</span>&lt;<span class="xref">Func</span>&lt;T, TResult&gt;&gt;</dt>
+    <dd><p>The lambda that selects the property or indexer</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">PropertyInfo</span></dt>
+    <dd><p>The selected property</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>T</code></dt>
+    <dd><p>The lambda parameter type</p>
+</dd>
+    <dt><code>TResult</code></dt>
+    <dd><p>The result type</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><span class="xref">ArgumentNullException</span></dt>
+    <dd><p>The expression is null</p>
+</dd>
+    <dt><span class="xref">ArgumentException</span></dt>
+    <dd><p>The expression does not read a property or indexer.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="HarmonyLib_SymbolExtensions_GetPropertySetter_" data-uid="HarmonyLib.SymbolExtensions.GetPropertySetter*"></a>
+
+  <h3 id="HarmonyLib_SymbolExtensions_GetPropertySetter_System_Linq_Expressions_LambdaExpression_" data-uid="HarmonyLib.SymbolExtensions.GetPropertySetter(System.Linq.Expressions.LambdaExpression)">
+  GetPropertySetter(LambdaExpression)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/SymbolExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the setter of a property or indexer</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static MethodInfo GetPropertySetter(LambdaExpression expression)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>expression</code> <span class="xref">LambdaExpression</span></dt>
+    <dd><p>The lambda that selects the property or indexer</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">MethodInfo</span></dt>
+    <dd><p>The setter, including a non-public setter</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><span class="xref">ArgumentNullException</span></dt>
+    <dd><p>The expression is null</p>
+</dd>
+    <dt><span class="xref">ArgumentException</span></dt>
+    <dd><p>The expression does not select a property or indexer with a setter.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="HarmonyLib_SymbolExtensions_GetPropertySetter_" data-uid="HarmonyLib.SymbolExtensions.GetPropertySetter*"></a>
+
+  <h3 id="HarmonyLib_SymbolExtensions_GetPropertySetter__1_System_Linq_Expressions_Expression_System_Func___0___" data-uid="HarmonyLib.SymbolExtensions.GetPropertySetter``1(System.Linq.Expressions.Expression{System.Func{``0}})">
+  GetPropertySetter&lt;T&gt;(Expression&lt;Func&lt;T&gt;&gt;)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/SymbolExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the setter of a property or indexer</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static MethodInfo GetPropertySetter&lt;T&gt;(Expression&lt;Func&lt;T&gt;&gt; expression)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>expression</code> <span class="xref">Expression</span>&lt;<span class="xref">Func</span>&lt;T&gt;&gt;</dt>
+    <dd><p>The lambda that selects the property or indexer</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">MethodInfo</span></dt>
+    <dd><p>The setter, including a non-public setter</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>T</code></dt>
+    <dd><p>The result type</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><span class="xref">ArgumentNullException</span></dt>
+    <dd><p>The expression is null</p>
+</dd>
+    <dt><span class="xref">ArgumentException</span></dt>
+    <dd><p>The expression does not select a property or indexer with a setter.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="HarmonyLib_SymbolExtensions_GetPropertySetter_" data-uid="HarmonyLib.SymbolExtensions.GetPropertySetter*"></a>
+
+  <h3 id="HarmonyLib_SymbolExtensions_GetPropertySetter__2_System_Linq_Expressions_Expression_System_Func___0___1___" data-uid="HarmonyLib.SymbolExtensions.GetPropertySetter``2(System.Linq.Expressions.Expression{System.Func{``0,``1}})">
+  GetPropertySetter&lt;T, TResult&gt;(Expression&lt;Func&lt;T, TResult&gt;&gt;)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/SymbolExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the setter of a property or indexer</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static MethodInfo GetPropertySetter&lt;T, TResult&gt;(Expression&lt;Func&lt;T, TResult&gt;&gt; expression)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>expression</code> <span class="xref">Expression</span>&lt;<span class="xref">Func</span>&lt;T, TResult&gt;&gt;</dt>
+    <dd><p>The lambda that selects the property or indexer</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">MethodInfo</span></dt>
+    <dd><p>The setter, including a non-public setter</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>T</code></dt>
+    <dd><p>The lambda parameter type</p>
+</dd>
+    <dt><code>TResult</code></dt>
+    <dd><p>The result type</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><span class="xref">ArgumentNullException</span></dt>
+    <dd><p>The expression is null</p>
+</dd>
+    <dt><span class="xref">ArgumentException</span></dt>
+    <dd><p>The expression does not select a property or indexer with a setter.</p>
 </dd>
   </dl>
 

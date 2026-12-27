@@ -217,6 +217,20 @@ CodeMatch.SetsProperty(typeof(Character).Property(&quot;Health&quot;))
 </code></pre>
 <p>The lambda only names the member. It never runs, so an expression like <code>default(Character).health</code> is safe.</p>
 <p>For an ordinary virtual property call, C# uses the accessor of the base declaration in the IL. To match that call, pass the base property or use a lambda. If the code calls an override directly, pass the property that declares the accessor named in the IL. For example, if <code>C</code> inherits <code>B</code> and <code>B</code> overrides <code>A.Health</code>, a call to <code>base.Health</code> in <code>C</code> names the accessor in <code>B</code>.</p>
+<h2 id="match-a-constructor-or-an-indexer">Match a constructor or an indexer</h2>
+<p>Suppose you want to find where a game creates a list of item names and then reads an item from it. Use a lambda to select the constructor and another one to select the getter of the indexer.</p>
+<pre><code class="lang-csharp" name="selection">static void FindInventoryCode(CodeMatcher matcher)
+{
+    var constructor = SymbolExtensions.GetConstructorInfo(() =&gt; new List&lt;string&gt;(10));
+    var getter = SymbolExtensions.GetPropertyGetter&lt;List&lt;string&gt;, string&gt;(items =&gt; items[0]);
+
+    matcher.MatchStartForward(CodeMatch.Calls(constructor))
+        .MatchStartForward(CodeMatch.Calls(getter));
+}
+</code></pre>
+<p>The numbers in the lambdas select the overloads. The match works for any capacity and any index. Harmony reads the expressions without creating a list or looking up an item.</p>
+<p>Use <code>GetPropertyInfo</code> for the property itself. Both <code>GetPropertyGetter</code> and <code>GetPropertySetter</code> take a lambda that reads the property. They also work with indexers. If the property has no setter, <code>GetPropertySetter</code> throws an <code>ArgumentException</code>.</p>
+<p>A cast around the expression does not change the selected member. Array access has no indexer property. For a constructor, use a plain <code>new</code> expression without an object or collection initializer. A struct's implicit default value has no constructor to select.</p>
 
 </article>
 
