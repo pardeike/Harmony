@@ -561,6 +561,106 @@ Class AccessTools  <a class="header-action link-secondary" title="View source" h
 
 
 
+  <a id="HarmonyLib_AccessTools_ConstructorDelegate_" data-uid="HarmonyLib.AccessTools.ConstructorDelegate*"></a>
+
+  <h3 id="HarmonyLib_AccessTools_ConstructorDelegate__1_System_Reflection_ConstructorInfo_" data-uid="HarmonyLib.AccessTools.ConstructorDelegate``1(System.Reflection.ConstructorInfo)">
+  ConstructorDelegate&lt;DelegateType&gt;(ConstructorInfo)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Creates a delegate that invokes a given constructor</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static DelegateType ConstructorDelegate&lt;DelegateType&gt;(ConstructorInfo ctor) where DelegateType : Delegate</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>ctor</code> <span class="xref">ConstructorInfo</span></dt>
+    <dd><p>The constructor to create a delegate from</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">DelegateType</span></dt>
+    <dd><p>A delegate that invokes <code class="paramref">ctor</code></p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>DelegateType</code></dt>
+    <dd><p>The delegate Type</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+  <h4 class="section" id="HarmonyLib_AccessTools_ConstructorDelegate__1_System_Reflection_ConstructorInfo__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The delegate can return a base type or interface of the declaring type, even when the declaring type is a struct.
+Parameters can use reference conversions or boxing and unboxing, and a <code>ref</code> parameter can pass an <code>in</code> parameter.</p>
+</div>
+
+
+
+
+  <a id="HarmonyLib_AccessTools_ConstructorDelegate_" data-uid="HarmonyLib.AccessTools.ConstructorDelegate*"></a>
+
+  <h3 id="HarmonyLib_AccessTools_ConstructorDelegate__1_System_Type_System_Type___" data-uid="HarmonyLib.AccessTools.ConstructorDelegate``1(System.Type,System.Type[])">
+  ConstructorDelegate&lt;DelegateType&gt;(Type, Type[])
+  <a class="header-action link-secondary" title="View source" href="https://github.com/pardeike/Harmony/blob/v3/Harmony/Tools/AccessTools.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Creates a delegate that invokes a declared constructor found by parameter types</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static DelegateType ConstructorDelegate&lt;DelegateType&gt;(Type type, Type[] parameters = null) where DelegateType : Delegate</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>type</code> <span class="xref">Type</span></dt>
+    <dd><p>The type that declares the constructor</p>
+</dd>
+    <dt><code>parameters</code> <span class="xref">Type</span>[]</dt>
+    <dd><p>Optional constructor parameter types, or <code>null</code> for a parameterless constructor</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">DelegateType</span></dt>
+    <dd><p>A delegate that invokes the matched constructor</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>DelegateType</code></dt>
+    <dd><p>The delegate Type</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+  <h4 class="section" id="HarmonyLib_AccessTools_ConstructorDelegate__1_System_Type_System_Type____remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>This overload calls <a class="xref" href="HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_DeclaredConstructor_System_Type_System_Type___System_Boolean_">DeclaredConstructor(Type, Type[], bool)</a> and then <a class="xref" href="HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_ConstructorDelegate__1_System_Reflection_ConstructorInfo_">ConstructorDelegate&lt;DelegateType&gt;(ConstructorInfo)</a></p>
+</div>
+
+
+
+
   <a id="HarmonyLib_AccessTools_CreateInstance_" data-uid="HarmonyLib.AccessTools.CreateInstance*"></a>
 
   <h3 id="HarmonyLib_AccessTools_CreateInstance_System_Type_" data-uid="HarmonyLib.AccessTools.CreateInstance(System.Type)">

@@ -106,6 +106,30 @@ references:
   commentId: Overload:HarmonyLib.AccessTools.Constructor
   fullName: HarmonyLib.AccessTools.Constructor
   nameWithType: AccessTools.Constructor
+- uid: HarmonyLib.AccessTools.ConstructorDelegate*
+  name: ConstructorDelegate
+  href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_ConstructorDelegate_
+  commentId: Overload:HarmonyLib.AccessTools.ConstructorDelegate
+  fullName: HarmonyLib.AccessTools.ConstructorDelegate
+  nameWithType: AccessTools.ConstructorDelegate
+- uid: HarmonyLib.AccessTools.ConstructorDelegate``1(System.Reflection.ConstructorInfo)
+  name: ConstructorDelegate<DelegateType>(ConstructorInfo)
+  href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_ConstructorDelegate__1_System_Reflection_ConstructorInfo_
+  commentId: M:HarmonyLib.AccessTools.ConstructorDelegate``1(System.Reflection.ConstructorInfo)
+  name.vb: ConstructorDelegate(Of DelegateType)(ConstructorInfo)
+  fullName: HarmonyLib.AccessTools.ConstructorDelegate<DelegateType>(System.Reflection.ConstructorInfo)
+  fullName.vb: HarmonyLib.AccessTools.ConstructorDelegate(Of DelegateType)(System.Reflection.ConstructorInfo)
+  nameWithType: AccessTools.ConstructorDelegate<DelegateType>(ConstructorInfo)
+  nameWithType.vb: AccessTools.ConstructorDelegate(Of DelegateType)(ConstructorInfo)
+- uid: HarmonyLib.AccessTools.ConstructorDelegate``1(System.Type,System.Type[])
+  name: ConstructorDelegate<DelegateType>(Type, Type[])
+  href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_ConstructorDelegate__1_System_Type_System_Type___
+  commentId: M:HarmonyLib.AccessTools.ConstructorDelegate``1(System.Type,System.Type[])
+  name.vb: ConstructorDelegate(Of DelegateType)(Type, Type())
+  fullName: HarmonyLib.AccessTools.ConstructorDelegate<DelegateType>(System.Type, System.Type[])
+  fullName.vb: HarmonyLib.AccessTools.ConstructorDelegate(Of DelegateType)(System.Type, System.Type())
+  nameWithType: AccessTools.ConstructorDelegate<DelegateType>(Type, Type[])
+  nameWithType.vb: AccessTools.ConstructorDelegate(Of DelegateType)(Type, Type())
 - uid: HarmonyLib.AccessTools.CreateInstance(System.Type)
   name: CreateInstance(Type)
   href: api/HarmonyLib.AccessTools.html#HarmonyLib_AccessTools_CreateInstance_System_Type_
