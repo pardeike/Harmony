@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Nullable>disable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="0Harmony" HintPath="$(CURRENT_HARMONY)" />
+    <Compile Include="$(DelegateSource)" Link="AccessTools2.Delegate.Shared.cs" />
+  </ItemGroup>
+</Project>

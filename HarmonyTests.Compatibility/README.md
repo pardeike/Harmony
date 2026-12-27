@@ -120,6 +120,10 @@ Standard output is the JSON summary; build/progress output goes to standard erro
 
 Read both summary fields. `Passed: true` means all requested expectations held. `HasPublishedLimitations: true` means at least one case reached a classified loading or concurrent-update limit. A passing diagnostic is not successful Infix execution in that arrangement. Use [current validation status](../docs/infix/README.md) for candidate-specific results.
 
+## Delegate performance
+
+The [delegate comparison](DelegateBench/README.md) checks behavior before measuring creation and invocation on .NET and Mono. It runs separately from the compatibility suite.
+
 ## Nullable consumers
 
 Run `CURRENT_HARMONY=/path/to/0Harmony.dll bash HarmonyTests.Compatibility/Nullable/run.sh` with a current build. The compiler must accept the guarded lookups and report a possible null dereference on each unchecked result in [Consumer.cs](Nullable/Consumer.cs).
