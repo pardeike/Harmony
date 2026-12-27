@@ -50,4 +50,16 @@ The lambda only names the member. It never runs, so an expression like `default(
 
 For an ordinary virtual property call, C# uses the accessor of the base declaration in the IL. To match that call, pass the base property or use a lambda. If the code calls an override directly, pass the property that declares the accessor named in the IL. For example, if `C` inherits `B` and `B` overrides `A.Health`, a call to `base.Health` in `C` names the accessor in `B`.
 
+## Match a constructor or an indexer
+
+Suppose you want to find where a game creates a list of item names and then reads an item from it. Use a lambda to select the constructor and another one to select the getter of the indexer.
+
+[!code-csharp[selection](../examples/patching-transpiler-codematcher.cs?name=selection)]
+
+The numbers in the lambdas select the overloads. The match works for any capacity and any index. Harmony reads the expressions without creating a list or looking up an item.
+
+Use `GetPropertyInfo` for the property itself. Both `GetPropertyGetter` and `GetPropertySetter` take a lambda that reads the property. They also work with indexers. If the property has no setter, `GetPropertySetter` throws an `ArgumentException`.
+
+A cast around the expression does not change the selected member. Array access has no indexer property. For a constructor, use a plain `new` expression without an object or collection initializer. A struct's implicit default value has no constructor to select.
+
 [note]: ../images/note.png

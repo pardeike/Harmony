@@ -7,6 +7,17 @@ namespace patching_transpiler_codematcher
 
 	public class SimpleMatching
 	{
+		// <selection>
+		static void FindInventoryCode(CodeMatcher matcher)
+		{
+			var constructor = SymbolExtensions.GetConstructorInfo(() => new List<string>(10));
+			var getter = SymbolExtensions.GetPropertyGetter<List<string>, string>(items => items[0]);
+
+			matcher.MatchStartForward(CodeMatch.Calls(constructor))
+				.MatchStartForward(CodeMatch.Calls(getter));
+		}
+		// </selection>
+
 		// <replacement>
 		[HarmonyPatch]
 		public static class DamageHandler_Apply_Patch

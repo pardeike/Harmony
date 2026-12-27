@@ -206,13 +206,65 @@ namespace HarmonyLibTests.Tools
 		public void Test_SymbolExtensions_GetPropertyInfo_Invalid()
 		{
 			Expression<Action> methodCall = () => CodeMatcherClass.Foo();
-			var list = new List<int> { 1 };
+			var array = new[] { 1 };
 
 			_ = Assert.Throws<ArgumentNullException>(() => SymbolExtensions.GetPropertyInfo((LambdaExpression)null));
 			_ = Assert.Throws<ArgumentException>(() => SymbolExtensions.GetPropertyInfo(() => 123));
 			_ = Assert.Throws<ArgumentException>(() => SymbolExtensions.GetPropertyInfo(methodCall));
 			_ = Assert.Throws<ArgumentException>(() => SymbolExtensions.GetPropertyInfo(() => CodeMatcherClass.StaticField));
-			_ = Assert.Throws<ArgumentException>(() => SymbolExtensions.GetPropertyInfo(() => list[0]));
+			_ = Assert.Throws<ArgumentException>(() => SymbolExtensions.GetPropertyInfo(() => array[0]));
+		}
+
+		class Shelf<T>
+		{
+			public Shelf(int size) => throw new InvalidOperationException();
+			public T this[int index] { get => throw new InvalidOperationException(); private set => throw new InvalidOperationException(); }
+			public T this[string name] => throw new InvalidOperationException();
+			public T First => throw new InvalidOperationException();
+			public T get_Fake(int index) => throw new InvalidOperationException();
+		}
+
+		class Inventory : Shelf<int>
+		{
+			public Inventory() : base(1) { }
+		}
+
+		static int GetSize() => throw new InvalidOperationException();
+
+		[Test]
+		public void Test_SymbolExtensions_Indexers()
+		{
+			var property = typeof(Shelf<int>).GetProperty("Item", [typeof(int)]);
+			var getter = property.GetGetMethod();
+			var setter = property.GetSetMethod(true);
+			Inventory inventory = null;
+			Assert.AreEqual(property, SymbolExtensions.GetPropertyInfo<Inventory, object>(i => i[GetSize()]));
+			Assert.AreEqual(getter, SymbolExtensions.GetPropertyGetter(() => inventory[GetSize()]));
+			Assert.AreEqual(setter, SymbolExtensions.GetPropertySetter<Inventory, int>(i => i[1]));
+			Assert.AreEqual(typeof(Shelf<int>).GetProperty("First").GetGetMethod(), SymbolExtensions.GetPropertyGetter<Inventory, int>(i => i.First));
+			Assert.True(Matches(new CodeInstruction(OpCodes.Callvirt, getter), CodeMatch.GetsProperty(() => inventory[1])));
+			Assert.True(Matches(new CodeInstruction(OpCodes.Callvirt, setter), CodeMatch.SetsProperty(() => inventory[0])));
+			_ = Assert.Throws<ArgumentException>(() => SymbolExtensions.GetPropertySetter(() => inventory["foo"]));
+			_ = Assert.Throws<ArgumentException>(() => SymbolExtensions.GetPropertyInfo(() => inventory.get_Fake(0)));
+			_ = Assert.Throws<ArgumentNullException>(() => SymbolExtensions.GetPropertyGetter((LambdaExpression)null));
+#if !NET35
+			var index = Expression.MakeIndex(Expression.Constant(null, typeof(Shelf<int>)), property, [Expression.Constant(0)]);
+			Assert.AreEqual(property, SymbolExtensions.GetPropertyInfo(Expression.Lambda(index)));
+#endif
+		}
+
+		[Test]
+		public void Test_SymbolExtensions_Constructor()
+		{
+			var expected = typeof(Shelf<int>).GetConstructor([typeof(int)]);
+			Assert.AreEqual(expected, SymbolExtensions.GetConstructorInfo<object>(() => new Shelf<int>(GetSize())));
+			Assert.AreEqual(expected, SymbolExtensions.GetConstructorInfo<int, Shelf<int>>(size => new Shelf<int>(size)));
+			Assert.True(Matches(new CodeInstruction(OpCodes.Newobj, expected), CodeMatch.Calls(SymbolExtensions.GetConstructorInfo(() => new Shelf<int>(2)))));
+			_ = Assert.Throws<ArgumentNullException>(() => SymbolExtensions.GetConstructorInfo((LambdaExpression)null));
+			_ = Assert.Throws<ArgumentException>(() => SymbolExtensions.GetConstructorInfo(() => new int()));
+			_ = Assert.Throws<ArgumentException>(() => SymbolExtensions.GetConstructorInfo(() => new int[1]));
+			_ = Assert.Throws<ArgumentException>(() => SymbolExtensions.GetConstructorInfo(() => new List<int> { 1 }));
+			_ = Assert.Throws<ArgumentException>(() => SymbolExtensions.GetConstructorInfo(() => GetSize()));
 		}
 
 		[Test]
