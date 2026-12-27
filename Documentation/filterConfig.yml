@@ -8,6 +8,9 @@ apiRules:
 - include:
     uidRegex: ^HarmonyLib\.Harmony\.(PatchAll|PatchAllUncategorized|PatchCategory|UnpatchCategory)(\(|$)
     type: Method
+- include:
+    uidRegex: ^HarmonyLib\.SymbolExtensions\.GetPropertyInfo``2\(
+    type: Method
 - exclude:
     hasAttribute:
       uid: System.ObsoleteAttribute
